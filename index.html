@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#1e3a5f">
+<title>السجل المالي المدرسي الذكي</title>
+<style>
+  :root{
+    --bg:#f4f7fa;--surface:#ffffff;--primary:#1e3a5f;--primary-dark:#142842;
+    --border:#cbd5e1;--text:#0f172a;--muted:#475569;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:28px}
+  header{background:linear-gradient(135deg,#1e3a5f,#2b547e);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
+  .home-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;cursor:pointer}
+  .dash-wrap{max-width:1120px;margin:18px auto;padding:0 16px}
+  .dash-welcome{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+  .dash-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:20px 16px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .dash-card:hover{border-color:var(--primary)}
+  .dash-icon{width:54px;height:54px;border-radius:14px;background:#e6eef6;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .dash-title{font-size:15.5px;font-weight:bold;color:#1e3a5f}
+  .dash-desc{font-size:12px;color:var(--muted)}
+  nav{background:#e6eef6;padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+  nav button{background:#fff;border:1px solid #b6c7d9;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:bold;color:#1e3a5f;font-size:12.5px}
+  nav button.on{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
+  .pg{padding:16px;max-width:1420px;margin:0 auto}
+  .box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+  .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+  label{display:flex;flex-direction:column;font-size:12.5px;font-weight:bold;color:#1e293b}
+  input,select{padding:9px 10px;border:1px solid #94a3b8;border-radius:8px;margin-top:5px;font-family:inherit;font-size:13.5px;background:#fff;color:var(--text)}
+  .btn{background:var(--primary);color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:13px}
+  .btn.s{padding:6px 10px;font-size:12px}
+  .btn.g2{background:var(--ok)}.btn.w2{background:var(--warn)}.btn.m2{background:#64748b}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px;background:#fff}
+  th,td{border:1px solid #94a3b8;padding:7px 8px;text-align:center}
+  th{background:#e6eef6;color:#1e3a5f;font-weight:bold}
+  .tbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:11px;text-align:center;font-size:12px;font-weight:bold;color:var(--muted)}
+  .kpi b{display:block;font-size:19px;color:var(--primary);margin-top:3px}
+  .alert-warn{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:bold;margin-bottom:12px;display:none}
+  .sync-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:5px 11px;border-radius:16px;font-weight:bold;background:#fff;color:#15803d;border:1px solid #cbd5e1}
+  .sync-btn{background:#f8fafc;color:#1e3a5f;border:1px solid #cbd5e1;padding:6px 11px;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer}
+  #loginBox{max-width:450px;margin:36px auto;background:#fff;border:2px solid var(--border);border-radius:16px;padding:24px}
+  .auth-tabs{display:flex;gap:6px;margin-bottom:16px;background:#e6eef6;padding:5px;border-radius:10px}
+  .auth-tabs button{flex:1;border:none;padding:8px;border-radius:8px;font-weight:bold;cursor:pointer;background:transparent;color:#1e3a5f}
+  .auth-tabs button.active{background:var(--primary);color:#fff}
+  .prep-credit{margin-top:16px;padding-top:12px;border-top:1px dashed #cbd5e1;text-align:center;font-size:13px;font-weight:bold;color:#1e3a5f}
+  .toast{position:fixed;bottom:18px;left:18px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:bold;z-index:2000;display:none}
+  @media print{.np,nav,header,.toast,.dash-wrap{display:none!important}body{background:#fff}.pg{padding:0}}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div id="loginBox">
+  <h2 style="margin:0 0 6px;color:#1e3a5f;text-align:center">💼 السجل المالي المدرسي الذكي</h2>
+  <p style="margin:0 0 14px;font-size:12.5px;color:#475569;text-align:center">إغلاق السلفة والخصم التلقائي وأوامر التوريد (حساب مالي مستقل)</p>
+
+  <div class="auth-tabs">
+    <button type="button" id="tabSignIn" class="active">تسجيل الدخول</button>
+    <button type="button" id="tabSignUp">تسجيل حساب مالي جديد</button>
+  </div>
+
+  <div id="signInForm">
+    <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
+      <input id="lSid" inputmode="numeric" placeholder="مثال: 26111148">
+    </label>
+    <label style="margin-bottom:10px">البريد الإلكتروني (Gmail)
+      <input id="lEmail" type="email" placeholder="example@gmail.com">
+    </label>
+    <label style="margin-bottom:12px">كلمة السر
+      <input id="lPw" type="password" placeholder="••••••••">
+    </label>
+    <button type="button" id="btnLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
+  </div>
+
+  <div id="signUpForm" style="display:none">
+    <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
+      <input id="rSid" inputmode="numeric" placeholder="مثال: 26111148">
+    </label>
+    <label style="margin-bottom:10px">اسم المدرسة
+      <input id="rSchoolName" placeholder="مثال: مدرسة ياسر عمرو الثانوية للبنات">
+    </label>
+    <label style="margin-bottom:10px">البريد الإلكتروني (Gmail)
+      <input id="rEmail" type="email" placeholder="example@gmail.com">
+    </label>
+    <label style="margin-bottom:12px">إنشاء كلمة سر (6 أحرف أو أرقام على الأقل)
+      <input id="rPw" type="password" placeholder="أدخلي كلمة سر قوية">
+    </label>
+    <button type="button" id="btnRegister" class="btn g2" style="width:100%">إنشاء الحساب المالي</button>
+  </div>
+
+  <div class="prep-credit">إعداد: عفاف الشحرور</div>
+</div>
+
+<div id="appShell" style="display:none">
+  <header class="np">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" id="btnHomeTop" class="home-btn">🏠 الرئيسية</button>
+      <span id="hs" style="font-weight:bold;font-size:14.5px">💼 السجل المالي</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span id="syncStatus" class="sync-pill">☁️ متصل سحابياً</span>
+      <button type="button" id="btnSyncNow" class="sync-btn">🔄 مزامنة</button>
+      <button type="button" id="btnLogout" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer">🔒 خروج</button>
+    </div>
+  </header>
+
+  <div id="homeDash" class="dash-wrap np">
+    <div class="dash-welcome">
+      <div>
+        <div id="dashSchoolTitle" style="font-weight:bold;font-size:15px;color:#1e3a5f">مرحباً بكِ</div>
+        <div id="dashEmailBadge" style="font-size:12px;color:#475569"></div>
+      </div>
+      <div id="dashQuickStats" style="font-size:12.5px;font-weight:bold;color:#15803d"></div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card" data-open="1"><div class="dash-icon">🧾</div><div class="dash-title">إغلاق السلفة والخصم التلقائي</div><div class="dash-desc">اعتماد الرصيد الافتتاحي والشيك وخصم الفواتير</div></div>
+      <div class="dash-card" data-open="2"><div class="dash-icon">📊</div><div class="dash-title">بنود الموازنة ودفتر C</div><div class="dash-desc">اعتماد موازنة كل بند وخصم المصروفات تلقائياً</div></div>
+      <div class="dash-card" data-open="3"><div class="dash-icon">📦</div><div class="dash-title">أمر توريد لوازم / خدمات</div><div class="dash-desc">تجهيز بنود التوريد والمجموع واللجنة المالية</div></div>
+      <div class="dash-card" data-open="4"><div class="dash-icon">⚙️</div><div class="dash-title">بيانات المدرسة والنسخ الاحتياطي</div><div class="dash-desc">تحديث بيانات الاعتماد وتصدير نسخة JSON</div></div>
+    </div>
+  </div>
+
+  <nav id="subNav" class="np" style="display:none">
+    <button type="button" data-home="1">🏠 البطاقات</button>
+    <button type="button" id="b1" data-tab="1">1. إغلاق السلفة</button>
+    <button type="button" id="b2" data-tab="2">2. بنود الموازنة ودفتر C</button>
+    <button type="button" id="b3" data-tab="3">3. أمر توريد</button>
+    <button type="button" id="b4" data-tab="4">4. الإعدادات</button>
+  </nav>
+
+  <!-- تبويب 1: إغلاق السلفة -->
+  <div id="p1" class="pg" style="display:none">
+    <div id="overBudgetAlert" class="alert-warn">⚠️ تنبيه: إجمالي المبالغ المخصومة تجاوز إجمالي الرصيد المعتمد للسلفة!</div>
+
+    <div class="box np">
+      <div class="tbar">
+        <h3 style="margin:0;color:#1e3a5f">📌 الأرقام المعتمدة في البداية (قبل الخصم)</h3>
+        <button type="button" id="btnSaveAdvanceBase" class="btn g2 s">✅ اعتماد الأرقام الأساسية</button>
+      </div>
+      <div class="g">
+        <label>العام الدراسي<input id="advYear" placeholder="2024/2025"></label>
+        <label>تاريخ الكشف<input id="advDate" type="date"></label>
+        <label>الرصيد الافتتاحي المعتمد (شيكل)<input id="advPrevBal" type="number" step="0.01" value="1168"></label>
+        <label>رقم الشيك<input id="advCheckNo" placeholder="110333"></label>
+        <label>مبلغ الشيك المعتمد (شيكل)<input id="advCheckAmt" type="number" step="0.01" value="3966.5"></label>
+        <label>تاريخ الشيك<input id="advCheckDate" placeholder="6/2/2024"></label>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="kpis" id="advKpis"></div>
+      <div class="tbar np">
+        <h3 style="margin:0;color:#1e3a5f">➖ تسجيل حركة صرف (تُخصم تلقائياً من الرصيد)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" id="btnExportAdvanceExcel" class="btn g2 s">📊 تصدير كشف إغلاق السلفة (Excel)</button>
+          <button type="button" id="btnPrintAdv" class="btn s" style="background:#155eef">🖨️ طباعة</button>
+        </div>
+      </div>
+      <div class="g np" style="margin-bottom:12px">
+        <label>بيان الصرف<input id="expDesc" placeholder="مثال: شراء قرطاسية"></label>
+        <label>رقم الفاتورة / الإيصال<input id="expInvNo" placeholder="مثال: 4512"></label>
+        <label>تاريخ الفاتورة / الإيصال<input id="expDate" type="date"></label>
+        <label>المبلغ المخصوم (شيكل)<input id="expAmt" type="number" step="0.01" min="0" value="0"></label>
+        <label>بند الصرف / دفتر C
+          <select id="expCat"></select>
+        </label>
+        <label>الجهة المستفيدة<input id="expVendor" placeholder="اسم المورد أو الجهة"></label>
+        <label>ملاحظات<input id="expNote" placeholder="اختياري"></label>
+      </div>
+      <div class="np" style="margin-bottom:12px">
+        <button type="button" id="btnAddExpense" class="btn">➕ إضافة وخصم من الرصيد</button>
+      </div>
+
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>م</th>
+              <th>بيان الصرف</th>
+              <th>رقم الفاتورة/الإيصال</th>
+              <th>التاريخ</th>
+              <th>المبلغ المخصوم</th>
+              <th>الرصيد المتبقي</th>
+              <th>بند الصرف</th>
+              <th>الجهة المستفيدة</th>
+              <th>ملاحظات</th>
+              <th class="np">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="expTb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- تبويب 2: بنود الموازنة ودفتر C -->
+  <div id="p2" class="pg" style="display:none">
+    <div class="box">
+      <div class="tbar">
+        <h3 style="margin:0;color:#1e3a5f">📊 بنود الموازنة المعتمدة وخصم المصروفات (دفتر C)</h3>
+        <div class="np" style="display:flex;gap:6px">
+          <button type="button" id="btnSaveBudgets" class="btn g2 s">💾 حفظ موازنات البنود</button>
+          <button type="button" id="btnPrintBud" class="btn s" style="background:#155eef">🖨️ طباعة</button>
+        </div>
+      </div>
+      <p style="margin:0 0 10px;font-size:12.5px;color:#475569">
+        يتم اعتماد <b>الموازنة التقديرية</b> لكل بند في البداية، ويُخصم منها تلقائياً مجموع حركات الصرف المسجلة على نفس البند (بالإضافة لإمكانية إدخال قيمة دفتر C).
+      </p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>م</th>
+              <th>بند الصرف</th>
+              <th>الموازنة المعتمدة</th>
+              <th>المخصوم من حركات السلفة</th>
+              <th>مبلغ دفتر C</th>
+              <th>الرصيد المتبقي في البند</th>
+            </tr>
+          </thead>
+          <tbody id="budTb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- تبويب 3: أمر توريد -->
+  <div id="p3" class="pg" style="display:none">
+    <div class="box">
+      <div class="tbar">
+        <h3 style="margin:0;color:#1e3a5f">📦 نموذج أمر توريد لوازم / خدمات</h3>
+        <div class="np" style="display:flex;gap:6px">
+          <button type="button" id="btnExportOrderExcel" class="btn g2 s">📊 تصدير أمر التوريد (Excel)</button>
+          <button type="button" id="btnPrintOrd" class="btn s" style="background:#155eef">🖨️ طباعة</button>
+        </div>
+      </div>
+      <div class="g np" style="margin-bottom:12px">
+        <label>السادة (اسم المورد)<input id="ordVendor" placeholder="اسم المورد أو الشركة"></label>
+        <label>رقم أمر الشراء<input id="ordNo" placeholder="مثال: 102/2025"></label>
+        <label>تاريخ الأمر<input id="ordDate" type="date"></label>
+        <label>بند الميزانية<input id="ordBudgetLine" placeholder="مثال: القرطاسية والمطبوعات"></label>
+        <label>وصف البضاعة / العمل<input id="ordDesc" placeholder="اسم الصنف أو الخدمة"></label>
+        <label>الكمية<input id="ordQty" type="number" step="0.01" value="1"></label>
+        <label>الوحدة<input id="ordUnit" value="قطعة"></label>
+        <label>سعر الوحدة (شيكل)<input id="ordPrice" type="number" step="0.01" value="0"></label>
+      </div>
+      <div class="np" style="margin-bottom:12px">
+        <button type="button" id="btnAddOrderItem" class="btn">➕ إضافة بند لأمر التوريد</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>الرقم</th>
+              <th>وصف البضاعة / الأعمال</th>
+              <th>الكمية</th>
+              <th>الوحدة</th>
+              <th>سعر الوحدة</th>
+              <th>المجموع / شيكل</th>
+              <th class="np">حذف</th>
+            </tr>
+          </thead>
+          <tbody id="ordTb"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px;font-weight:bold;font-size:13.5px;color:#1e3a5f" id="ordTotalSummary">المجموع الإجمالي: 0.00 شيكل</div>
+    </div>
+  </div>
+
+  <!-- تبويب 4: الإعدادات -->
+  <div id="p4" class="pg" style="display:none">
+    <div class="box">
+      <h3 style="margin-top:0;color:#1e3a5f">⚙️ بيانات المدرسة والنسخ الاحتياطي المالي</h3>
+      <div class="g">
+        <label>اسم المدرسة<input id="snSet"></label>
+        <label>المديرية<input id="dirArSet"></label>
+        <label>البريد المسجل<input id="emailSet" disabled></label>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="btnSaveSettings" class="btn">💾 حفظ البيانات</button>
+        <button type="button" id="btnExportFinJson" class="btn g2">⬇️ تصدير نسخة JSON المالية</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyCUGIIjNBQbE4nA5MJ_scPzCBZmgBj-1eA",
+  authDomain: "afaf-athath-edf93.firebaseapp.com",
+  projectId: "afaf-athath-edf93",
+  storageBucket: "afaf-athath-edf93.firebasestorage.app",
+  messagingSenderId: "15869799836",
+  appId: "1:15869799836:web:70d996ac6b1ac653e02c5"
+};
+
+var DEFAULT_CATEGORIES = [
+  "القرطاسية والمطبوعات واللوازم المكتبية",
+  "الأثاث المدرسي",
+  "الرياضة",
+  "المكتبات",
+  "الصيانة والإصلاحات العامة",
+  "الوسائل التعليمية",
+  "الدورات",
+  "الأجهزة والمعدات والآلات",
+  "المختبرات",
+  "النشاط الكشفي",
+  "النشاطات المهنية",
+  "نفقات أخرى (متفرقات)",
+  "صيانة المقاصف والمرافق الصحية",
+  "مكالمات وطنية",
+  "نشاطات ترفيهية وتعليمية للتمهيدي",
+  "أدوات وأجهزة تعليمية للصفوف التمهيدية",
+  "إعفاءات المقاصف"
+];
+
+var DEFAULT_BUDGETS = {
+  "القرطاسية والمطبوعات واللوازم المكتبية": 6128.5,
+  "الأثاث المدرسي": 900,
+  "الرياضة": 400,
+  "المكتبات": 300,
+  "الصيانة والإصلاحات العامة": 8500,
+  "الوسائل التعليمية": 400,
+  "الدورات": 200,
+  "الأجهزة والمعدات والآلات": 8100,
+  "المختبرات": 200,
+  "النشاط الكشفي": 400,
+  "النشاطات المهنية": 2000,
+  "نفقات أخرى (متفرقات)": 3000,
