@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#1e3a5f">
+<link rel="icon" href="data:,">
 <title>السجل المالي المدرسي الذكي</title>
 <style>
   :root{
@@ -65,34 +66,34 @@
     <button type="button" id="tabSignUp">تسجيل حساب مالي جديد</button>
   </div>
 
-  <div id="signInForm">
+  <form id="signInForm" onsubmit="return false;">
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="lSid" inputmode="numeric" placeholder="مثال: 26111148">
+      <input id="lSid" inputmode="numeric" value="26111148" placeholder="مثال: 26111148">
     </label>
     <label style="margin-bottom:10px">البريد الإلكتروني (Gmail)
-      <input id="lEmail" type="email" placeholder="example@gmail.com">
+      <input id="lEmail" type="email" autocomplete="username" placeholder="example@gmail.com">
     </label>
     <label style="margin-bottom:12px">كلمة السر
-      <input id="lPw" type="password" placeholder="••••••••">
+      <input id="lPw" type="password" autocomplete="current-password" placeholder="••••••••">
     </label>
     <button type="button" id="btnLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
-  </div>
+  </form>
 
-  <div id="signUpForm" style="display:none">
+  <form id="signUpForm" style="display:none" onsubmit="return false;">
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="rSid" inputmode="numeric" placeholder="مثال: 26111148">
+      <input id="rSid" inputmode="numeric" value="26111148" placeholder="مثال: 26111148">
     </label>
     <label style="margin-bottom:10px">اسم المدرسة
-      <input id="rSchoolName" placeholder="مثال: مدرسة ياسر عمرو الثانوية للبنات">
+      <input id="rSchoolName" value="مدرسة ياسر عمرو الثانوية للبنات" placeholder="مثال: مدرسة ياسر عمرو الثانوية للبنات">
     </label>
     <label style="margin-bottom:10px">البريد الإلكتروني (Gmail)
-      <input id="rEmail" type="email" placeholder="example@gmail.com">
+      <input id="rEmail" type="email" autocomplete="username" placeholder="example@gmail.com">
     </label>
     <label style="margin-bottom:12px">إنشاء كلمة سر (6 أحرف أو أرقام على الأقل)
-      <input id="rPw" type="password" placeholder="أدخلي كلمة سر قوية">
+      <input id="rPw" type="password" autocomplete="new-password" placeholder="أدخلي كلمة سر قوية">
     </label>
     <button type="button" id="btnRegister" class="btn g2" style="width:100%">إنشاء الحساب المالي</button>
-  </div>
+  </form>
 
   <div class="prep-credit">إعداد: عفاف الشحرور</div>
 </div>
@@ -104,7 +105,7 @@
       <span id="hs" style="font-weight:bold;font-size:14.5px">💼 السجل المالي</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <span id="syncStatus" class="sync-pill">☁️ متصل سحابياً</span>
+      <span id="syncStatus" class="sync-pill">☁️ متصل</span>
       <button type="button" id="btnSyncNow" class="sync-btn">🔄 مزامنة</button>
       <button type="button" id="btnLogout" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer">🔒 خروج</button>
     </div>
@@ -253,449 +254,4 @@
       </div>
 
       <div class="g np" style="margin-bottom:12px">
-        <label>وصف البضاعة / العمل<input id="ordDesc" placeholder="اسم الصنف أو الخدمة"></label>
-        <label>الكمية<input id="ordQty" type="number" step="0.01" value="1"></label>
-        <label>الوحدة<input id="ordUnit" value="قطعة"></label>
-        <label>سعر الوحدة (شيكل)<input id="ordPrice" type="number" step="0.01" value="0"></label>
-      </div>
-
-      <div class="np" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" id="btnAddOrderItem" class="btn">➕ إضافة بند لأمر التوريد</button>
-        <button type="button" id="btnSaveOrderMeta" class="btn g2">💾 حفظ بيانات الأمر واللجنة</button>
-      </div>
-
-      <div style="overflow-x:auto">
-        <table>
-          <thead>
-            <tr>
-              <th>الرقم</th>
-              <th>وصف البضاعة / الأعمال</th>
-              <th>الكمية</th>
-              <th>الوحدة</th>
-              <th>سعر الوحدة</th>
-              <th>المجموع / شيكل</th>
-              <th class="np">حذف</th>
-            </tr>
-          </thead>
-          <tbody id="ordTb"></tbody>
-        </table>
-      </div>
-      <div style="margin-top:12px;font-weight:bold;font-size:13.5px;color:#1e3a5f" id="ordTotalSummary">المجموع الإجمالي: 0.00 شيكل</div>
-      <div style="margin-top:6px;font-weight:bold;font-size:13px;color:#334155" id="ordWordsSummary">المجموع بالكلمات: صفر شيكل</div>
-    </div>
-  </div>
-
-  <!-- تبويب 4: الإعدادات -->
-  <div id="p4" class="pg" style="display:none">
-    <div class="box">
-      <h3 style="margin-top:0;color:#1e3a5f">⚙️ بيانات المدرسة والنسخ الاحتياطي المالي</h3>
-      <div class="g">
-        <label>اسم المدرسة<input id="snSet"></label>
-        <label>المديرية<input id="dirArSet"></label>
-        <label>البريد المسجل<input id="emailSet" disabled></label>
-      </div>
-      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" id="btnSaveSettings" class="btn">💾 حفظ البيانات</button>
-        <button type="button" id="btnExportFinJson" class="btn g2">⬇️ تصدير نسخة JSON المالية</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-var firebaseConfig = {
-  apiKey: "AIzaSyCUGIIjNBQbE4nA5MJ_scPzCBZmgBj-1eA",
-  authDomain: "afaf-athath-edf93.firebaseapp.com",
-  projectId: "afaf-athath-edf93",
-  storageBucket: "afaf-athath-edf93.firebasestorage.app",
-  messagingSenderId: "15869799836",
-  appId: "1:15869799836:web:70d996ac6b1ac653e02c5"
-};
-
-var DEFAULT_CATEGORIES = [
-  "القرطاسية والمطبوعات واللوازم المكتبية",
-  "الأثاث المدرسي",
-  "الرياضة",
-  "المكتبات",
-  "الصيانة والإصلاحات العامة",
-  "الوسائل التعليمية",
-  "الدورات",
-  "الأجهزة والمعدات والآلات",
-  "المختبرات",
-  "النشاط الكشفي",
-  "النشاطات المهنية",
-  "نفقات أخرى (متفرقات)",
-  "صيانة المقاصف والمرافق الصحية",
-  "مكالمات وطنية",
-  "نشاطات ترفيهية وتعليمية للتمهيدي",
-  "أدوات وأجهزة تعليمية للصفوف التمهيدية",
-  "إعفاءات المقاصف"
-];
-
-var DEFAULT_BUDGETS = {
-  "القرطاسية والمطبوعات واللوازم المكتبية": 6128.5,
-  "الأثاث المدرسي": 900,
-  "الرياضة": 400,
-  "المكتبات": 300,
-  "الصيانة والإصلاحات العامة": 8500,
-  "الوسائل التعليمية": 400,
-  "الدورات": 200,
-  "الأجهزة والمعدات والآلات": 8100,
-  "المختبرات": 200,
-  "النشاط الكشفي": 400,
-  "النشاطات المهنية": 2000,
-  "نفقات أخرى (متفرقات)": 3000,
-  "صيانة المقاصف والمرافق الصحية": 2510,
-  "مكالمات وطنية": 600,
-  "نشاطات ترفيهية وتعليمية للتمهيدي": 0,
-  "أدوات وأجهزة تعليمية للصفوف التمهيدية": 0,
-  "إعفاءات المقاصف": 2275
-};
-
-var curFinKey = "", currentUid = "", currentEmail = "", lastFinTs = 0;
-var finMeta = {
-  sid: "",
-  sn: "مدرسة ياسر عمرو الثانوية للبنات",
-  dirAr: "الخليل",
-  year: "2024/2025",
-  date: "2024-11-27",
-  prevBal: 1168,
-  checkNo: "110333",
-  checkAmt: 3966.5,
-  checkDate: "6/2/2024"
-};
-var expenses = [];
-var budgets = Object.assign({}, DEFAULT_BUDGETS);
-var دفترC = {};
-var orderMeta = { vendor: "", orderNo: "", orderDate: "", budgetLine: "", member1: "", member2: "", specialist: "", principal: "" };
-var orderItems = [];
-
-function el(id){ return document.getElementById(id); }
-function esc(v){ return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function fmtNum(n){ return (Number(n) || 0).toFixed(2); }
-function notify(m){
-  var t = el("toast");
-  t.textContent = m;
-  t.style.display = "block";
-  clearTimeout(window.__ft);
-  window.__ft = setTimeout(function(){ t.style.display = "none"; }, 3200);
-}
-
-function numberToArabicWords(num){
-  var val = Math.round((Number(num) || 0) * 100) / 100;
-  if (val <= 0) return "صفر شيكل";
-  var units = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
-  var tens = ["", "عشرة", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
-  var hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
-
-  function threeDigits(n){
-    n = Math.floor(n);
-    if (!n) return "";
-    var out = [];
-    var h = Math.floor(n / 100);
-    var rem = n % 100;
-    if (h > 0) out.push(hundreds[h]);
-    if (rem > 0){
-      if (rem < 10) out.push(units[rem]);
-      else if (rem === 10) out.push("عشرة");
-      else if (rem < 20) out.push(units[rem % 10] + " عشر");
-      else {
-        var u = rem % 10;
-        var t = Math.floor(rem / 10);
-        out.push(u > 0 ? (units[u] + " و" + tens[t]) : tens[t]);
-      }
-    }
-    return out.join(" و");
-  }
-
-  var whole = Math.floor(val);
-  var frac = Math.round((val - whole) * 100);
-  var parts = [];
-  var millions = Math.floor(whole / 1000000);
-  var remM = whole % 1000000;
-  var thousands = Math.floor(remM / 1000);
-  var ones = remM % 1000;
-
-  if (millions > 0){
-    if (millions === 1) parts.push("مليون");
-    else if (millions === 2) parts.push("مليونان");
-    else if (millions >= 3 && millions <= 10) parts.push(threeDigits(millions) + " ملايين");
-    else parts.push(threeDigits(millions) + " مليون");
-  }
-  if (thousands > 0){
-    if (thousands === 1) parts.push("ألف");
-    else if (thousands === 2) parts.push("ألفان");
-    else if (thousands >= 3 && thousands <= 10) parts.push(threeDigits(thousands) + " آلاف");
-    else parts.push(threeDigits(thousands) + " ألف");
-  }
-  if (ones > 0) parts.push(threeDigits(ones));
-
-  var res = (parts.length ? parts.join(" و") : "صفر") + " شيكل";
-  if (frac > 0){
-    res += " و" + threeDigits(frac) + (frac <= 10 ? " أغورة" : " أغورات");
-  }
-  return res;
-}
-
-function populateCategorySelect(){
-  var sel = el("expCat");
-  if (!sel) return;
-  sel.innerHTML = DEFAULT_CATEGORIES.map(function(c){
-    return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
-  }).join("");
-}
-
-function saveFinLocal(){
-  if (!curFinKey) return;
-  localStorage.setItem(curFinKey + "_meta", JSON.stringify(finMeta));
-  localStorage.setItem(curFinKey + "_exp", JSON.stringify(expenses));
-  localStorage.setItem(curFinKey + "_bud", JSON.stringify(budgets));
-  localStorage.setItem(curFinKey + "_cbook", JSON.stringify(دفترC));
-  localStorage.setItem(curFinKey + "_ordMeta", JSON.stringify(orderMeta));
-  localStorage.setItem(curFinKey + "_ordItems", JSON.stringify(orderItems));
-  localStorage.setItem(curFinKey + "_ts", String(lastFinTs || Date.now()));
-}
-
-function triggerFinCloudSave(){
-  lastFinTs = Date.now();
-  saveFinLocal();
-  if (typeof window.__finPush === "function"){
-    window.__finPush(finMeta, expenses, budgets, دفترC, orderMeta, orderItems, lastFinTs, currentUid);
-  }
-}
-
-function openFinSchool(sid, uid, email, defaultName){
-  sid = String(sid || "").trim();
-  curFinKey = "fin_" + sid;
-  currentUid = uid;
-  currentEmail = email;
-
-  try {
-    var m = JSON.parse(localStorage.getItem(curFinKey + "_meta") || "null");
-    if (m) finMeta = Object.assign({}, finMeta, m);
-  } catch(e){}
-  if (defaultName) finMeta.sn = defaultName;
-  finMeta.sid = sid;
-
-  try { expenses = JSON.parse(localStorage.getItem(curFinKey + "_exp") || "[]"); } catch(e){ expenses = []; }
-  try { budgets = Object.assign({}, DEFAULT_BUDGETS, JSON.parse(localStorage.getItem(curFinKey + "_bud") || "{}")); } catch(e){ budgets = Object.assign({}, DEFAULT_BUDGETS); }
-  try { دفترC = JSON.parse(localStorage.getItem(curFinKey + "_cbook") || "{}"); } catch(e){ دفترC = {}; }
-  try { orderMeta = Object.assign({}, orderMeta, JSON.parse(localStorage.getItem(curFinKey + "_ordMeta") || "{}")); } catch(e){}
-  try { orderItems = JSON.parse(localStorage.getItem(curFinKey + "_ordItems") || "[]"); } catch(e){ orderItems = []; }
-  lastFinTs = Number(localStorage.getItem(curFinKey + "_ts") || 0);
-
-  el("loginBox").style.display = "none";
-  el("appShell").style.display = "block";
-  populateCategorySelect();
-  fillFinForms();
-  goFinHome();
-
-  if (typeof window.__finConnect === "function"){
-    window.__finConnect(sid, finMeta, expenses, budgets, دفترC, orderMeta, orderItems, lastFinTs, uid);
-  }
-}
-
-function fillFinForms(){
-  el("advYear").value = finMeta.year || "2024/2025";
-  el("advDate").value = finMeta.date || new Date().toISOString().slice(0, 10);
-  el("advPrevBal").value = finMeta.prevBal != null ? finMeta.prevBal : 0;
-  el("advCheckNo").value = finMeta.checkNo || "";
-  el("advCheckAmt").value = finMeta.checkAmt != null ? finMeta.checkAmt : 0;
-  el("advCheckDate").value = finMeta.checkDate || "";
-
-  el("ordVendor").value = orderMeta.vendor || "";
-  el("ordNo").value = orderMeta.orderNo || "";
-  el("ordDate").value = orderMeta.orderDate || new Date().toISOString().slice(0, 10);
-  el("ordBudgetLine").value = orderMeta.budgetLine || "";
-  el("ordMember1").value = orderMeta.member1 || "";
-  el("ordMember2").value = orderMeta.member2 || "";
-  el("ordSpecialist").value = orderMeta.specialist || "";
-  el("ordPrincipal").value = orderMeta.principal || "";
-  if (!el("expDate").value) el("expDate").value = new Date().toISOString().slice(0, 10);
-
-  el("snSet").value = finMeta.sn || "";
-  el("dirArSet").value = finMeta.dirAr || "الخليل";
-  if (el("emailSet")) el("emailSet").value = currentEmail || "";
-
-  el("hs").textContent = "💼 " + (finMeta.sn || ("مدرسة رقم " + finMeta.sid));
-  el("dashSchoolTitle").textContent = "💼 السجل المالي — " + (finMeta.sn || ("مدرسة رقم " + finMeta.sid)) + " (" + finMeta.sid + ")";
-  if (el("dashEmailBadge")) el("dashEmailBadge").textContent = "🔒 الحساب المالي: " + (currentEmail || "");
-}
-
-function goFinHome(){
-  el("homeDash").style.display = "block";
-  el("subNav").style.display = "none";
-  for (var i = 1; i <= 4; i++) el("p" + i).style.display = "none";
-  renderFinAll();
-}
-
-function openFinTab(n){
-  el("homeDash").style.display = "none";
-  el("subNav").style.display = "flex";
-  for (var i = 1; i <= 4; i++){
-    el("p" + i).style.display = (i === n) ? "block" : "none";
-    el("b" + i).className = (i === n) ? "on" : "";
-  }
-  renderFinAll();
-}
-
-function saveAdvanceBase(){
-  finMeta.year = el("advYear").value.trim() || "2024/2025";
-  finMeta.date = el("advDate").value || new Date().toISOString().slice(0, 10);
-  finMeta.prevBal = Number(el("advPrevBal").value) || 0;
-  finMeta.checkNo = el("advCheckNo").value.trim();
-  finMeta.checkAmt = Number(el("advCheckAmt").value) || 0;
-  finMeta.checkDate = el("advCheckDate").value.trim();
-  renderFinAll();
-  triggerFinCloudSave();
-  notify("✅ تم اعتماد الأرقام الأساسية للسلفة");
-}
-
-function addExpenseItem(){
-  var desc = el("expDesc").value.trim();
-  var amt = Number(el("expAmt").value) || 0;
-  if (!desc || amt <= 0) return notify("⚠️ أدخلي بيان الصرف ومبلغاً أكبر من صفر");
-
-  expenses.push({
-    id: Date.now(),
-    desc: desc,
-    invNo: el("expInvNo").value.trim(),
-    date: el("expDate").value || new Date().toISOString().slice(0, 10),
-    amt: amt,
-    cat: el("expCat").value || DEFAULT_CATEGORIES[0],
-    vendor: el("expVendor").value.trim(),
-    note: el("expNote").value.trim()
-  });
-
-  el("expDesc").value = "";
-  el("expInvNo").value = "";
-  el("expAmt").value = "0";
-  el("expVendor").value = "";
-  el("expNote").value = "";
-
-  renderFinAll();
-  triggerFinCloudSave();
-  notify("➖ تم تسجيل الصرف وخصمه تلقائياً من الرصيد");
-}
-
-function saveBudgetsFromTable(){
-  document.querySelectorAll("input[data-bud-cat]").forEach(function(inp){
-    var cName = inp.getAttribute("data-bud-cat");
-    budgets[cName] = Number(inp.value) || 0;
-  });
-  document.querySelectorAll("input[data-cbook-cat]").forEach(function(inp){
-    var cName = inp.getAttribute("data-cbook-cat");
-    دفترC[cName] = Number(inp.value) || 0;
-  });
-  renderFinAll();
-  triggerFinCloudSave();
-  notify("✅ تم حفظ موازنات البنود ودفتر C");
-}
-
-function syncOrderMetaFromInputs(){
-  orderMeta.vendor = el("ordVendor").value.trim();
-  orderMeta.orderNo = el("ordNo").value.trim();
-  orderMeta.orderDate = el("ordDate").value;
-  orderMeta.budgetLine = el("ordBudgetLine").value.trim();
-  orderMeta.member1 = el("ordMember1").value.trim();
-  orderMeta.member2 = el("ordMember2").value.trim();
-  orderMeta.specialist = el("ordSpecialist").value.trim();
-  orderMeta.principal = el("ordPrincipal").value.trim();
-}
-
-function saveOrderMetaOnly(){
-  syncOrderMetaFromInputs();
-  renderFinAll();
-  triggerFinCloudSave();
-  notify("✅ تم حفظ بيانات أمر التوريد وأعضاء اللجنة");
-}
-
-function addOrderItem(){
-  var desc = el("ordDesc").value.trim();
-  var qty = Number(el("ordQty").value) || 0;
-  var price = Number(el("ordPrice").value) || 0;
-  if (!desc || qty <= 0) return notify("⚠️ أدخلي وصف الصنف والكمية");
-
-  syncOrderMetaFromInputs();
-  orderItems.push({
-    id: Date.now(),
-    desc: desc,
-    qty: qty,
-    unit: el("ordUnit").value.trim() || "قطعة",
-    price: price
-  });
-
-  el("ordDesc").value = "";
-  el("ordQty").value = "1";
-  el("ordPrice").value = "0";
-
-  renderFinAll();
-  triggerFinCloudSave();
-  notify("➕ تمت إضافة البند إلى أمر التوريد");
-}
-
-function saveFinSettings(){
-  finMeta.sn = el("snSet").value.trim() || ("مدرسة رقم " + finMeta.sid);
-  finMeta.dirAr = el("dirArSet").value.trim() || "الخليل";
-  fillFinForms();
-  renderFinAll();
-  triggerFinCloudSave();
-  notify("تم حفظ بيانات المدرسة");
-}
-
-function getCategorySpentMap(){
-  var map = {};
-  DEFAULT_CATEGORIES.forEach(function(c){ map[c] = 0; });
-  expenses.forEach(function(e){
-    var c = e.cat || DEFAULT_CATEGORIES[0];
-    map[c] = (map[c] || 0) + (Number(e.amt) || 0);
-  });
-  return map;
-}
-
-function renderFinAll(){
-  if (!curFinKey) return;
-  var approvedTotal = (Number(finMeta.prevBal) || 0) + (Number(finMeta.checkAmt) || 0);
-  var totalSpent = expenses.reduce(function(s, e){ return s + (Number(e.amt) || 0); }, 0);
-  var remBalance = approvedTotal - totalSpent;
-
-  el("overBudgetAlert").style.display = remBalance < 0 ? "block" : "none";
-
-  el("advKpis").innerHTML =
-    '<div class="kpi">الرصيد الافتتاحي المعتمد<b>' + fmtNum(finMeta.prevBal) + '</b></div>' +
-    '<div class="kpi">مبلغ الشيك المعتمد<b>' + fmtNum(finMeta.checkAmt) + '</b></div>' +
-    '<div class="kpi">إجمالي الرصيد المعتمد<b>' + fmtNum(approvedTotal) + '</b></div>' +
-    '<div class="kpi">إجمالي المخصوم<b>' + fmtNum(totalSpent) + '</b></div>' +
-    '<div class="kpi">الرصيد المتبقي<b>' + fmtNum(remBalance) + '</b></div>';
-
-  el("dashQuickStats").textContent = "المعتمد: " + fmtNum(approvedTotal) + " | المخصوم: " + fmtNum(totalSpent) + " | المتبقي: " + fmtNum(remBalance);
-
-  var runningBal = approvedTotal;
-  el("expTb").innerHTML = expenses.length ? expenses.map(function(e, idx){
-    runningBal -= (Number(e.amt) || 0);
-    return '<tr>' +
-      '<td>' + (idx + 1) + '</td>' +
-      '<td style="text-align:right"><b>' + esc(e.desc) + '</b></td>' +
-      '<td>' + esc(e.invNo || "-") + '</td>' +
-      '<td>' + esc(e.date || "-") + '</td>' +
-      '<td>' + fmtNum(e.amt) + '</td>' +
-      '<td><b>' + fmtNum(runningBal) + '</b></td>' +
-      '<td style="text-align:right">' + esc(e.cat || "-") + '</td>' +
-      '<td style="text-align:right">' + esc(e.vendor || "-") + '</td>' +
-      '<td style="text-align:right">' + esc(e.note || "-") + '</td>' +
-      '<td class="np"><button type="button" class="btn m2 s" data-del-exp="' + e.id + '">حذف</button></td>' +
-    '</tr>';
-  }).join("") : '<tr><td colspan="10">لم تُسجل حركات صرف بعد</td></tr>';
-
-  var spentMap = getCategorySpentMap();
-  var sumBud = 0, sumSpent = 0, sumC = 0, sumRem = 0;
-  el("budTb").innerHTML = DEFAULT_CATEGORIES.map(function(catName, idx){
-    var bVal = Number(budgets[catName] || 0);
-    var sVal = Number(spentMap[catName] || 0);
-    var cVal = Number(دفترC[catName] || 0);
-    var rVal = bVal - sVal;
-    sumBud += bVal; sumSpent += sVal; sumC += cVal; sumRem += rVal;
-    return '<tr>' +
-      '<td>' + (idx + 1) + '</td>' +
-      '<td style="text-align:right"><b>' + esc(catName) + '</b></td>' +
-      '<td><input type="number
+        <label>وصف البضاعة / العمل<input id="ordDesc" placeholder="اسم الصنف أو
