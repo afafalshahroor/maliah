@@ -387,4 +387,394 @@
     { key: "directorate", label: "4. المحول للمدرسة من المديرية أو الوزارة", def: 0.0 },
     { key: "garden", label: "5. إيرادات الحديقة", def: 0.0 },
     { key: "community", label: "6. تبرعات المجتمع المحلي", def: 0.0 },
-    { key:
+    { key: "other_rev", label: "7. إيرادات أخرى", def: 0.0 }
+  ];
+
+  var DEF_REV = {
+    carryover: 4.0, donations: 21260.0, canteen: 14000.0,
+    directorate: 0.0, garden: 0.0, community: 0.0, other_rev: 0.0
+  };
+
+  var DED_CATS = [
+    { no: 20, key: "basic_10", label: "حسميات المرحلة الأساسية 10 شيكل", def: 3700.0 },
+    { no: 21, key: "dir_20", label: "حصة المديرية من التبرعات المدرسية 20%", def: 2712.0 },
+    { no: 22, key: "min_10", label: "حصة الوزارة من التبرعات المدرسية 10%", def: 1356.0 },
+    { no: 23, key: "carry_5", label: "المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)", def: 0.0 }
+  ];
+
+  var DEF_DED = { basic_10: 3700.0, dir_20: 2712.0, min_10: 1356.0, carry_5: 0.0 };
+
+  var CATS = [
+    "القرطاسية والمطبوعات واللوازم المكتبية",
+    "الأثاث المدرسي والمكتب",
+    "الرياضة - ادوات ونشاطات",
+    "المكتبات / كتب ، مراجع ، دوريات متخصصة",
+    "الصيانة والاصلاحات العامة للابنية والاجهزة واللوازم",
+    "وسائل التعليمية والعاب",
+    "الدورات / القرطاسية ، اجور السفر ، الضيافة ، اللوازم",
+    "اجهزة والات ومعدات",
+    "المختبرات - ادوات ومواد",
+    "النشاط الكشفي",
+    "النشاط المهني",
+    "نفقات اخرى",
+    "صيانة المقاصف المدرسية والمرافق الصحية",
+    "مكالمات الجوال",
+    "نشاطات ترفيهية وتعليمية للصفوف التمهيدية",
+    "أدوات وأجهزة تعليمية للصفوف التمهيدية",
+    "نفقات التعليم المساني",
+    "اجور العاملين في المقاصف المدارة ذاتياً",
+    "اعفاءات المقاصف"
+  ];
+
+  var DEF_BUD = {
+    "القرطاسية والمطبوعات واللوازم المكتبية": 6800.0,
+    "الأثاث المدرسي والمكتب": 400.0,
+    "الرياضة - ادوات ونشاطات": 48.0,
+    "المكتبات / كتب ، مراجع ، دوريات متخصصة": 100.0,
+    "الصيانة والاصلاحات العامة للابنية والاجهزة واللوازم": 6700.0,
+    "وسائل التعليمية والعاب": 100.0,
+    "الدورات / القرطاسية ، اجور السفر ، الضيافة ، اللوازم": 100.0,
+    "اجهزة والات ومعدات": 9000.0,
+    "المختبرات - ادوات ومواد": 100.0,
+    "النشاط الكشفي": 100.0,
+    "النشاط المهني": 1000.0,
+    "نفقات اخرى": 1000.0,
+    "صيانة المقاصف المدرسية والمرافق الصحية": 1400.0,
+    "مكالمات الجوال": 648.0,
+    "نشاطات ترفيهية وتعليمية للصفوف التمهيدية": 0.0,
+    "أدوات وأجهزة تعليمية للصفوف التمهيدية": 0.0,
+    "نفقات التعليم المساني": 0.0,
+    "اجور العاملين في المقاصف المدارة ذاتياً": 0.0,
+    "اعفاءات المقاصف": 0.0
+  };
+
+  var storeKey = "", curEmail = "", curUid = "", lastTs = 0;
+  var meta = {
+    sid:"26111148", sn:"ياسر عمرو الثانوية للبنات", dirAr:"الخليل",
+    year:"2026/2027", date:"2026-11-08", checkAmt:4000, carriedAmt:0,
+    checkNo:"110333", checkDate:"8/11/2026", batchNo:1, nextInvNo:1
+  };
+  var expenses = [], closedAdvances = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", sigs = { m1:"", m2:"", spec:"", prin:"حنان أبو ارميله" };
+
+  function g(id){ return document.getElementById(id); }
+  function esc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function f2(n){ return (Number(n)||0).toFixed(2); }
+  function f1(n){ return (Number(n)||0).toFixed(1); }
+  function setMsg(m){ if(g("msgBar")) g("msgBar").textContent = m; }
+
+  function clearCredentialInputs(){
+    if(g("lEmail")) g("lEmail").value = "";
+    if(g("lPw")) g("lPw").value = "";
+    if(g("rEmail")) g("rEmail").value = "";
+    if(g("rPw")) g("rPw").value = "";
+  }
+
+  function blankTender(i){
+    return { id:"t_"+Date.now()+"_"+Math.floor(Math.random()*999), title:"مناقصة رقم "+(i||1), tenderNo:"", date:new Date().toISOString().slice(0,10), budgetCat:CATS[0], outNo:"", orderNo:"", voucherNo:"", vendors:[], items:[], vouchers:[], offset:0 };
+  }
+  function curTender(){
+    if(!tenders.length){ var b=blankTender(1); tenders.push(b); activeTid=b.id; }
+    var f = tenders.find(function(x){ return x.id===activeTid; }) || tenders[0];
+    activeTid = f.id;
+    return f;
+  }
+
+  function toWords(num){
+    var v = Math.round((Number(num)||0)*100)/100;
+    if(v<=0) return "صفر شيكل فقط لا غير";
+    var u=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"], t=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"], h=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+    function d3(n){ n=Math.floor(n); if(!n) return ""; var o=[], hd=Math.floor(n/100), rm=n%100; if(hd) o.push(h[hd]); if(rm){ if(rm<10) o.push(u[rm]); else if(rm===10) o.push("عشرة"); else if(rm<20) o.push(u[rm%10]+" عشر"); else { var un=rm%10, tn=Math.floor(rm/10); o.push(un?(u[un]+" و"+t[tn]):t[tn]); } } return o.join(" و"); }
+    var w=Math.floor(v), fr=Math.round((v-w)*100), p=[];
+    var th=Math.floor(w/1000), on=w%1000;
+    if(th) p.push(th===1?"ألف":th===2?"ألفان":(d3(th)+(th<=10?" آلاف":" ألف")));
+    if(on) p.push(d3(on));
+    var s=(p.length?p.join(" و"):"صفر")+" شيكل";
+    if(fr) s+=" و"+d3(fr)+(fr<=10?" أغورة":" أغورات");
+    return s+" فقط لا غير";
+  }
+
+  function switchAuthTab(mode){
+    g("tabSignIn").className = mode==="in"?"active":"";
+    g("tabSignUp").className = mode==="up"?"active":"";
+    g("signInForm").style.display = mode==="in"?"block":"none";
+    g("signUpForm").style.display = mode==="up"?"block":"none";
+    clearCredentialInputs();
+    setMsg(mode==="up"?"وضع إنشاء حساب مالي مشترك":"وضع تسجيل الدخول");
+  }
+
+  function doLogin(){
+    var sid = (g("lSid").value||"26111148").trim();
+    var em = (g("lEmail").value||"").trim();
+    var pw = g("lPw").value || "";
+    if(!em || !pw) return setMsg("⚠️ يجب إدخال البريد الإلكتروني وكلمة السر للدخول");
+    clearCredentialInputs();
+    setMsg("⏳ جاري التحقق من كلمة السر والاتصال بالسحابة...");
+    if(typeof window.__fbLogin === "function") window.__fbLogin(sid, em, pw);
+    else { enterSchool(sid, em, "local_user", ""); setMsg("تم الدخول محلياً إلى السجل المالي للمدرسة رقم " + sid); }
+  }
+
+  function doRegister(){
+    var sid = (g("rSid").value||"26111148").trim();
+    var sn = (g("rSchoolName").value||"ياسر عمرو الثانوية للبنات").trim();
+    var em = (g("rEmail").value||"").trim();
+    var pw = g("rPw").value || "";
+    if(!em || pw.length < 6) return setMsg("⚠️ أدخلي البريد الإلكتروني وكلمة سر من 6 أحرف أو أرقام على الأقل");
+    clearCredentialInputs();
+    setMsg("⏳ جاري إنشاء الحساب السحابي المشترك...");
+    if(typeof window.__fbRegister === "function") window.__fbRegister(sid, sn, em, pw);
+    else { enterSchool(sid, em, "local_user", sn); setMsg("تم إنشاء الحساب محلياً للمدرسة رقم " + sid); }
+  }
+
+  function doLogout(){
+    if(typeof window.__fbLogout === "function") window.__fbLogout();
+    storeKey = ""; curUid = ""; curEmail = "";
+    clearCredentialInputs();
+    g("appShell").style.display = "none";
+    g("loginBox").style.display = "block";
+    setMsg("تم قفل السجل المالي وتسجيل الخروج");
+  }
+
+  function enterSchool(sid, em, uid, sn){
+    sid = String(sid||"26111148").trim();
+    storeKey = "school_fin_2627_" + sid;
+    curEmail = em || "";
+    curUid = uid || "local_user";
+    try { var sm=JSON.parse(localStorage.getItem(storeKey+"_meta")||"null"); if(sm) meta=Object.assign({},meta,sm); } catch(e){}
+    meta.sid = sid;
+    if(sn) meta.sn = sn;
+    try { expenses=JSON.parse(localStorage.getItem(storeKey+"_exp")||"[]"); } catch(e){ expenses=[]; }
+    try { closedAdvances=JSON.parse(localStorage.getItem(storeKey+"_closed")||"[]"); } catch(e){ closedAdvances=[]; }
+    try { revenues=Object.assign({},DEF_REV,JSON.parse(localStorage.getItem(storeKey+"_rev")||"{}")); } catch(e){ revenues=Object.assign({},DEF_REV); }
+    try { deductions=Object.assign({},DEF_DED,JSON.parse(localStorage.getItem(storeKey+"_ded")||"{}")); } catch(e){ deductions=Object.assign({},DEF_DED); }
+    try { budgets=Object.assign({},DEF_BUD,JSON.parse(localStorage.getItem(storeKey+"_bud")||"{}")); } catch(e){ budgets=Object.assign({},DEF_BUD); }
+    try { tenders=JSON.parse(localStorage.getItem(storeKey+"_tenders")||"[]"); } catch(e){ tenders=[]; }
+    activeTid = localStorage.getItem(storeKey+"_tid") || (tenders[0]&&tenders[0].id) || "";
+    try { sigs=Object.assign({},sigs,JSON.parse(localStorage.getItem(storeKey+"_sigs")||"{}")); } catch(e){}
+    lastTs = Number(localStorage.getItem(storeKey+"_ts")||0);
+    if(!tenders.length){ var b=blankTender(1); tenders.push(b); activeTid=b.id; }
+
+    var opts = CATS.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join("");
+    g("expCat").innerHTML = opts;
+    g("tBudgetCat").innerHTML = opts;
+    g("loginBox").style.display = "none";
+    g("appShell").style.display = "block";
+    fillInputs();
+    goFinHome();
+
+    if(typeof window.__fbConnect === "function" && curUid !== "local_user"){
+      window.__fbConnect(sid, getFullPayload(), lastTs, curUid);
+    }
+  }
+
+  function getFullPayload(){
+    return {
+      meta: meta, expenses: expenses, closedAdvances: closedAdvances,
+      revenues: revenues, deductions: deductions, budgets: budgets,
+      tenders: tenders, activeTid: activeTid, sigs: sigs
+    };
+  }
+
+  function saveAllData(){
+    if(!storeKey) return;
+    lastTs = Date.now();
+    try {
+      localStorage.setItem(storeKey+"_meta", JSON.stringify(meta));
+      localStorage.setItem(storeKey+"_exp", JSON.stringify(expenses));
+      localStorage.setItem(storeKey+"_closed", JSON.stringify(closedAdvances));
+      localStorage.setItem(storeKey+"_rev", JSON.stringify(revenues));
+      localStorage.setItem(storeKey+"_ded", JSON.stringify(deductions));
+      localStorage.setItem(storeKey+"_bud", JSON.stringify(budgets));
+      localStorage.setItem(storeKey+"_tenders", JSON.stringify(tenders));
+      localStorage.setItem(storeKey+"_tid", activeTid);
+      localStorage.setItem(storeKey+"_sigs", JSON.stringify(sigs));
+      localStorage.setItem(storeKey+"_ts", String(lastTs));
+    } catch(e){}
+    if(typeof window.__fbPush === "function" && curUid !== "local_user"){
+      window.__fbPush(meta.sid, getFullPayload(), lastTs, curUid);
+    }
+  }
+
+  function syncNow(){
+    saveAllData();
+    if(typeof window.__fbConnect === "function" && curUid !== "local_user"){
+      window.__fbConnect(meta.sid, getFullPayload(), lastTs, curUid);
+    }
+    setMsg("تم حفظ ومزامنة البيانات سحابياً");
+  }
+
+  function fillInputs(){
+    var t = curTender();
+    g("tTitle").value = t.title||""; g("tNo").value = t.tenderNo||""; g("tDate").value = t.date||""; g("tBudgetCat").value = t.budgetCat||CATS[0]; g("tOutNo").value = t.outNo||"";
+    g("vOrderNo").value = t.orderNo||""; g("vVoucherNo").value = t.voucherNo||"";
+    if(!g("vDocDate").value) g("vDocDate").value = new Date().toISOString().slice(0,10);
+
+    g("advBatchNo").value = meta.batchNo || 1;
+    g("advBatchTitle").textContent = "📌 كشف السلفة الحالي (#" + (meta.batchNo || 1) + ")";
+    g("advYear").value = meta.year||"2026/2027";
+    g("advDate").value = meta.date||"2026-11-08";
+    g("advCheckAmt").value = meta.checkAmt!=null?meta.checkAmt:4000;
+    g("advCarriedAmt").value = meta.carriedAmt!=null?meta.carriedAmt:0;
+    g("advCheckNo").value = meta.checkNo||"";
+    g("advCheckDate").value = meta.checkDate||"";
+    if(!g("expDate").value) g("expDate").value = new Date().toISOString().slice(0,10);
+    if(!g("expInvNo").value) g("expInvNo").value = String(meta.nextInvNo || (expenses.length + 1));
+
+    g("sigAward1").value = sigs.m1||""; g("sigAward2").value = sigs.m2||""; g("sigAwardSpec").value = sigs.spec||""; g("sigAwardPrin").value = sigs.prin||"حنان أبو ارميله";
+    g("snSet").value = meta.sn||""; g("dirArSet").value = meta.dirAr||"الخليل"; g("emailSet").value = curEmail||"";
+    g("hs").textContent = "💼 " + meta.sn + " (" + (meta.year||"2026/2027") + ")";
+    g("dashSchoolTitle").textContent = "💼 " + meta.sn + " (" + meta.sid + ")";
+    g("dashEmailBadge").textContent = "الحساب السحابي: " + (curEmail||"مباشر") + " — موازنة " + (meta.year||"2026/2027");
+  }
+
+  function goFinHome(){
+    g("homeDash").style.display="block"; g("subNav").style.display="none";
+    for(var i=1;i<=5;i++) g("p"+i).style.display="none";
+    renderAll();
+  }
+  function openFinTab(n){
+    g("homeDash").style.display="none"; g("subNav").style.display="flex";
+    for(var i=1;i<=5;i++){ g("p"+i).style.display=(i===n)?"block":"none"; g("b"+i).className=(i===n)?"on":""; }
+    renderAll();
+  }
+
+  function createNewTender(){ var b=blankTender(tenders.length+1); tenders.push(b); activeTid=b.id; selVendor=""; fillInputs(); renderAll(); saveAllData(); setMsg("تم حفظ المناقصة السابقة وفتح مناقصة جديدة"); }
+  function deleteCurrentTender(){ if(tenders.length<=1) return setMsg("لا يمكن حذف المناقصة الوحيدة"); var t=curTender(); tenders=tenders.filter(function(x){return x.id!==t.id;}); activeTid=tenders[0].id; selVendor=""; fillInputs(); renderAll(); saveAllData(); setMsg("تم حذف المناقصة"); }
+  function onTenderChange(){ activeTid=g("tenderSelect").value; selVendor=""; fillInputs(); renderAll(); saveAllData(); }
+  function onDocVendorChange(){ selVendor=g("docVendorSelect").value; renderAll(); }
+  function saveTenderMeta(){ var t=curTender(); t.title=g("tTitle").value.trim()||"مناقصة"; t.tenderNo=g("tNo").value.trim(); t.date=g("tDate").value; t.budgetCat=g("tBudgetCat").value; t.outNo=g("tOutNo").value.trim(); renderAll(); saveAllData(); setMsg("تم حفظ بيانات المناقصة"); }
+  function addVendorToTender(){ var name=g("vendorNameInput").value.trim(), tax=g("vendorTaxInput").value.trim(); if(!name) return setMsg("أدخلي اسم المحل أولاً"); var t=curTender(); if(t.vendors.some(function(v){return v.name===name;})) return setMsg("المحل مضاف مسبقاً"); t.vendors.push({id:"v_"+Date.now(),name:name,taxNo:tax}); g("vendorNameInput").value=""; g("vendorTaxInput").value=""; if(!selVendor) selVendor=name; renderAll(); saveAllData(); setMsg("تمت إضافة المحل: "+name); }
+  function delVendor(name){ var t=curTender(); t.vendors=t.vendors.filter(function(v){return v.name!==name;}); if(selVendor===name) selVendor=(t.vendors[0]&&t.vendors[0].name)||""; renderAll(); saveAllData(); }
+  function addTenderItem(){ var t=curTender(); if(!t.vendors.length) return setMsg("أضيفي محلاً واحداً على الأقل أولاً"); var desc=g("itemDescInput").value.trim(), qty=Number(g("itemQtyInput").value)||0, unit=g("itemUnitInput").value.trim()||"قطعة"; if(!desc||qty<=0) return setMsg("أدخلي وصف البند والكمية"); var prices={}, win="", minP=Infinity; t.vendors.forEach(function(v,idx){ var inp=g("vp_"+idx); var p=inp?(Number(inp.value)||0):0; prices[v.name]=p; if(p>0&&p<minP){minP=p;win=v.name;} }); if(!win) win=t.vendors[0].name; t.items.push({id:"it_"+Date.now(),desc:desc,qty:qty,unit:unit,prices:prices,winner:win}); g("itemDescInput").value=""; g("itemQtyInput").value="1"; renderAll(); saveAllData(); setMsg("تمت إضافة البند وأسعار المحلات"); }
+  function setWinner(id,val){ var it=curTender().items.find(function(x){return x.id===id;}); if(it){ it.winner=val; renderAll(); saveAllData(); } }
+  function delTenderItem(id){ var t=curTender(); t.items=t.items.filter(function(x){return x.id!==id;}); renderAll(); saveAllData(); }
+  function syncSigs(){ sigs={m1:g("sigAward1").value,m2:g("sigAward2").value,spec:g("sigAwardSpec").value,prin:g("sigAwardPrin").value}; renderAll(); saveAllData(); }
+
+  function awardedRows(t){ return (t.items||[]).map(function(it,i){ var w=it.winner||(t.vendors[0]&&t.vendors[0].name)||""; var up=Number((it.prices&&it.prices[w])||0); var q=Number(it.qty)||0; return {idx:i+1,desc:it.desc,qty:q,unit:it.unit||"قطعة",winner:w,unitPrice:up,total:q*up}; }); }
+  function tenderSum(t){ return awardedRows(t).reduce(function(s,r){return s+r.total;},0); }
+  function cumPool(t){ var tot=tenderSum(t), off=Number(t.offset)||0, base=Math.max(0,tot-off), used=(t.vouchers||[]).reduce(function(s,v){return s+(Number(v.amt)||0);},0); return {tot:tot,base:base,used:used,rem:base-used}; }
+
+  function issueVoucher(){ var t=curTender(); var vn=g("docVendorSelect").value||selVendor; if(!vn) return setMsg("اختاري المحل أولاً"); var amt=Number(g("vPayAmt").value)||0; if(amt<=0) return setMsg("أدخلي مبلغ الصرف"); var p=cumPool(t), rem=p.rem-amt; t.orderNo=g("vOrderNo").value.trim(); t.voucherNo=g("vVoucherNo").value.trim(); t.vouchers.push({id:"vc_"+Date.now(),voucherNo:t.voucherNo||("إذن-"+((t.vouchers.length||0)+1)),date:g("vDocDate").value||"",vendor:vn,amt:amt,remAfter:rem}); g("vPayAmt").value="0"; renderAll(); saveAllData(); setMsg("تم اعتماد إذن الصرف وحفظ الرصيد المتبقي: "+f2(rem)); }
+  function delVoucher(id){ var t=curTender(); t.vouchers=(t.vouchers||[]).filter(function(v){return v.id!==id;}); var r=cumPool(t).base; t.vouchers.forEach(function(v){r-=(Number(v.amt)||0);v.remAfter=r;}); renderAll(); saveAllData(); }
+  function resetPool(){ var t=curTender(); t.vouchers=[]; t.offset=0; renderAll(); saveAllData(); setMsg("تمت إعادة ضبط الرصيد التراكمي"); }
+
+  function saveAdvanceBase(){
+    meta.batchNo = Number(g("advBatchNo").value) || meta.batchNo || 1;
+    meta.year = g("advYear").value.trim() || "2026/2027";
+    meta.date = g("advDate").value;
+    meta.checkAmt = Number(g("advCheckAmt").value) || 0;
+    meta.carriedAmt = Number(g("advCarriedAmt").value) || 0;
+    meta.checkNo = g("advCheckNo").value.trim();
+    meta.checkDate = g("advCheckDate").value.trim();
+    fillInputs();
+    renderAll();
+    saveAllData();
+    setMsg("تم حفظ بيانات الكشف والشيك بنجاح");
+  }
+
+  function addExpenseItem(){
+    var cat = g("expCat").value || CATS[0];
+    var desc = g("expDesc").value.trim();
+    var amt = Number(g("expAmt").value) || 0;
+    if(amt <= 0) return setMsg("⚠️ أدخلي قيمة المصروف أولاً");
+    var invNo = g("expInvNo").value.trim() || String(meta.nextInvNo || (expenses.length + 1));
+    var parsedNum = parseInt(invNo, 10);
+    if(!isNaN(parsedNum)) meta.nextInvNo = parsedNum + 1;
+
+    expenses.push({
+      id: Date.now() + "_" + Math.floor(Math.random()*999),
+      batchNo: meta.batchNo || 1,
+      cat: cat,
+      desc: desc || ("صرف: " + cat),
+      invNo: invNo,
+      date: g("expDate").value || "",
+      amt: amt
+    });
+
+    g("expInvNo").value = String(meta.nextInvNo || (expenses.length + 1));
+    g("expDesc").value = "";
+    g("expAmt").value = "0";
+
+    renderAll();
+    saveAllData();
+    setMsg("✅ تمت إضافة الفاتورة (" + invNo + ") بقيمة " + f2(amt) + " وحفظها في الجدول");
+  }
+
+  function delExpense(id){
+    expenses = expenses.filter(function(e){ return String(e.id) !== String(id); });
+    renderAll();
+    saveAllData();
+    setMsg("تم حذف البند وتحديث الجدول والرصيد");
+  }
+
+  function closeAndStartNewAdvance(){
+    var chk = Number(meta.checkAmt) || 0;
+    var carried = Number(meta.carriedAmt) || 0;
+    var avail = chk + carried;
+    var curExpSum = expenses.reduce(function(s,e){ return s + (Number(e.amt)||0); }, 0);
+    var remInHand = avail - curExpSum;
+
+    var firstInv = expenses.length ? (expenses[0].invNo || "-") : "-";
+    var lastInv = expenses.length ? (expenses[expenses.length - 1].invNo || "-") : "-";
+    var nextInvStart = meta.nextInvNo || (expenses.length + 1);
+    var lastNum = parseInt(lastInv, 10);
+    if(!isNaN(lastNum)) nextInvStart = lastNum + 1;
+
+    closedAdvances.push({
+      id: "adv_" + Date.now(),
+      batchNo: meta.batchNo || 1,
+      year: meta.year || "2026/2027",
+      date: meta.date || new Date().toISOString().slice(0,10),
+      checkAmt: chk,
+      carriedAmt: carried,
+      availableTotal: avail,
+      checkNo: meta.checkNo || "",
+      checkDate: meta.checkDate || "",
+      totalSpent: curExpSum,
+      remainingInHand: remInHand,
+      firstInv: firstInv,
+      lastInv: lastInv,
+      items: expenses.slice()
+    });
+
+    meta.batchNo = (Number(meta.batchNo) || 1) + 1;
+    meta.carriedAmt = remInHand;
+    meta.nextInvNo = nextInvStart;
+    expenses = [];
+
+    fillInputs();
+    renderAll();
+    saveAllData();
+    setMsg("✅ تم إغلاق السلفة وحفظها (فواتير " + firstInv + " إلى " + lastInv + ") وبدء سلفة جديدة من فاتورة " + nextInvStart + " بمتاح " + f2(remInHand + chk));
+  }
+
+  function saveRevenues(){ document.querySelectorAll("input[data-rkey]").forEach(function(inp){ revenues[inp.getAttribute("data-rkey")]=Number(inp.value)||0; }); renderAll(); saveAllData(); setMsg("تم حفظ بنود الإيرادات وبقي إجمالي الإيرادات محفوظاً"); }
+  function saveDeductions(){ document.querySelectorAll("input[data-dkey]").forEach(function(inp){ deductions[inp.getAttribute("data-dkey")]=Number(inp.value)||0; }); renderAll(); saveAllData(); setMsg("تم حفظ الحسميات وخصمها تلقائياً من الموازنة"); }
+  function saveBudgets(){ document.querySelectorAll("input[data-bcat]").forEach(function(inp){ budgets[inp.getAttribute("data-bcat")]=Number(inp.value)||0; }); renderAll(); saveAllData(); setMsg("تم حفظ موازنات البنود"); }
+  function saveSettings(){ meta.sn=g("snSet").value.trim()||meta.sn; meta.dirAr=g("dirArSet").value.trim()||meta.dirAr; fillInputs(); renderAll(); saveAllData(); setMsg("تم حفظ الإعدادات"); }
+
+  function getAllExpensesCombined(){
+    var list = [];
+    closedAdvances.forEach(function(ca){
+      (ca.items || []).forEach(function(it){ list.push(it); });
+    });
+    expenses.forEach(function(it){ list.push(it); });
+    return list;
+  }
+
+  function renderAll(){
+    if(!storeKey) return;
+    var t=curTender(), rows=awardedRows(t), tot=tenderSum(t), pool=cumPool(t);
+    g("tenderSelect").innerHTML = tenders.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.id?' selected':'')+'>'+esc(x.title)+'</option>'; }).join("");
+    g("vendorsListBar").innerHTML = t.vendors.length ? t.vendors.map(function(v){ return '<span style="background:#e6eef6;color:#1e3a5f;padding:5px 10px;border-radius:8px;font-weight:bold;font-size:12px">'+esc(v.name)+' <button type="button" data-del-vendor="'+esc(v.name)+'" style="border:none;background:#cbd5e1;border-radius:4px;cursor:pointer;font-weight:bold">×</button></span>'; }).join("") : '<span style="font-size:12px;color:#64748b">لم تُضاف محلات بعد</span>';
+    g("vendorPriceInputs").innerHTML = t.vendors.map(function(v,idx){ return '<label>سعر الوحدة — '+esc(v.name)+'<input id="vp_'+idx+'" type="number" step="0.01" value="0"></label>'; }).join("");
+
+    var hh='<th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th>';
+    t.vendors.forEach(function(v){ hh+='<th>'+esc(v.name)+'</th>'; });
+    hh+='<th>المحل المرسى عليه</th><th>الإجمالي</th><th class="np">حذف</th>';
+    g("tenderMatrixHead").innerHTML='<tr>'+hh+'</tr>';
+    g("tenderMatrixBody").innerHTML = t.items.length ? t.items.map(function(it,i){
+      var c='<td>'+(i+1)+'</td><td style="text-align:right"><b>'+esc(it.desc)+'</b></td><td>'+f2(it.qty)+'</td><td>'+esc(it.unit)+'</td>';
+      t.vendors.forEach(function(v){ var p=Number((it.prices&&it.prices[v.name])||0); var w=it.winner===v.name; c+='<td style="'+(w?'background:#dcfce7;font-weight:bold;color:#15803d':'')+'">'+f2(p)+'</td>'; });
+      var opts=t.vendors.map(function(v){ return '<option value="'+esc(v.name)+'"'+(it.winner===v.name?' selected':'')+'>'+esc(v.name)+'</option>'; }).join("");
+      var wp=Number((it.prices&&it.prices[it.winner])||0);
+      c+='<td><select data-win-id="'+esc(it.id)+'" style="margin:0;padding:4px">'+opts+'</select></td><td><b>'+f2((Number(it.qty)||0)*wp)+'</b></td><td class="np"><button type="button" class="btn m2 s" data-del-item="'+esc(
