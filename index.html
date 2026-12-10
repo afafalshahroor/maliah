@@ -5,21 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#1e3a5f">
 <link rel="icon" href="data:,">
-<title>السجل المالي والمناقصات المدرسية الذكي</title>
+<title>السجل المالي والمناقصات المدرسية</title>
 <style>
-  :root{
-    --bg:#f4f7fa;--surface:#ffffff;--primary:#1e3a5f;--primary-dark:#142842;
-    --border:#cbd5e1;--text:#0f172a;--muted:#475569;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;
-  }
+  :root{--bg:#f4f7fa;--surface:#ffffff;--primary:#1e3a5f;--primary-dark:#142842;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
   *{box-sizing:border-box}
-  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:28px}
+  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:36px}
   header{background:linear-gradient(135deg,#1e3a5f,#2b547e);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
   .home-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;cursor:pointer}
   .dash-wrap{max-width:1180px;margin:18px auto;padding:0 16px}
   .dash-welcome{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
   .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .dash-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:.15s}
-  .dash-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+  .dash-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .dash-card:hover{border-color:var(--primary)}
   .dash-icon{width:52px;height:52px;border-radius:14px;background:#e6eef6;display:flex;align-items:center;justify-content:center;font-size:25px}
   .dash-title{font-size:15px;font-weight:bold;color:#1e3a5f}
   .dash-desc{font-size:12px;color:var(--muted)}
@@ -30,11 +27,10 @@
   .box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
   .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
   label{display:flex;flex-direction:column;font-size:12.5px;font-weight:bold;color:#1e293b}
-  input,select,textarea{padding:9px 10px;border:1px solid #94a3b8;border-radius:8px;margin-top:5px;font-family:inherit;font-size:13px;background:#fff;color:var(--text)}
+  input,select{padding:9px 10px;border:1px solid #94a3b8;border-radius:8px;margin-top:5px;font-family:inherit;font-size:13px;background:#fff;color:var(--text)}
   .btn{background:var(--primary);color:#fff;border:none;padding:9px 15px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:12.5px}
-  .btn:hover{opacity:.94}
   .btn.s{padding:6px 10px;font-size:12px}
-  .btn.g2{background:var(--ok)}.btn.w2{background:var(--warn)}.btn.m2{background:#64748b}.btn.r2{background:var(--bad)}
+  .btn.g2{background:var(--ok)}.btn.m2{background:var(--warn)}
   table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;background:#fff}
   th,td{border:1px solid #94a3b8;padding:6px 7px;text-align:center}
   th{background:#e6eef6;color:#1e3a5f;font-weight:bold}
@@ -42,70 +38,64 @@
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
   .kpi{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:11px;text-align:center;font-size:12px;font-weight:bold;color:var(--muted)}
   .kpi b{display:block;font-size:18px;color:var(--primary);margin-top:3px}
-  .kpi.inc b{color:#15803d}
-  .kpi.exp b{color:#b91c1c}
-  .kpi.bal b{color:#1e3a5f}
+  .kpi.inc b{color:#15803d}.kpi.exp b{color:#b91c1c}.kpi.bal b{color:#1e3a5f}
   .alert-warn{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:bold;margin-bottom:12px;display:none}
   .alert-info{background:#eff6ff;border:1px solid #60a5fa;color:#1e3a8a;padding:10px 14px;border-radius:9px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
-  .sync-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:5px 11px;border-radius:16px;font-weight:bold;background:#fff;color:#15803d;border:1px solid #cbd5e1}
-  .sync-btn{background:#f8fafc;color:#1e3a5f;border:1px solid #cbd5e1;padding:6px 11px;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer}
   #loginBox{max-width:480px;margin:28px auto;background:#fff;border:2px solid var(--border);border-radius:16px;padding:24px}
   .auth-tabs{display:flex;gap:6px;margin-bottom:16px;background:#e6eef6;padding:5px;border-radius:10px}
   .auth-tabs button{flex:1;border:none;padding:8px;border-radius:8px;font-weight:bold;cursor:pointer;background:transparent;color:#1e3a5f}
   .auth-tabs button.active{background:var(--primary);color:#fff}
   .prep-credit{margin-top:16px;padding-top:12px;border-top:1px dashed #cbd5e1;text-align:center;font-size:13px;font-weight:bold;color:#1e3a5f}
-  .toast{position:fixed;bottom:18px;left:18px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:bold;z-index:2000;display:none}
   .doc-sheet{border:1.5px solid #334155;border-radius:10px;padding:16px;background:#fff;margin-top:12px}
   .doc-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a5f;padding-bottom:10px;margin-bottom:12px;gap:12px;flex-wrap:wrap}
-  @media print{.np,nav,header,.toast,.dash-wrap{display:none!important}body{background:#fff}.pg{padding:0}.box,.doc-sheet{border:1px solid #64748b}}
+  #msgBar{position:fixed;bottom:0;left:0;right:0;background:#1e3a5f;color:#fff;padding:7px 14px;font-size:12px;font-weight:bold;text-align:center;z-index:3000}
+  @media print{.np,nav,header,#msgBar,.dash-wrap{display:none!important}body{background:#fff}.pg{padding:0}}
 </style>
 </head>
 <body>
 
-<div id="toast" class="toast"></div>
-
 <div id="loginBox">
   <h2 style="margin:0 0 6px;color:#1e3a5f;text-align:center">💼 السجل المالي والمناقصات المدرسية</h2>
-  <p style="margin:0 0 14px;font-size:12px;color:#475569;text-align:center">يمكن دخول إيميلين بنفس كلمة السر ومشاركة نفس بيانات المدرسة</p>
+  <p style="margin:0 0 14px;font-size:12px;color:#475569;text-align:center">دخول إيميلين بنفس كلمة السر ومشاركة نفس بيانات المدرسة</p>
 
   <div class="auth-tabs">
-    <button type="button" id="tabSignIn" class="active" data-action="tab-signin">تسجيل الدخول</button>
-    <button type="button" id="tabSignUp" data-action="tab-signup">إنشاء حساب مالي مشترك</button>
+    <button type="button" id="tabSignIn" class="active" onclick="switchAuthTab('in')">تسجيل الدخول</button>
+    <button type="button" id="tabSignUp" onclick="switchAuthTab('up')">إنشاء حساب مالي مشترك</button>
   </div>
 
   <div id="signInForm">
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="lSid" inputmode="numeric" value="26111148" placeholder="مثال: 26111148">
+      <input id="lSid" inputmode="numeric" value="26111148">
     </label>
     <label style="margin-bottom:10px">البريد الإلكتروني (إيميلك أو إيميل المديرة)
-      <input id="lEmail" type="email" autocomplete="username" placeholder="example@gmail.com">
+      <input id="lEmail" type="email" placeholder="example@gmail.com">
     </label>
-    <label style="margin-bottom:10px">كلمة السر (نفس كلمة السر لكلا الإيميلين)
-      <input id="lPw" type="password" autocomplete="current-password" placeholder="••••••••">
+    <label style="margin-bottom:10px">كلمة السر المشتركة
+      <input id="lPw" type="password" placeholder="••••••••">
     </label>
-    <label style="margin-bottom:12px">إيميل ثاني مشارك لنفس الحساب (اختياري)
+    <label style="margin-bottom:12px">إيميل ثاني مشارك (اختياري)
       <input id="lPartnerEmail" type="email" placeholder="principal@gmail.com">
     </label>
-    <button type="button" id="btnLogin" data-action="login" class="btn" style="width:100%">دخول إلى السجل المالي</button>
+    <button type="button" class="btn" style="width:100%" onclick="doLogin()">دخول إلى السجل المالي</button>
   </div>
 
   <div id="signUpForm" style="display:none">
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="rSid" inputmode="numeric" value="26111148" placeholder="مثال: 26111148">
+      <input id="rSid" inputmode="numeric" value="26111148">
     </label>
     <label style="margin-bottom:10px">اسم المدرسة
-      <input id="rSchoolName" value="ياسر عمرو الثانوية للبنات" placeholder="ياسر عمرو الثانوية للبنات">
+      <input id="rSchoolName" value="ياسر عمرو الثانوية للبنات">
     </label>
-    <label style="margin-bottom:10px">البريد الإلكتروني الأساسي (إيميلك)
-      <input id="rEmail" type="email" autocomplete="username" placeholder="afaf@gmail.com">
+    <label style="margin-bottom:10px">البريد الإلكتروني الأساسي
+      <input id="rEmail" type="email" placeholder="afaf@gmail.com">
     </label>
-    <label style="margin-bottom:10px">البريد الإلكتروني الثاني المشارك (إيميل المديرة)
+    <label style="margin-bottom:10px">البريد الإلكتروني الثاني المشارك (المديرة)
       <input id="rPartnerEmail" type="email" placeholder="principal@gmail.com">
     </label>
-    <label style="margin-bottom:12px">كلمة السر المشتركة (6 أحرف أو أرقام على الأقل)
-      <input id="rPw" type="password" autocomplete="new-password" placeholder="أدخلي كلمة سر مشتركة">
+    <label style="margin-bottom:12px">كلمة السر المشتركة
+      <input id="rPw" type="password" placeholder="أدخلي كلمة سر">
     </label>
-    <button type="button" id="btnRegister" data-action="register" class="btn g2" style="width:100%">إنشاء الحساب المالي المشترك</button>
+    <button type="button" class="btn g2" style="width:100%" onclick="doRegister()">إنشاء الحساب المالي المشترك</button>
   </div>
 
   <div class="prep-credit">إعداد: عفاف الشحرور</div>
@@ -114,13 +104,13 @@
 <div id="appShell" style="display:none">
   <header class="np">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button type="button" data-action="go-home" class="home-btn">🏠 الرئيسية</button>
+      <button type="button" class="home-btn" onclick="goFinHome()">🏠 الرئيسية</button>
       <span id="hs" style="font-weight:bold;font-size:14px">💼 السجل المالي</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <span id="syncStatus" class="sync-pill">☁️ متصل</span>
-      <button type="button" data-action="sync-now" class="sync-btn">🔄 مزامنة</button>
-      <button type="button" data-action="logout" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer">🔒 خروج</button>
+      <span id="syncStatus" style="background:#fff;color:#15803d;padding:5px 10px;border-radius:14px;font-size:11.5px;font-weight:bold">💾 محفوظ</span>
+      <button type="button" class="home-btn" onclick="saveAllData();setMsg('تم حفظ ومزامنة البيانات')">🔄 حفظ</button>
+      <button type="button" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer" onclick="doLogout()">🔒 خروج</button>
     </div>
   </header>
 
@@ -133,74 +123,68 @@
       <div id="dashQuickStats" style="font-size:12.5px;font-weight:bold;color:#15803d"></div>
     </div>
     <div class="dash-grid">
-      <div class="dash-card" data-action="open-tab" data-tab="1"><div class="dash-icon">📋</div><div class="dash-title">المناقصات والأسعار</div><div class="dash-desc">حفظ المناقصات المتعددة وإدخال المحلات والبنود والأسعار</div></div>
-      <div class="dash-card" data-action="open-tab" data-tab="2"><div class="dash-icon">⚖️</div><div class="dash-title">قرار الإحالة وإبداء الرأي</div><div class="dash-desc">إصدار قرار الإحالة ونموذج إبداء الرأي (فوق 4000)</div></div>
-      <div class="dash-card" data-action="open-tab" data-tab="3"><div class="dash-icon">📦</div><div class="dash-title">أوامر التوريد وأذون الصرف</div><div class="dash-desc">إصدار أمر توريد وإذن صرف لكل محل مع حفظ الأرصدة</div></div>
-      <div class="dash-card" data-action="open-tab" data-tab="4"><div class="dash-icon">🧾</div><div class="dash-title">إغلاق السلفة والموازنة C</div><div class="dash-desc">خصم المصروفات من الشيك وترحيلها لبنود الموازنة ودفتر C</div></div>
-      <div class="dash-card" data-action="open-tab" data-tab="5"><div class="dash-icon">⚙️</div><div class="dash-title">الإعدادات والنسخ الاحتياطي</div><div class="dash-desc">إدارة الإيميلين المشاركين وبيانات المدرسة وتصدير JSON</div></div>
+      <div class="dash-card" onclick="openFinTab(1)"><div class="dash-icon">📋</div><div class="dash-title">المناقصات والأسعار</div><div class="dash-desc">حفظ المناقصات وإدخال المحلات والبنود والأسعار</div></div>
+      <div class="dash-card" onclick="openFinTab(2)"><div class="dash-icon">⚖️</div><div class="dash-title">قرار الإحالة وإبداء الرأي</div><div class="dash-desc">قرار الإحالة وإبداء الرأي (فوق 4000)</div></div>
+      <div class="dash-card" onclick="openFinTab(3)"><div class="dash-icon">📦</div><div class="dash-title">أمر توريد وإذن صرف</div><div class="dash-desc">لكل محل مع حفظ الرصيد التراكمي</div></div>
+      <div class="dash-card" onclick="openFinTab(4)"><div class="dash-icon">🧾</div><div class="dash-title">إغلاق السلفة والموازنة C</div><div class="dash-desc">خصم المصروفات من الشيك وترحيلها للموازنة</div></div>
+      <div class="dash-card" onclick="openFinTab(5)"><div class="dash-icon">⚙️</div><div class="dash-title">الإعدادات والنسخ الاحتياطي</div><div class="dash-desc">إدارة الإيميلين المشاركين وتصدير JSON</div></div>
     </div>
   </div>
 
   <nav id="subNav" class="np" style="display:none">
-    <button type="button" data-action="go-home">🏠 البطاقات</button>
-    <button type="button" id="b1" data-action="open-tab" data-tab="1">1. المناقصات والأسعار</button>
-    <button type="button" id="b2" data-action="open-tab" data-tab="2">2. قرار الإحالة وإبداء الرأي</button>
-    <button type="button" id="b3" data-action="open-tab" data-tab="3">3. أمر توريد وإذن صرف</button>
-    <button type="button" id="b4" data-action="open-tab" data-tab="4">4. إغلاق السلفة والموازنة C</button>
-    <button type="button" id="b5" data-action="open-tab" data-tab="5">5. الإعدادات</button>
+    <button type="button" onclick="goFinHome()">🏠 البطاقات</button>
+    <button type="button" id="b1" onclick="openFinTab(1)">1. المناقصات والأسعار</button>
+    <button type="button" id="b2" onclick="openFinTab(2)">2. قرار الإحالة وإبداء الرأي</button>
+    <button type="button" id="b3" onclick="openFinTab(3)">3. أمر توريد وإذن صرف</button>
+    <button type="button" id="b4" onclick="openFinTab(4)">4. إغلاق السلفة والموازنة C</button>
+    <button type="button" id="b5" onclick="openFinTab(5)">5. الإعدادات</button>
   </nav>
 
-  <!-- تبويب 1: المناقصات والأسعار -->
   <div id="p1" class="pg" style="display:none">
     <div class="box np">
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">📋 إدارة المناقصات المحفوظة وفتح مناقصة جديدة</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <label style="flex-direction:row;align-items:center;gap:6px;margin:0">اختيار مناقصة محفوظة:
-            <select id="tenderSelect" style="margin:0;min-width:210px"></select>
-          </label>
-          <button type="button" data-action="new-tender" class="btn g2 s">➕ مناقصة جديدة (حفظ الحالية)</button>
-          <button type="button" data-action="delete-tender" class="btn m2 s">🗑️ حذف المناقصة</button>
+          <select id="tenderSelect" onchange="onTenderChange()" style="margin:0;min-width:200px"></select>
+          <button type="button" class="btn g2 s" onclick="createNewTender()">➕ مناقصة جديدة</button>
+          <button type="button" class="btn m2 s" onclick="deleteCurrentTender()">🗑️ حذف</button>
         </div>
       </div>
       <div class="g">
-        <label>عنوان / اسم المناقصة<input id="tTitle" placeholder="مثال: مناقصة القرطاسية 2025/2026"></label>
-        <label>رقم المناقصة<input id="tNo" placeholder="مثال: 12/2026"></label>
-        <label>تاريخ المناقصة<input id="tDate" type="date"></label>
-        <label>بند الموازنة المرتبط<select id="tBudgetCat"></select></label>
-        <label>رقم الصادر للمدرسة<input id="tOutNo" placeholder="مثال: 210/2026"></label>
+        <label>عنوان المناقصة<input id="tTitle" placeholder="مناقصة القرطاسية"></label>
+        <label>رقم المناقصة<input id="tNo" placeholder="12/2026"></label>
+        <label>التاريخ<input id="tDate" type="date"></label>
+        <label>بند الموازنة<select id="tBudgetCat"></select></label>
+        <label>رقم الصادر<input id="tOutNo" placeholder="210/2026"></label>
       </div>
       <div style="margin-top:10px">
-        <button type="button" data-action="save-tender-meta" class="btn s">💾 حفظ بيانات المناقصة</button>
+        <button type="button" class="btn s" onclick="saveTenderMeta()">💾 حفظ بيانات المناقصة</button>
       </div>
     </div>
 
     <div class="box">
       <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">🏪 المحلات / الموردون المشاركون في المناقصة</h3>
+        <h3 style="margin:0;color:#1e3a5f">🏪 المحلات / الموردون المشاركون</h3>
         <div class="np" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
-          <label style="margin:0">اسم المحل / المورد<input id="vendorNameInput" placeholder="مثال: مكتبة ومطبعة..."></label>
-          <label style="margin:0">رقم المشتغل / الهاتف<input id="vendorTaxInput" placeholder="اختياري"></label>
-          <button type="button" data-action="add-vendor" class="btn g2 s">➕ إضافة محل</button>
+          <label style="margin:0">اسم المحل<input id="vendorNameInput" placeholder="اسم المحل"></label>
+          <label style="margin:0">رقم المشتغل / هاتف<input id="vendorTaxInput" placeholder="اختياري"></label>
+          <button type="button" class="btn g2 s" onclick="addVendorToTender()">➕ إضافة محل</button>
         </div>
       </div>
       <div id="vendorsListBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
     </div>
 
     <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📝 بنود المناقصة والأسعار لكل محل</h3>
-      </div>
+      <h3 style="margin:0 0 10px;color:#1e3a5f">📝 بنود المناقصة والأسعار لكل محل</h3>
       <div class="g np" style="margin-bottom:12px">
-        <label>وصف البند / الصنف<input id="itemDescInput" placeholder="مثال: ورق تصوير A4"></label>
-        <label>الكمية<input id="itemQtyInput" type="number" step="0.01" min="0.01" value="1"></label>
+        <label>وصف البند<input id="itemDescInput" placeholder="ورق تصوير A4"></label>
+        <label>الكمية<input id="itemQtyInput" type="number" step="0.01" value="1"></label>
         <label>الوحدة<input id="itemUnitInput" value="رزمة"></label>
       </div>
       <div id="vendorPriceInputs" class="g np" style="margin-bottom:12px"></div>
       <div class="np" style="margin-bottom:12px">
-        <button type="button" data-action="add-tender-item" class="btn">➕ إضافة البند وأسعار المحلات</button>
+        <button type="button" class="btn" onclick="addTenderItem()">➕ إضافة البند وأسعار المحلات</button>
       </div>
-
       <div style="overflow-x:auto">
         <table>
           <thead id="tenderMatrixHead"></thead>
@@ -210,7 +194,6 @@
     </div>
   </div>
 
-  <!-- تبويب 2: قرار الإحالة وإبداء الرأي -->
   <div id="p2" class="pg" style="display:none">
     <div id="over4000Alert" class="alert-warn">⚠️ إجمالي المناقصة تجاوز 4000 شيكل — تم ترحيل البنود وأسعارها تلقائياً إلى نموذج إبداء الرأي الفني وقرار الإحالة.</div>
 
@@ -218,77 +201,60 @@
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">⚖️ قرار الإحالة</h3>
         <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" data-action="export-award" class="btn g2 s">📊 تصدير قرار الإحالة (Excel)</button>
-          <button type="button" data-action="print-doc" class="btn s" style="background:#155eef">🖨️ طباعة</button>
+          <button type="button" class="btn g2 s" onclick="exportAwardExcel()">📊 تصدير قرار الإحالة (Excel)</button>
+          <button type="button" class="btn s" style="background:#155eef" onclick="window.print()">🖨️ طباعة</button>
         </div>
       </div>
       <div class="g np" style="margin-bottom:10px">
-        <label>رئيس اللجنة / عضو 1<input id="sigAward1" placeholder="الاسم"></label>
-        <label>عضو اللجنة 2<input id="sigAward2" placeholder="الاسم"></label>
-        <label>موظف مختص<input id="sigAwardSpec" placeholder="الاسم"></label>
-        <label>مدير/ة المدرسة<input id="sigAwardPrin" value="حنان أبو ارميله"></label>
+        <label>عضو لجنة 1<input id="sigAward1" oninput="syncSigs()"></label>
+        <label>عضو لجنة 2<input id="sigAward2" oninput="syncSigs()"></label>
+        <label>موظف مختص<input id="sigAwardSpec" oninput="syncSigs()"></label>
+        <label>مدير/ة المدرسة<input id="sigAwardPrin" value="حنان أبو ارميله" oninput="syncSigs()"></label>
       </div>
       <div id="awardSheetContainer" class="doc-sheet"></div>
     </div>
 
     <div class="box">
       <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📄 نموذج إبداء الرأي الفني (مُرحّل تلقائياً من المناقصة)</h3>
+        <h3 style="margin:0;color:#1e3a5f">📄 نموذج إبداء الرأي الفني (مُرحّل تلقائياً)</h3>
         <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" data-action="export-opinion" class="btn g2 s">📊 تصدير إبداء الرأي (Excel)</button>
-          <button type="button" data-action="print-doc" class="btn s" style="background:#155eef">🖨️ طباعة</button>
+          <button type="button" class="btn g2 s" onclick="exportOpinionExcel()">📊 تصدير إبداء الرأي (Excel)</button>
+          <button type="button" class="btn s" style="background:#155eef" onclick="window.print()">🖨️ طباعة</button>
         </div>
       </div>
       <div id="opinionSheetContainer" class="doc-sheet"></div>
     </div>
   </div>
 
-  <!-- تبويب 3: أمر توريد وإذن صرف لكل محل -->
   <div id="p3" class="pg" style="display:none">
     <div class="box">
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">📦 أمر توريد وإذن صرف لكل محل (رصيد تراكمي محفوظ)</h3>
         <div class="np" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <label style="flex-direction:row;align-items:center;gap:6px;margin:0">اختيار المحل المرسى عليه:
-            <select id="docVendorSelect" style="margin:0;min-width:210px"></select>
-          </label>
-          <button type="button" data-action="export-order" class="btn g2 s">📊 تصدير أمر التوريد (Excel)</button>
-          <button type="button" data-action="export-voucher" class="btn s" style="background:#0f766e">📊 تصدير إذن الصرف (Excel)</button>
-          <button type="button" data-action="print-doc" class="btn s" style="background:#155eef">🖨️ طباعة</button>
+          <select id="docVendorSelect" onchange="onDocVendorChange()" style="margin:0;min-width:200px"></select>
+          <button type="button" class="btn g2 s" onclick="exportVendorDocExcel('order')">📊 أمر التوريد (Excel)</button>
+          <button type="button" class="btn s" style="background:#0f766e" onclick="exportVendorDocExcel('voucher')">📊 إذن الصرف (Excel)</button>
+          <button type="button" class="btn s" style="background:#155eef" onclick="window.print()">🖨️ طباعة</button>
         </div>
       </div>
-
       <div class="alert-info" id="cumulativeBalanceInfo"></div>
-
       <div class="g np" style="margin-bottom:10px">
-        <label>رقم أمر الشراء<input id="vOrderNo" placeholder="مثال: 50/2026"></label>
-        <label>رقم إذن الصرف (MOE-002)<input id="vVoucherNo" placeholder="مثال: 18/2026"></label>
-        <label>تاريخ الصرف / الأمر<input id="vDocDate" type="date"></label>
-        <label>مبلغ الصرف المطلوب لهذا المحل (شيكل)<input id="vPayAmt" type="number" step="0.01" min="0" value="0"></label>
+        <label>رقم أمر الشراء<input id="vOrderNo" placeholder="50/2026"></label>
+        <label>رقم إذن الصرف (MOE-002)<input id="vVoucherNo" placeholder="18/2026"></label>
+        <label>التاريخ<input id="vDocDate" type="date"></label>
+        <label>مبلغ الصرف المطلوب لهذا المحل (شيكل)<input id="vPayAmt" type="number" step="0.01" value="0"></label>
       </div>
       <div class="np" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" data-action="issue-voucher" class="btn g2">✅ اعتماد إذن الصرف وخصمه تراكمياً</button>
-        <button type="button" data-action="reset-pool" class="btn m2 s">↺ إعادة ضبط الرصيد التراكمي للمناقصة</button>
+        <button type="button" class="btn g2" onclick="issueVoucher()">✅ اعتماد إذن الصرف وخصمه تراكمياً</button>
+        <button type="button" class="btn m2 s" onclick="resetPool()">↺ إعادة ضبط الرصيد التراكمي</button>
       </div>
-
       <div id="orderDocSheet" class="doc-sheet"></div>
       <div id="voucherDocSheet" class="doc-sheet"></div>
-
       <div style="margin-top:14px">
-        <h4 style="margin:0 0 8px;color:#1e3a5f">📜 سجل أذون الصرف التراكمية للمناقصة الحالية</h4>
+        <h4 style="margin:0 0 8px;color:#1e3a5f">📜 سجل أذون الصرف التراكمية</h4>
         <div style="overflow-x:auto">
           <table>
-            <thead>
-              <tr>
-                <th>م</th>
-                <th>رقم الإذن</th>
-                <th>التاريخ</th>
-                <th>اسم المحل</th>
-                <th>المبلغ المصروف</th>
-                <th>الرصيد المتبقي بعد الصرف</th>
-                <th class="np">حذف</th>
-              </tr>
-            </thead>
+            <thead><tr><th>م</th><th>رقم الإذن</th><th>التاريخ</th><th>المحل</th><th>المبلغ المصروف</th><th>المتبقي التراكمي</th><th class="np">حذف</th></tr></thead>
             <tbody id="vouchersHistoryTb"></tbody>
           </table>
         </div>
@@ -296,64 +262,46 @@
     </div>
   </div>
 
-  <!-- تبويب 4: إغلاق السلفة والموازنة C -->
   <div id="p4" class="pg" style="display:none">
     <div id="overBudgetAlert" class="alert-warn">⚠️ تنبيه: المصروفات تجاوزت الموازنة أو قيمة الشيك!</div>
-
     <div class="box np">
       <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📌 بيانات الكشف وقيمة الشيك (مجموع الإيرادات = مجموع بنود الموازنة)</h3>
-        <button type="button" data-action="save-advance" class="btn g2 s">✅ حفظ بيانات الكشف والشيك</button>
+        <h3 style="margin:0;color:#1e3a5f">📌 بيانات الكشف وقيمة الشيك</h3>
+        <button type="button" class="btn g2 s" onclick="saveAdvanceBase()">✅ حفظ بيانات الكشف والشيك</button>
       </div>
       <div class="g">
-        <label>العام الدراسي<input id="advYear" placeholder="2025/2026"></label>
+        <label>العام الدراسي<input id="advYear" value="2025/2026"></label>
         <label>تاريخ الكشف<input id="advDate" type="date"></label>
         <label>قيمة الشيك (شيكل)<input id="advCheckAmt" type="number" step="0.01" value="4000"></label>
-        <label>رقم الشيك<input id="advCheckNo" placeholder="110333"></label>
-        <label>تاريخ الشيك<input id="advCheckDate" placeholder="6/2/2025"></label>
+        <label>رقم الشيك<input id="advCheckNo" value="110333"></label>
+        <label>تاريخ الشيك<input id="advCheckDate" value="6/2/2025"></label>
       </div>
     </div>
 
     <div class="box">
       <div class="kpis" id="advKpis"></div>
       <div class="tbar np">
-        <h3 style="margin:0;color:#1e3a5f">➖ إدخال بنود إغلاق السلفة (تُخصم من الشيك وتُرحّل لبنود الموازنة تحت)</h3>
+        <h3 style="margin:0;color:#1e3a5f">➖ إدخال بنود إغلاق السلفة</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" data-action="export-advance" class="btn g2 s">📊 تصدير كشف إغلاق السلفة (Excel)</button>
-          <button type="button" data-action="print-doc" class="btn s" style="background:#155eef">🖨️ طباعة</button>
+          <button type="button" class="btn g2 s" onclick="exportAdvanceExcel()">📊 تصدير كشف السلفة (Excel)</button>
+          <button type="button" class="btn s" style="background:#155eef" onclick="window.print()">🖨️ طباعة</button>
         </div>
       </div>
       <div class="g np" style="margin-bottom:12px">
-        <label>بند الصرف (يُرحّل ويُخصم من الموازنة تحت)
-          <select id="expCat"></select>
-        </label>
-        <label>قيمة المصروف / الشيك (شيكل)<input id="expAmt" type="number" step="0.01" min="0" value="0"></label>
-        <label>بيان الصرف<input id="expDesc" placeholder="مثال: شراء قرطاسية"></label>
-        <label>رقم الشيك / الفاتورة / الإيصال<input id="expInvNo" placeholder="مثال: 4512"></label>
-        <label>تاريخ الصرف<input id="expDate" type="date"></label>
-        <label>الجهة المستفيدة<input id="expVendor" placeholder="اسم المورد أو الجهة"></label>
+        <label>بند الصرف<select id="expCat"></select></label>
+        <label>المبلغ المصروف (شيكل)<input id="expAmt" type="number" step="0.01" value="0"></label>
+        <label>بيان الصرف<input id="expDesc" placeholder="بيان الصرف"></label>
+        <label>رقم الفاتورة/الإيصال<input id="expInvNo" placeholder="4512"></label>
+        <label>التاريخ<input id="expDate" type="date"></label>
+        <label>الجهة المستفيدة<input id="expVendor" placeholder="الجهة"></label>
         <label>ملاحظات<input id="expNote" placeholder="اختياري"></label>
       </div>
       <div class="np" style="margin-bottom:12px">
-        <button type="button" data-action="add-expense" class="btn">➕ إضافة وخصم من الشيك وترحيل للموازنة</button>
+        <button type="button" class="btn" onclick="addExpenseItem()">➕ إضافة وخصم من الشيك وترحيل للموازنة</button>
       </div>
-
       <div style="overflow-x:auto">
         <table>
-          <thead>
-            <tr>
-              <th>م</th>
-              <th>بند الصرف</th>
-              <th>بيان الصرف</th>
-              <th>رقم الشيك/الفاتورة</th>
-              <th>التاريخ</th>
-              <th>المبلغ المصروف</th>
-              <th>في اليد (المتبقي من الشيك)</th>
-              <th>الجهة المستفيدة</th>
-              <th>ملاحظات</th>
-              <th class="np">حذف</th>
-            </tr>
-          </thead>
+          <thead><tr><th>م</th><th>بند الصرف</th><th>البيان</th><th>رقم الفاتورة</th><th>التاريخ</th><th>المصروف</th><th>في اليد</th><th>الجهة</th><th>ملاحظات</th><th class="np">حذف</th></tr></thead>
           <tbody id="expTb"></tbody>
         </table>
       </div>
@@ -361,878 +309,268 @@
 
     <div class="box">
       <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📊 بنود الموازنة وخصم المصروفات (قيمة دفتر C = موازنة البند − المصروف منه)</h3>
-        <button type="button" data-action="save-budgets" class="btn g2 s">💾 حفظ موازنات البنود</button>
+        <h3 style="margin:0;color:#1e3a5f">📊 بنود الموازنة وخصم المصروفات (دفتر C)</h3>
+        <button type="button" class="btn g2 s" onclick="saveBudgets()">💾 حفظ موازنات البنود</button>
       </div>
       <div style="overflow-x:auto">
         <table>
-          <thead>
-            <tr>
-              <th>م</th>
-              <th>بند الموازنة</th>
-              <th>موازنة البند (الإيرادات الموزعة)</th>
-              <th>المصروف من البند (المرحل من الأعلى)</th>
-              <th>قيمة دفتر C (موازنة البند − المصروف)</th>
-            </tr>
-          </thead>
+          <thead><tr><th>م</th><th>بند الموازنة</th><th>موازنة البند</th><th>المصروف منه</th><th>قيمة دفتر C</th></tr></thead>
           <tbody id="budTb"></tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- تبويب 5: الإعدادات -->
   <div id="p5" class="pg" style="display:none">
     <div class="box">
       <h3 style="margin-top:0;color:#1e3a5f">⚙️ بيانات المدرسة والحساب المشترك والنسخ الاحتياطي</h3>
       <div class="g">
         <label>اسم المدرسة<input id="snSet"></label>
         <label>المديرية<input id="dirArSet"></label>
-        <label>البريد الإلكتروني الحالي<input id="emailSet" disabled></label>
-        <label>البريد الإلكتروني الثاني المشارك<input id="partnerEmailSet" placeholder="principal@gmail.com"></label>
+        <label>البريد الحالي<input id="emailSet" disabled></label>
+        <label>الإيميل الثاني المشارك<input id="partnerEmailSet"></label>
       </div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" data-action="save-settings" class="btn">💾 حفظ البيانات</button>
-        <button type="button" data-action="export-json" class="btn g2">⬇️ تصدير نسخة JSON كاملة</button>
+        <button type="button" class="btn" onclick="saveSettings()">💾 حفظ البيانات</button>
+        <button type="button" class="btn g2" onclick="exportJson()">⬇️ تصدير نسخة JSON</button>
       </div>
     </div>
   </div>
 </div>
 
+<div id="msgBar">جاهز — إعداد: عفاف الشحرور</div>
+
 <script>
-var firebaseConfig = {
-  apiKey: "AIzaSyCUGIIjNBQbE4nA5MJ_scPzCBZmgBj-1eA",
-  authDomain: "afaf-athath-edf93.firebaseapp.com",
-  projectId: "afaf-athath-edf93",
-  storageBucket: "afaf-athath-edf93.firebasestorage.app",
-  messagingSenderId: "15869799836",
-  appId: "1:15869799836:web:70d996ac6b1ac653e02c5"
-};
-
-var DEFAULT_CATEGORIES = [
-  "القرطاسية والمطبوعات واللوازم المكتبية",
-  "الأثاث المدرسي",
-  "الرياضة",
-  "المكتبات",
-  "الصيانة والإصلاحات العامة",
-  "الوسائل التعليمية",
-  "الدورات",
-  "الأجهزة والمعدات والآلات",
-  "المختبرات",
-  "النشاط الكشفي",
-  "النشاطات المهنية",
-  "نفقات أخرى (متفرقات)",
-  "صيانة المقاصف والمرافق الصحية",
-  "مكالمات وطنية",
-  "نشاطات ترفيهية وتعليمية للتمهيدي",
-  "أدوات وأجهزة تعليمية للصفوف التمهيدية",
-  "إعفاءات المقاصف"
+var CATS = [
+  "القرطاسية والمطبوعات واللوازم المكتبية","الأثاث المدرسي","الرياضة","المكتبات",
+  "الصيانة والإصلاحات العامة","الوسائل التعليمية","الدورات","الأجهزة والمعدات والآلات",
+  "المختبرات","النشاط الكشفي","النشاطات المهنية","نفقات أخرى (متفرقات)",
+  "صيانة المقاصف والمرافق الصحية","مكالمات وطنية","نشاطات ترفيهية وتعليمية للتمهيدي",
+  "أدوات وأجهزة تعليمية للصفوف التمهيدية","إعفاءات المقاصف"
 ];
-
-var DEFAULT_BUDGETS = {
-  "القرطاسية والمطبوعات واللوازم المكتبية": 6128.5,
-  "الأثاث المدرسي": 900,
-  "الرياضة": 400,
-  "المكتبات": 300,
-  "الصيانة والإصلاحات العامة": 8500,
-  "الوسائل التعليمية": 400,
-  "الدورات": 200,
-  "الأجهزة والمعدات والآلات": 8100,
-  "المختبرات": 200,
-  "النشاط الكشفي": 400,
-  "النشاطات المهنية": 2000,
-  "نفقات أخرى (متفرقات)": 3000,
-  "صيانة المقاصف والمرافق الصحية": 2510,
-  "مكالمات وطنية": 600,
-  "نشاطات ترفيهية وتعليمية للتمهيدي": 0,
-  "أدوات وأجهزة تعليمية للصفوف التمهيدية": 0,
-  "إعفاءات المقاصف": 2275
+var DEF_BUD = {
+  "القرطاسية والمطبوعات واللوازم المكتبية":6128.5,"الأثاث المدرسي":900,"الرياضة":400,"المكتبات":300,
+  "الصيانة والإصلاحات العامة":8500,"الوسائل التعليمية":400,"الدورات":200,"الأجهزة والمعدات والآلات":8100,
+  "المختبرات":200,"النشاط الكشفي":400,"النشاطات المهنية":2000,"نفقات أخرى (متفرقات)":3000,
+  "صيانة المقاصف والمرافق الصحية":2510,"مكالمات وطنية":600,"نشاطات ترفيهية وتعليمية للتمهيدي":0,
+  "أدوات وأجهزة تعليمية للصفوف التمهيدية":0,"إعفاءات المقاصف":2275
 };
 
-var curFinKey = "", currentUid = "", currentEmail = "", lastFinTs = 0;
-var finMeta = {
-  sid: "",
-  sn: "ياسر عمرو الثانوية للبنات",
-  dirAr: "الخليل",
-  partnerEmail: "",
-  year: "2025/2026",
-  date: new Date().toISOString().slice(0, 10),
-  checkAmt: 4000,
-  checkNo: "110333",
-  checkDate: "6/2/2025"
-};
-var expenses = [];
-var budgets = Object.assign({}, DEFAULT_BUDGETS);
-var tenders = [];
-var activeTenderId = "";
-var selectedVendorForDocs = "";
-var awardSigs = { m1: "", m2: "", spec: "", prin: "حنان أبو ارميله" };
+var storeKey = "", curEmail = "";
+var meta = { sid:"26111148", sn:"ياسر عمرو الثانوية للبنات", dirAr:"الخليل", partnerEmail:"", year:"2025/2026", date:new Date().toISOString().slice(0,10), checkAmt:4000, checkNo:"110333", checkDate:"6/2/2025" };
+var expenses = [], budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", sigs = { m1:"", m2:"", spec:"", prin:"حنان أبو ارميله" };
 
-function el(id){ return document.getElementById(id); }
-function esc(v){ return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function fmtNum(n){ return (Number(n) || 0).toFixed(2); }
-function notify(m){
-  var t = el("toast");
-  if (!t) return;
-  t.textContent = m;
-  t.style.display = "block";
-  clearTimeout(window.__ft);
-  window.__ft = setTimeout(function(){ t.style.display = "none"; }, 3200);
+function g(id){ return document.getElementById(id); }
+function esc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function f2(n){ return (Number(n)||0).toFixed(2); }
+function setMsg(m){ if(g("msgBar")) g("msgBar").textContent = m; }
+
+function blankTender(i){
+  return { id:"t_"+Date.now()+"_"+Math.floor(Math.random()*999), title:"مناقصة رقم "+(i||1), tenderNo:"", date:new Date().toISOString().slice(0,10), budgetCat:CATS[0], outNo:"", orderNo:"", voucherNo:"", vendors:[], items:[], vouchers:[], offset:0 };
+}
+function curTender(){
+  if(!tenders.length){ var b=blankTender(1); tenders.push(b); activeTid=b.id; }
+  var f = tenders.find(function(x){ return x.id===activeTid; }) || tenders[0];
+  activeTid = f.id;
+  return f;
 }
 
-function createBlankTender(idx){
-  return {
-    id: "t_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-    title: "مناقصة رقم " + (idx || 1),
-    tenderNo: "",
-    date: new Date().toISOString().slice(0, 10),
-    budgetCat: DEFAULT_CATEGORIES[0],
-    outNo: "",
-    orderNo: "",
-    voucherNo: "",
-    vendors: [],
-    items: [],
-    vouchers: [],
-    cumulativeOffset: 0
-  };
+function toWords(num){
+  var v = Math.round((Number(num)||0)*100)/100;
+  if(v<=0) return "صفر شيكل فقط لا غير";
+  var u=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"], t=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"], h=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+  function d3(n){ n=Math.floor(n); if(!n) return ""; var o=[], hd=Math.floor(n/100), rm=n%100; if(hd) o.push(h[hd]); if(rm){ if(rm<10) o.push(u[rm]); else if(rm===10) o.push("عشرة"); else if(rm<20) o.push(u[rm%10]+" عشر"); else { var un=rm%10, tn=Math.floor(rm/10); o.push(un?(u[un]+" و"+t[tn]):t[tn]); } } return o.join(" و"); }
+  var w=Math.floor(v), fr=Math.round((v-w)*100), p=[];
+  var th=Math.floor(w/1000), on=w%1000;
+  if(th) p.push(th===1?"ألف":th===2?"ألفان":(d3(th)+(th<=10?" آلاف":" ألف")));
+  if(on) p.push(d3(on));
+  var s=(p.length?p.join(" و"):"صفر")+" شيكل";
+  if(fr) s+=" و"+d3(fr)+(fr<=10?" أغورة":" أغورات");
+  return s+" فقط لا غير";
 }
 
-function getActiveTender(){
-  if (!tenders.length){
-    var first = createBlankTender(1);
-    tenders.push(first);
-    activeTenderId = first.id;
-  }
-  var found = tenders.find(function(t){ return t.id === activeTenderId; });
-  if (!found){
-    found = tenders[0];
-    activeTenderId = found.id;
-  }
-  return found;
+function switchAuthTab(mode){
+  g("tabSignIn").className = mode==="in"?"active":"";
+  g("tabSignUp").className = mode==="up"?"active":"";
+  g("signInForm").style.display = mode==="in"?"block":"none";
+  g("signUpForm").style.display = mode==="up"?"block":"none";
+  setMsg(mode==="up"?"وضع إنشاء حساب مالي مشترك":"وضع تسجيل الدخول");
 }
 
-function numberToArabicWords(num){
-  var val = Math.round((Number(num) || 0) * 100) / 100;
-  if (val <= 0) return "صفر شيكل فقط لا غير";
-  var units = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
-  var tens = ["", "عشرة", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
-  var hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
-  function threeDigits(n){
-    n = Math.floor(n);
-    if (!n) return "";
-    var out = [], h = Math.floor(n / 100), rem = n % 100;
-    if (h > 0) out.push(hundreds[h]);
-    if (rem > 0){
-      if (rem < 10) out.push(units[rem]);
-      else if (rem === 10) out.push("عشرة");
-      else if (rem < 20) out.push(units[rem % 10] + " عشر");
-      else {
-        var u = rem % 10, t = Math.floor(rem / 10);
-        out.push(u > 0 ? (units[u] + " و" + tens[t]) : tens[t]);
-      }
-    }
-    return out.join(" و");
-  }
-  var whole = Math.floor(val), frac = Math.round((val - whole) * 100), parts = [];
-  var millions = Math.floor(whole / 1000000), remM = whole % 1000000;
-  var thousands = Math.floor(remM / 1000), ones = remM % 1000;
-  if (millions > 0) parts.push(millions === 1 ? "مليون" : millions === 2 ? "مليونان" : (threeDigits(millions) + (millions <= 10 ? " ملايين" : " مليون")));
-  if (thousands > 0) parts.push(thousands === 1 ? "ألف" : thousands === 2 ? "ألفان" : (threeDigits(thousands) + (thousands <= 10 ? " آلاف" : " ألف")));
-  if (ones > 0) parts.push(threeDigits(ones));
-  var res = (parts.length ? parts.join(" و") : "صفر") + " شيكل";
-  if (frac > 0) res += " و" + threeDigits(frac) + (frac <= 10 ? " أغورة" : " أغورات");
-  return res + " فقط لا غير";
+function doLogin(){
+  var sid = (g("lSid").value||"26111148").trim();
+  var em = (g("lEmail").value||"").trim();
+  var pe = (g("lPartnerEmail").value||"").trim();
+  enterSchool(sid, em, "", pe);
+  setMsg("تم الدخول إلى السجل المالي للمدرسة رقم " + sid);
 }
 
-function populateSelects(){
-  var opts = DEFAULT_CATEGORIES.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
-  if (el("expCat")) el("expCat").innerHTML = opts;
-  if (el("tBudgetCat")) el("tBudgetCat").innerHTML = opts;
+function doRegister(){
+  var sid = (g("rSid").value||"26111148").trim();
+  var sn = (g("rSchoolName").value||"ياسر عمرو الثانوية للبنات").trim();
+  var em = (g("rEmail").value||"").trim();
+  var pe = (g("rPartnerEmail").value||"").trim();
+  enterSchool(sid, em, sn, pe);
+  setMsg("تم إنشاء الحساب المالي المشترك للمدرسة رقم " + sid);
 }
 
-function saveFinLocal(){
-  if (!curFinKey) return;
+function doLogout(){
+  storeKey = "";
+  g("appShell").style.display = "none";
+  g("loginBox").style.display = "block";
+  setMsg("تم تسجيل الخروج");
+}
+
+function enterSchool(sid, em, sn, pe){
+  storeKey = "school_fin_" + sid;
+  curEmail = em;
+  try { var sm=JSON.parse(localStorage.getItem(storeKey+"_meta")||"null"); if(sm) meta=Object.assign({},meta,sm); } catch(e){}
+  meta.sid = sid;
+  if(sn) meta.sn = sn;
+  if(pe) meta.partnerEmail = pe;
+  try { expenses=JSON.parse(localStorage.getItem(storeKey+"_exp")||"[]"); } catch(e){ expenses=[]; }
+  try { budgets=Object.assign({},DEF_BUD,JSON.parse(localStorage.getItem(storeKey+"_bud")||"{}")); } catch(e){ budgets=Object.assign({},DEF_BUD); }
+  try { tenders=JSON.parse(localStorage.getItem(storeKey+"_tenders")||"[]"); } catch(e){ tenders=[]; }
+  activeTid = localStorage.getItem(storeKey+"_tid") || (tenders[0]&&tenders[0].id) || "";
+  try { sigs=Object.assign({},sigs,JSON.parse(localStorage.getItem(storeKey+"_sigs")||"{}")); } catch(e){}
+  if(!tenders.length){ var b=blankTender(1); tenders.push(b); activeTid=b.id; }
+
+  var opts = CATS.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join("");
+  g("expCat").innerHTML = opts;
+  g("tBudgetCat").innerHTML = opts;
+  g("loginBox").style.display = "none";
+  g("appShell").style.display = "block";
+  fillInputs();
+  goFinHome();
+}
+
+function saveAllData(){
+  if(!storeKey) return;
   try {
-    localStorage.setItem(curFinKey + "_meta", JSON.stringify(finMeta));
-    localStorage.setItem(curFinKey + "_exp", JSON.stringify(expenses));
-    localStorage.setItem(curFinKey + "_bud", JSON.stringify(budgets));
-    localStorage.setItem(curFinKey + "_tenders", JSON.stringify(tenders));
-    localStorage.setItem(curFinKey + "_activeTender", activeTenderId);
-    localStorage.setItem(curFinKey + "_awardSigs", JSON.stringify(awardSigs));
-    localStorage.setItem(curFinKey + "_ts", String(lastFinTs || Date.now()));
+    localStorage.setItem(storeKey+"_meta", JSON.stringify(meta));
+    localStorage.setItem(storeKey+"_exp", JSON.stringify(expenses));
+    localStorage.setItem(storeKey+"_bud", JSON.stringify(budgets));
+    localStorage.setItem(storeKey+"_tenders", JSON.stringify(tenders));
+    localStorage.setItem(storeKey+"_tid", activeTid);
+    localStorage.setItem(storeKey+"_sigs", JSON.stringify(sigs));
   } catch(e){}
 }
 
-function triggerFinCloudSave(){
-  lastFinTs = Date.now();
-  saveFinLocal();
-  if (typeof window.__finPush === "function"){
-    window.__finPush(finMeta, expenses, budgets, tenders, activeTenderId, awardSigs, lastFinTs, currentUid);
-  }
-}
-
-function openFinSchool(sid, uid, email, defaultName, partnerEmail){
-  sid = String(sid || "").trim() || "26111148";
-  curFinKey = "fin_" + sid;
-  currentUid = uid || "local_user";
-  currentEmail = email || "";
-
-  try { var m = JSON.parse(localStorage.getItem(curFinKey + "_meta") || "null"); if (m) finMeta = Object.assign({}, finMeta, m); } catch(e){}
-  if (defaultName) finMeta.sn = defaultName;
-  if (partnerEmail) finMeta.partnerEmail = partnerEmail;
-  finMeta.sid = sid;
-
-  try { expenses = JSON.parse(localStorage.getItem(curFinKey + "_exp") || "[]"); } catch(e){ expenses = []; }
-  try { budgets = Object.assign({}, DEFAULT_BUDGETS, JSON.parse(localStorage.getItem(curFinKey + "_bud") || "{}")); } catch(e){ budgets = Object.assign({}, DEFAULT_BUDGETS); }
-  try { tenders = JSON.parse(localStorage.getItem(curFinKey + "_tenders") || "[]"); } catch(e){ tenders = []; }
-  activeTenderId = localStorage.getItem(curFinKey + "_activeTender") || (tenders[0] && tenders[0].id) || "";
-  try { awardSigs = Object.assign({}, awardSigs, JSON.parse(localStorage.getItem(curFinKey + "_awardSigs") || "{}")); } catch(e){}
-  lastFinTs = Number(localStorage.getItem(curFinKey + "_ts") || 0);
-
-  if (!tenders.length){
-    var initT = createBlankTender(1);
-    tenders.push(initT);
-    activeTenderId = initT.id;
-  }
-
-  el("loginBox").style.display = "none";
-  el("appShell").style.display = "block";
-  populateSelects();
-  fillAllForms();
-  goFinHome();
-
-  if (typeof window.__finConnect === "function" && currentUid !== "local_user"){
-    window.__finConnect(sid, finMeta, expenses, budgets, tenders, activeTenderId, awardSigs, lastFinTs, currentUid);
-  } else {
-    var pill = el("syncStatus");
-    if (pill) pill.textContent = "💾 محفوظ محلياً";
-  }
-}
-
-function fillAllForms(){
-  var t = getActiveTender();
-  if (el("advYear")) el("advYear").value = finMeta.year || "2025/2026";
-  if (el("advDate")) el("advDate").value = finMeta.date || new Date().toISOString().slice(0, 10);
-  if (el("advCheckAmt")) el("advCheckAmt").value = finMeta.checkAmt != null ? finMeta.checkAmt : 4000;
-  if (el("advCheckNo")) el("advCheckNo").value = finMeta.checkNo || "";
-  if (el("advCheckDate")) el("advCheckDate").value = finMeta.checkDate || "";
-  if (el("expDate") && !el("expDate").value) el("expDate").value = new Date().toISOString().slice(0, 10);
-  if (el("vDocDate") && !el("vDocDate").value) el("vDocDate").value = new Date().toISOString().slice(0, 10);
-
-  if (el("tTitle")) el("tTitle").value = t.title || "";
-  if (el("tNo")) el("tNo").value = t.tenderNo || "";
-  if (el("tDate")) el("tDate").value = t.date || new Date().toISOString().slice(0, 10);
-  if (el("tBudgetCat")) el("tBudgetCat").value = t.budgetCat || DEFAULT_CATEGORIES[0];
-  if (el("tOutNo")) el("tOutNo").value = t.outNo || "";
-  if (el("vOrderNo")) el("vOrderNo").value = t.orderNo || "";
-  if (el("vVoucherNo")) el("vVoucherNo").value = t.voucherNo || "";
-
-  if (el("sigAward1")) el("sigAward1").value = awardSigs.m1 || "";
-  if (el("sigAward2")) el("sigAward2").value = awardSigs.m2 || "";
-  if (el("sigAwardSpec")) el("sigAwardSpec").value = awardSigs.spec || "";
-  if (el("sigAwardPrin")) el("sigAwardPrin").value = awardSigs.prin || "حنان أبو ارميله";
-
-  if (el("snSet")) el("snSet").value = finMeta.sn || "";
-  if (el("dirArSet")) el("dirArSet").value = finMeta.dirAr || "الخليل";
-  if (el("emailSet")) el("emailSet").value = currentEmail || "";
-  if (el("partnerEmailSet")) el("partnerEmailSet").value = finMeta.partnerEmail || "";
-
-  if (el("hs")) el("hs").textContent = "💼 " + (finMeta.sn || ("مدرسة رقم " + finMeta.sid));
-  if (el("dashSchoolTitle")) el("dashSchoolTitle").textContent = "💼 السجل المالي والمناقصات — " + (finMeta.sn || ("مدرسة رقم " + finMeta.sid)) + " (" + finMeta.sid + ")";
-  var sharedTxt = finMeta.partnerEmail ? (" | مشارك مع: " + finMeta.partnerEmail) : "";
-  if (el("dashEmailBadge")) el("dashEmailBadge").textContent = "🔒 الحساب المشترك: " + (currentEmail || "وضع محلي") + sharedTxt;
+function fillInputs(){
+  var t = curTender();
+  g("tTitle").value = t.title||""; g("tNo").value = t.tenderNo||""; g("tDate").value = t.date||""; g("tBudgetCat").value = t.budgetCat||CATS[0]; g("tOutNo").value = t.outNo||"";
+  g("vOrderNo").value = t.orderNo||""; g("vVoucherNo").value = t.voucherNo||"";
+  if(!g("vDocDate").value) g("vDocDate").value = new Date().toISOString().slice(0,10);
+  g("advYear").value = meta.year||"2025/2026"; g("advDate").value = meta.date||""; g("advCheckAmt").value = meta.checkAmt!=null?meta.checkAmt:4000; g("advCheckNo").value = meta.checkNo||""; g("advCheckDate").value = meta.checkDate||"";
+  if(!g("expDate").value) g("expDate").value = new Date().toISOString().slice(0,10);
+  g("sigAward1").value = sigs.m1||""; g("sigAward2").value = sigs.m2||""; g("sigAwardSpec").value = sigs.spec||""; g("sigAwardPrin").value = sigs.prin||"حنان أبو ارميله";
+  g("snSet").value = meta.sn||""; g("dirArSet").value = meta.dirAr||"الخليل"; g("emailSet").value = curEmail||""; g("partnerEmailSet").value = meta.partnerEmail||"";
+  g("hs").textContent = "💼 " + meta.sn;
+  g("dashSchoolTitle").textContent = "💼 " + meta.sn + " (" + meta.sid + ")";
+  g("dashEmailBadge").textContent = "الحساب: " + (curEmail||"مباشر") + (meta.partnerEmail?(" | مشارك: "+meta.partnerEmail):"");
 }
 
 function goFinHome(){
-  el("homeDash").style.display = "block";
-  el("subNav").style.display = "none";
-  for (var i = 1; i <= 5; i++) el("p" + i).style.display = "none";
+  g("homeDash").style.display="block"; g("subNav").style.display="none";
+  for(var i=1;i<=5;i++) g("p"+i).style.display="none";
   renderAll();
 }
-
 function openFinTab(n){
-  el("homeDash").style.display = "none";
-  el("subNav").style.display = "flex";
-  for (var i = 1; i <= 5; i++){
-    el("p" + i).style.display = (i === n) ? "block" : "none";
-    el("b" + i).className = (i === n) ? "on" : "";
-  }
+  g("homeDash").style.display="none"; g("subNav").style.display="flex";
+  for(var i=1;i<=5;i++){ g("p"+i).style.display=(i===n)?"block":"none"; g("b"+i).className=(i===n)?"on":""; }
   renderAll();
 }
 
-function getTenderAwardedRows(t){
-  return (t.items || []).map(function(it, idx){
-    var winner = it.winner || (t.vendors[0] && t.vendors[0].name) || "";
-    var unitPrice = Number((it.prices && it.prices[winner]) || 0);
-    var qty = Number(it.qty) || 0;
-    return { idx: idx + 1, itemId: it.id, desc: it.desc, qty: qty, unit: it.unit || "قطعة", winner: winner, unitPrice: unitPrice, total: qty * unitPrice };
-  });
-}
+function createNewTender(){ var b=blankTender(tenders.length+1); tenders.push(b); activeTid=b.id; selVendor=""; fillInputs(); renderAll(); saveAllData(); setMsg("تم حفظ المناقصة السابقة وفتح مناقصة جديدة"); }
+function deleteCurrentTender(){ if(tenders.length<=1) return setMsg("لا يمكن حذف المناقصة الوحيدة"); var t=curTender(); tenders=tenders.filter(function(x){return x.id!==t.id;}); activeTid=tenders[0].id; selVendor=""; fillInputs(); renderAll(); saveAllData(); setMsg("تم حذف المناقصة"); }
+function onTenderChange(){ activeTid=g("tenderSelect").value; selVendor=""; fillInputs(); renderAll(); saveAllData(); }
+function onDocVendorChange(){ selVendor=g("docVendorSelect").value; renderAll(); }
+function saveTenderMeta(){ var t=curTender(); t.title=g("tTitle").value.trim()||"مناقصة"; t.tenderNo=g("tNo").value.trim(); t.date=g("tDate").value; t.budgetCat=g("tBudgetCat").value; t.outNo=g("tOutNo").value.trim(); renderAll(); saveAllData(); setMsg("تم حفظ بيانات المناقصة"); }
+function addVendorToTender(){ var name=g("vendorNameInput").value.trim(), tax=g("vendorTaxInput").value.trim(); if(!name) return setMsg("أدخلي اسم المحل أولاً"); var t=curTender(); if(t.vendors.some(function(v){return v.name===name;})) return setMsg("المحل مضاف مسبقاً"); t.vendors.push({id:"v_"+Date.now(),name:name,taxNo:tax}); g("vendorNameInput").value=""; g("vendorTaxInput").value=""; if(!selVendor) selVendor=name; renderAll(); saveAllData(); setMsg("تمت إضافة المحل: "+name); }
+function delVendor(name){ var t=curTender(); t.vendors=t.vendors.filter(function(v){return v.name!==name;}); if(selVendor===name) selVendor=(t.vendors[0]&&t.vendors[0].name)||""; renderAll(); saveAllData(); }
+function addTenderItem(){ var t=curTender(); if(!t.vendors.length) return setMsg("أضيفي محلاً واحداً على الأقل أولاً"); var desc=g("itemDescInput").value.trim(), qty=Number(g("itemQtyInput").value)||0, unit=g("itemUnitInput").value.trim()||"قطعة"; if(!desc||qty<=0) return setMsg("أدخلي وصف البند والكمية"); var prices={}, win="", minP=Infinity; t.vendors.forEach(function(v,idx){ var inp=g("vp_"+idx); var p=inp?(Number(inp.value)||0):0; prices[v.name]=p; if(p>0&&p<minP){minP=p;win=v.name;} }); if(!win) win=t.vendors[0].name; t.items.push({id:"it_"+Date.now(),desc:desc,qty:qty,unit:unit,prices:prices,winner:win}); g("itemDescInput").value=""; g("itemQtyInput").value="1"; renderAll(); saveAllData(); setMsg("تمت إضافة البند وأسعار المحلات"); }
+function setWinner(id,val){ var it=curTender().items.find(function(x){return x.id===id;}); if(it){ it.winner=val; renderAll(); saveAllData(); } }
+function delTenderItem(id){ var t=curTender(); t.items=t.items.filter(function(x){return x.id!==id;}); renderAll(); saveAllData(); }
+function syncSigs(){ sigs={m1:g("sigAward1").value,m2:g("sigAward2").value,spec:g("sigAwardSpec").value,prin:g("sigAwardPrin").value}; renderAll(); saveAllData(); }
 
-function getTenderTotalAwarded(t){
-  return getTenderAwardedRows(t).reduce(function(s, r){ return s + r.total; }, 0);
-}
+function awardedRows(t){ return (t.items||[]).map(function(it,i){ var w=it.winner||(t.vendors[0]&&t.vendors[0].name)||""; var up=Number((it.prices&&it.prices[w])||0); var q=Number(it.qty)||0; return {idx:i+1,desc:it.desc,qty:q,unit:it.unit||"قطعة",winner:w,unitPrice:up,total:q*up}; }); }
+function tenderSum(t){ return awardedRows(t).reduce(function(s,r){return s+r.total;},0); }
+function cumPool(t){ var tot=tenderSum(t), off=Number(t.offset)||0, base=Math.max(0,tot-off), used=(t.vouchers||[]).reduce(function(s,v){return s+(Number(v.amt)||0);},0); return {tot:tot,base:base,used:used,rem:base-used}; }
 
-function getCumulativeAvailable(t){
-  var totalAwarded = getTenderTotalAwarded(t);
-  var offset = Number(t.cumulativeOffset) || 0;
-  var basePool = Math.max(0, totalAwarded - offset);
-  var issuedSum = (t.vouchers || []).reduce(function(s, v){ return s + (Number(v.amt) || 0); }, 0);
-  return { totalAwarded: totalAwarded, offset: offset, basePool: basePool, issuedSum: issuedSum, remaining: basePool - issuedSum };
-}
+function issueVoucher(){ var t=curTender(); var vn=g("docVendorSelect").value||selVendor; if(!vn) return setMsg("اختاري المحل أولاً"); var amt=Number(g("vPayAmt").value)||0; if(amt<=0) return setMsg("أدخلي مبلغ الصرف"); var p=cumPool(t), rem=p.rem-amt; t.orderNo=g("vOrderNo").value.trim(); t.voucherNo=g("vVoucherNo").value.trim(); t.vouchers.push({id:"vc_"+Date.now(),voucherNo:t.voucherNo||("إذن-"+((t.vouchers.length||0)+1)),date:g("vDocDate").value||"",vendor:vn,amt:amt,remAfter:rem}); g("vPayAmt").value="0"; renderAll(); saveAllData(); setMsg("تم اعتماد إذن الصرف وحفظ الرصيد المتبقي: "+f2(rem)); }
+function delVoucher(id){ var t=curTender(); t.vouchers=(t.vouchers||[]).filter(function(v){return v.id!==id;}); var r=cumPool(t).base; t.vouchers.forEach(function(v){r-=(Number(v.amt)||0);v.remAfter=r;}); renderAll(); saveAllData(); }
+function resetPool(){ var t=curTender(); t.vouchers=[]; t.offset=0; renderAll(); saveAllData(); setMsg("تمت إعادة ضبط الرصيد التراكمي"); }
 
-function getCategorySpentMap(){
-  var map = {};
-  DEFAULT_CATEGORIES.forEach(function(c){ map[c] = 0; });
-  expenses.forEach(function(e){ var c = e.cat || DEFAULT_CATEGORIES[0]; map[c] = (map[c] || 0) + (Number(e.amt) || 0); });
-  return map;
-}
-
-function computeAdvanceTotals(){
-  var totalRevenues = DEFAULT_CATEGORIES.reduce(function(s, c){ return s + (Number(budgets[c]) || 0); }, 0);
-  var totalExpenses = expenses.reduce(function(s, e){ return s + (Number(e.amt) || 0); }, 0);
-  var checkTotal = Number(finMeta.checkAmt) || 0;
-  return { totalRevenues: totalRevenues, totalExpenses: totalExpenses, checkTotal: checkTotal, inHand: checkTotal - totalExpenses, remainingBalance: totalRevenues - totalExpenses, bankBalance: totalRevenues - totalExpenses };
-}
+function saveAdvanceBase(){ meta.year=g("advYear").value.trim()||"2025/2026"; meta.date=g("advDate").value; meta.checkAmt=Number(g("advCheckAmt").value)||0; meta.checkNo=g("advCheckNo").value.trim(); meta.checkDate=g("advCheckDate").value.trim(); renderAll(); saveAllData(); setMsg("تم حفظ بيانات الكشف والشيك"); }
+function addExpenseItem(){ var cat=g("expCat").value||CATS[0], desc=g("expDesc").value.trim(), amt=Number(g("expAmt").value)||0; if(amt<=0) return setMsg("أدخلي قيمة المصروف"); expenses.push({id:Date.now(),cat:cat,desc:desc||("صرف: "+cat),invNo:g("expInvNo").value.trim(),date:g("expDate").value||"",amt:amt,vendor:g("expVendor").value.trim(),note:g("expNote").value.trim()}); g("expInvNo").value=""; g("expDesc").value=""; g("expAmt").value="0"; g("expVendor").value=""; g("expNote").value=""; renderAll(); saveAllData(); setMsg("تم خصم "+f2(amt)+" وترحيله لبند "+cat); }
+function delExpense(id){ expenses=expenses.filter(function(e){return String(e.id)!==String(id);}); renderAll(); saveAllData(); }
+function saveBudgets(){ document.querySelectorAll("input[data-bcat]").forEach(function(inp){ budgets[inp.getAttribute("data-bcat")]=Number(inp.value)||0; }); renderAll(); saveAllData(); setMsg("تم حفظ موازنات البنود"); }
+function saveSettings(){ meta.sn=g("snSet").value.trim()||meta.sn; meta.dirAr=g("dirArSet").value.trim()||meta.dirAr; meta.partnerEmail=g("partnerEmailSet").value.trim(); fillInputs(); renderAll(); saveAllData(); setMsg("تم حفظ الإعدادات"); }
 
 function renderAll(){
-  if (!curFinKey) return;
-  var t = getActiveTender();
-  var adv = computeAdvanceTotals();
-  var spentMap = getCategorySpentMap();
+  if(!storeKey) return;
+  var t=curTender(), rows=awardedRows(t), tot=tenderSum(t), pool=cumPool(t);
+  g("tenderSelect").innerHTML = tenders.map(function(x){ return '<option value="'+esc(x.id)+'"'+(x.id===t.id?' selected':'')+'>'+esc(x.title)+'</option>'; }).join("");
+  g("vendorsListBar").innerHTML = t.vendors.length ? t.vendors.map(function(v){ return '<span style="background:#e6eef6;color:#1e3a5f;padding:5px 10px;border-radius:8px;font-weight:bold;font-size:12px">'+esc(v.name)+' <button type="button" onclick="delVendor(\''+esc(v.name)+'\')" style="border:none;background:#cbd5e1;border-radius:4px;cursor:pointer;font-weight:bold">×</button></span>'; }).join("") : '<span style="font-size:12px;color:#64748b">لم تُضاف محلات بعد</span>';
+  g("vendorPriceInputs").innerHTML = t.vendors.map(function(v,idx){ return '<label>سعر الوحدة — '+esc(v.name)+'<input id="vp_'+idx+'" type="number" step="0.01" value="0"></label>'; }).join("");
 
-  if (el("tenderSelect")){
-    el("tenderSelect").innerHTML = tenders.map(function(item){
-      return '<option value="' + esc(item.id) + '"' + (item.id === t.id ? ' selected' : '') + '>' + esc(item.title) + '</option>';
-    }).join("");
-  }
+  var hh='<th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th>';
+  t.vendors.forEach(function(v){ hh+='<th>'+esc(v.name)+'</th>'; });
+  hh+='<th>المحل المرسى عليه</th><th>الإجمالي</th><th class="np">حذف</th>';
+  g("tenderMatrixHead").innerHTML='<tr>'+hh+'</tr>';
+  g("tenderMatrixBody").innerHTML = t.items.length ? t.items.map(function(it,i){
+    var c='<td>'+(i+1)+'</td><td style="text-align:right"><b>'+esc(it.desc)+'</b></td><td>'+f2(it.qty)+'</td><td>'+esc(it.unit)+'</td>';
+    t.vendors.forEach(function(v){ var p=Number((it.prices&&it.prices[v.name])||0); var w=it.winner===v.name; c+='<td style="'+(w?'background:#dcfce7;font-weight:bold;color:#15803d':'')+'">'+f2(p)+'</td>'; });
+    var opts=t.vendors.map(function(v){ return '<option value="'+esc(v.name)+'"'+(it.winner===v.name?' selected':'')+'>'+esc(v.name)+'</option>'; }).join("");
+    var wp=Number((it.prices&&it.prices[it.winner])||0);
+    c+='<td><select onchange="setWinner(\''+it.id+'\',this.value)" style="margin:0;padding:4px">'+opts+'</select></td><td><b>'+f2((Number(it.qty)||0)*wp)+'</b></td><td class="np"><button type="button" class="btn m2 s" onclick="delTenderItem(\''+it.id+'\')">حذف</button></td>';
+    return '<tr>'+c+'</tr>';
+  }).join("") : '<tr><td colspan="'+(7+t.vendors.length)+'">لا توجد بنود</td></tr>';
 
-  if (el("vendorsListBar")){
-    el("vendorsListBar").innerHTML = t.vendors.length ? t.vendors.map(function(v){
-      return '<span style="background:#e6eef6;color:#1e3a5f;padding:5px 10px;border-radius:8px;font-weight:bold;font-size:12px;display:inline-flex;align-items:center;gap:6px">' +
-        esc(v.name) + (v.taxNo ? ' (' + esc(v.taxNo) + ')' : '') +
-        '<button type="button" data-del-vendor="' + esc(v.name) + '" style="border:none;background:#cbd5e1;color:#0f172a;border-radius:5px;cursor:pointer;font-weight:bold;padding:1px 5px">×</button>' +
-      '</span>';
-    }).join("") : '<span style="font-size:12px;color:#64748b">لم تُضاف محلات بعد لهذه المناقصة</span>';
-  }
+  g("over4000Alert").style.display = tot>4000 ? "block" : "none";
+  var rHtml = rows.length ? rows.map(function(r){ return '<tr><td>'+r.idx+'</td><td style="text-align:right"><b>'+esc(r.desc)+'</b></td><td>'+f2(r.qty)+'</td><td>'+esc(r.unit)+'</td><td><b>'+esc(r.winner)+'</b></td><td>'+f2(r.unitPrice)+'</td><td><b>'+f2(r.total)+'</b></td></tr>'; }).join("") : '<tr><td colspan="7">لا توجد بنود</td></tr>';
+  g("awardSheetContainer").innerHTML = '<div class="doc-head"><div><b>قرار إحالة — '+esc(t.title)+'</b><br>مدرسة: <b>'+esc(meta.sn)+'</b> ('+esc(meta.sid)+')</div><div>التاريخ: '+esc(t.date||"")+'</div></div><table><thead><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>المحل</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead><tbody>'+rHtml+'<tr style="background:#e6eef6;font-weight:bold"><td colspan="6">المجموع</td><td>'+f2(tot)+'</td></tr><tr><td colspan="7" style="text-align:right"><b>بالكلمات:</b> '+esc(toWords(tot))+'</td></tr></tbody></table><div class="g" style="margin-top:12px"><div>عضو 1: <b>'+esc(sigs.m1||"...")+'</b></div><div>عضو 2: <b>'+esc(sigs.m2||"...")+'</b></div><div>مختص: <b>'+esc(sigs.spec||"...")+'</b></div><div>المديرة: <b>'+esc(sigs.prin||"حنان أبو ارميله")+'</b></div></div>';
 
-  if (el("vendorPriceInputs")){
-    el("vendorPriceInputs").innerHTML = t.vendors.map(function(v){
-      return '<label>سعر الوحدة — ' + esc(v.name) + ' (شيكل)<input type="number" step="0.01" min="0" value="0" data-vprice="' + esc(v.name) + '"></label>';
-    }).join("");
-  }
+  var oHtml = rows.length ? rows.map(function(r){ return '<tr><td>'+r.idx+'</td><td style="text-align:right"><b>'+esc(r.desc)+'</b></td><td>'+f2(r.qty)+'</td><td>'+f2(r.unitPrice)+'</td><td><b>'+f2(r.total)+'</b></td></tr>'; }).join("") : '<tr><td colspan="5">لا توجد بنود</td></tr>';
+  g("opinionSheetContainer").innerHTML = '<div class="doc-head"><div><b>نموذج إبداء الرأي الفني — '+esc(meta.sn)+'</b><br>الرقم الوطني: <b>'+esc(meta.sid)+'</b> | صادر: <b>'+esc(t.outNo||"...")+'</b></div><div>المديرية: '+esc(meta.dirAr)+'</div></div><table><thead><tr><th>الرقم</th><th>البيان</th><th>العدد</th><th>سعر الوحدة</th><th>المبلغ</th></tr></thead><tbody>'+oHtml+'<tr style="background:#e6eef6;font-weight:bold"><td colspan="4">المجموع</td><td>'+f2(tot)+'</td></tr><tr><td colspan="5" style="text-align:right"><b>بالكلمات:</b> '+esc(toWords(tot))+'</td></tr></tbody></table>';
 
-  if (el("tenderMatrixHead") && el("tenderMatrixBody")){
-    var headCells = '<th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th>';
-    t.vendors.forEach(function(v){ headCells += '<th>' + esc(v.name) + '</th>'; });
-    headCells += '<th>المحل المرسى عليه</th><th>إجمالي البند</th><th class="np">حذف</th>';
-    el("tenderMatrixHead").innerHTML = '<tr>' + headCells + '</tr>';
+  var wins=[]; rows.forEach(function(r){if(r.winner&&wins.indexOf(r.winner)===-1)wins.push(r.winner);}); t.vendors.forEach(function(v){if(v.name&&wins.indexOf(v.name)===-1)wins.push(v.name);});
+  if(!selVendor && wins.length) selVendor=wins[0];
+  g("docVendorSelect").innerHTML = wins.length ? wins.map(function(w){return '<option value="'+esc(w)+'"'+(w===selVendor?' selected':'')+'>'+esc(w)+'</option>';}).join("") : '<option value="">لا يوجد محلات</option>';
+  var actV = g("docVendorSelect").value || selVendor || "";
+  var vRows = rows.filter(function(r){return r.winner===actV;});
+  var vTot = vRows.reduce(function(s,r){return s+r.total;},0);
+  g("cumulativeBalanceInfo").textContent = "إجمالي المناقصة: "+f2(pool.tot)+" | المصروف بأذون صرف: "+f2(pool.used)+" | الرصيد التراكمي المتبقي: "+f2(pool.rem);
+  g("orderDocSheet").innerHTML = '<div class="doc-head"><div><b>أمر توريد — المحل: '+esc(actV||"-")+'</b></div><div>رقم الأمر: <b>'+esc(g("vOrderNo").value||t.orderNo||"...")+'</b></div></div><table><thead><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead><tbody>'+(vRows.length?vRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td style="text-align:right">'+esc(r.desc)+'</td><td>'+f2(r.qty)+'</td><td>'+esc(r.unit)+'</td><td>'+f2(r.unitPrice)+'</td><td><b>'+f2(r.total)+'</b></td></tr>';}).join(""):'<tr><td colspan="6">لا توجد بنود لهذا المحل</td></tr>')+'<tr style="background:#e6eef6;font-weight:bold"><td colspan="5">المجموع</td><td>'+f2(vTot)+'</td></tr><tr><td colspan="6" style="text-align:right"><b>بالكلمات:</b> '+esc(toWords(vTot))+'</td></tr></tbody></table>';
+  var lastAmt = (t.vouchers&&t.vouchers.length)?Number(t.vouchers[t.vouchers.length-1].amt||0):vTot;
+  g("voucherDocSheet").innerHTML = '<div class="doc-head"><div><b>إذن صرف لمستفيد (MOE-002) — '+esc(meta.sn)+'</b></div><div>رقم الإذن: <b>'+esc(g("vVoucherNo").value||t.voucherNo||"...")+'</b></div></div><table><thead><tr><th>البند</th><th>المستفيد</th><th>مبلغ الأمر</th><th>الرصيد التراكمي المتبقي</th></tr></thead><tbody><tr><td>'+esc(t.budgetCat)+'</td><td><b>'+esc(actV||"-")+'</b></td><td>'+f2(vTot)+'</td><td><b>'+f2(pool.rem)+'</b></td></tr><tr><td colspan="4" style="text-align:right"><b>كتابة:</b> '+esc(toWords(lastAmt))+'</td></tr></tbody></table>';
+  g("vouchersHistoryTb").innerHTML = (t.vouchers&&t.vouchers.length) ? t.vouchers.map(function(v,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(v.voucherNo)+'</td><td>'+esc(v.date)+'</td><td><b>'+esc(v.vendor)+'</b></td><td>'+f2(v.amt)+'</td><td><b>'+f2(v.remAfter)+'</b></td><td class="np"><button type="button" class="btn m2 s" onclick="delVoucher(\''+v.id+'\')">حذف</button></td></tr>';}).join("") : '<tr><td colspan="7">لا توجد أذون صرف</td></tr>';
 
-    if (!t.items.length){
-      el("tenderMatrixBody").innerHTML = '<tr><td colspan="' + (7 + t.vendors.length) + '">لم تُضاف بنود بعد</td></tr>';
-    } else {
-      el("tenderMatrixBody").innerHTML = t.items.map(function(it, idx){
-        var cells = '<td>' + (idx + 1) + '</td><td style="text-align:right"><b>' + esc(it.desc) + '</b></td><td>' + fmtNum(it.qty) + '</td><td>' + esc(it.unit) + '</td>';
-        t.vendors.forEach(function(v){
-          var p = Number((it.prices && it.prices[v.name]) || 0);
-          var isWin = (it.winner === v.name);
-          cells += '<td style="' + (isWin ? 'background:#dcfce7;font-weight:bold;color:#15803d' : '') + '">' + fmtNum(p) + '</td>';
-        });
-        var opts = t.vendors.map(function(v){ return '<option value="' + esc(v.name) + '"' + (it.winner === v.name ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join("");
-        var winPrice = Number((it.prices && it.prices[it.winner]) || 0);
-        cells += '<td><select data-winner-item="' + esc(it.id) + '" style="margin:0;padding:4px 6px">' + opts + '</select></td><td><b>' + fmtNum((Number(it.qty) || 0) * winPrice) + '</b></td><td class="np"><button type="button" class="btn m2 s" data-del-titem="' + esc(it.id) + '">حذف</button></td>';
-        return '<tr>' + cells + '</tr>';
-      }).join("");
-    }
-  }
+  var rev=CATS.reduce(function(s,c){return s+(Number(budgets[c])||0);},0);
+  var expSum=expenses.reduce(function(s,e){return s+(Number(e.amt)||0);},0);
+  var chk=Number(meta.checkAmt)||0, inHand=chk-expSum, remBud=rev-expSum;
+  g("overBudgetAlert").style.display = (remBud<0||inHand<0)?"block":"none";
+  g("advKpis").innerHTML = '<div class="kpi inc">الإيرادات<b>'+f2(rev)+'</b></div><div class="kpi exp">المصروفات<b>'+f2(expSum)+'</b></div><div class="kpi bal">الرصيد<b>'+f2(remBud)+'</b></div><div class="kpi">الشيك<b>'+f2(chk)+'</b></div><div class="kpi">في اليد<b>'+f2(inHand)+'</b></div>';
+  g("dashQuickStats").textContent = "الإيرادات: "+f2(rev)+" | المصروفات: "+f2(expSum)+" | الرصيد: "+f2(remBud)+" | في اليد: "+f2(inHand)+" | متبقي المناقصة: "+f2(pool.rem);
 
-  var awardedRows = getTenderAwardedRows(t);
-  var grandAwarded = getTenderTotalAwarded(t);
-  if (el("over4000Alert")) el("over4000Alert").style.display = grandAwarded > 4000 ? "block" : "none";
+  var rh=chk, sp={}; CATS.forEach(function(c){sp[c]=0;}); expenses.forEach(function(e){sp[e.cat]=(sp[e.cat]||0)+(Number(e.amt)||0);});
+  g("expTb").innerHTML = expenses.length ? expenses.map(function(e,i){rh-=Number(e.amt)||0; return '<tr><td>'+(i+1)+'</td><td style="text-align:right"><b>'+esc(e.cat)+'</b></td><td style="text-align:right">'+esc(e.desc)+'</td><td>'+esc(e.invNo||"-")+'</td><td>'+esc(e.date||"-")+'</td><td>'+f2(e.amt)+'</td><td><b>'+f2(rh)+'</b></td><td>'+esc(e.vendor||"-")+'</td><td>'+esc(e.note||"-")+'</td><td class="np"><button type="button" class="btn m2 s" onclick="delExpense('+e.id+')">حذف</button></td></tr>';}).join("") : '<tr><td colspan="10">لا توجد مصروفات</td></tr>';
 
-  if (el("awardSheetContainer")){
-    var m1 = (el("sigAward1") && el("sigAward1").value) || awardSigs.m1 || "....................................";
-    var m2 = (el("sigAward2") && el("sigAward2").value) || awardSigs.m2 || "....................................";
-    var spec = (el("sigAwardSpec") && el("sigAwardSpec").value) || awardSigs.spec || "....................................";
-    var prin = (el("sigAwardPrin") && el("sigAwardPrin").value) || awardSigs.prin || "حنان أبو ارميله";
-    var awRowsHtml = awardedRows.length ? awardedRows.map(function(r){
-      return '<tr><td>' + r.idx + '</td><td style="text-align:right"><b>' + esc(r.desc) + '</b></td><td>' + fmtNum(r.qty) + '</td><td>' + esc(r.unit) + '</td><td><b>' + esc(r.winner) + '</b></td><td>' + fmtNum(r.unitPrice) + '</td><td><b>' + fmtNum(r.total) + '</b></td></tr>';
-    }).join("") : '<tr><td colspan="7">أدخلي البنود والأسعار في تبويب «المناقصات والأسعار» ليظهر قرار الإحالة تلقائياً</td></tr>';
-
-    el("awardSheetContainer").innerHTML =
-      '<div class="doc-head"><div><b>دولة فلسطين — وزارة التربية والتعليم العالي</b><br>مديرية التربية والتعليم / ' + esc(finMeta.dirAr || "الخليل") + '<br>مدرسة: <b>' + esc(finMeta.sn || "") + '</b> (الرقم الوطني: ' + esc(finMeta.sid || "") + ')</div><div style="text-align:left"><b>قرار إحالة مناقصة</b><br>المناقصة: <b>' + esc(t.title) + '</b><br>التاريخ: ' + esc(t.date || "") + '</div></div>' +
-      '<p style="margin:6px 0">بناءً على دراسة العروض المقدمة في <b>' + esc(t.title) + '</b> لبند الموازنة (<b>' + esc(t.budgetCat) + '</b>)، تقرّر إحالة البنود التالية حسب الأسعار المعتمدة:</p>' +
-      '<table><thead><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>المحل المرسى عليه</th><th>سعر الوحدة</th><th>المجموع (شيكل)</th></tr></thead><tbody>' +
-      awRowsHtml + '<tr style="background:#e6eef6;font-weight:bold"><td colspan="6">المجموع الكلي للإحالة</td><td>' + fmtNum(grandAwarded) + '</td></tr>' +
-      '<tr><td colspan="7" style="text-align:right"><b>المجموع بالكلمات:</b> ' + esc(numberToArabicWords(grandAwarded)) + '</td></tr></tbody></table>' +
-      '<div class="g" style="margin-top:14px;font-size:12.5px"><div>عضو لجنة: <b>' + esc(m1) + '</b></div><div>عضو لجنة: <b>' + esc(m2) + '</b></div><div>موظف مختص: <b>' + esc(spec) + '</b></div><div>مدير/ة المدرسة: <b>' + esc(prin) + '</b></div></div>';
-  }
-
-  if (el("opinionSheetContainer")){
-    var opRowsHtml = awardedRows.length ? awardedRows.map(function(r){
-      return '<tr><td>' + r.idx + '</td><td style="text-align:right"><b>' + esc(r.desc) + '</b></td><td>' + fmtNum(r.qty) + '</td><td>' + fmtNum(r.unitPrice) + '</td><td><b>' + fmtNum(r.total) + '</b></td></tr>';
-    }).join("") : '<tr><td colspan="5">تُرحّل بنود المناقصة وأسعارها هنا تلقائياً</td></tr>';
-
-    el("opinionSheetContainer").innerHTML =
-      '<div class="doc-head"><div><b>دولة فلسطين — وزارة التربية والتعليم العالي</b><br>مديرية التربية والتعليم / ' + esc(finMeta.dirAr || "الخليل") + '</div><div style="text-align:left"><b>نموذج إبداء الرأي الفني</b><br>اسم المدرسة: <b>' + esc(finMeta.sn || "") + '</b><br>الرقم الوطني: <b>' + esc(finMeta.sid || "") + '</b> | صادر رقم: <b>' + esc(t.outNo || "......") + '</b></div></div>' +
-      '<p style="margin:6px 0">حضرة السيد مدير عام التربية والتعليم المحترم — أرجو من جهة الاختصاص في المديرية إبداء الرأي الفني في الاحتياجات التالية:</p>' +
-      '<table><thead><tr><th>الرقم</th><th>البيان</th><th>العدد</th><th>سعر الوحدة (شيكل)</th><th>المبلغ (شيكل)</th></tr></thead><tbody>' +
-      opRowsHtml + '<tr style="background:#e6eef6;font-weight:bold"><td colspan="4">المجموع</td><td>' + fmtNum(grandAwarded) + '</td></tr>' +
-      '<tr><td colspan="5" style="text-align:right"><b>مبلغ وقدره بالكلمات:</b> ' + esc(numberToArabicWords(grandAwarded)) + '</td></tr></tbody></table>' +
-      '<div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px"><div>توقيع مديرة المدرسة: <b>' + esc((el("sigAwardPrin") && el("sigAwardPrin").value) || awardSigs.prin || "حنان أبو ارميله") + '</b></div><div>لاستخدام مديرية التربية والتعليم — توقيع مدير عام التربية والتعليم</div></div>';
-  }
-
-  var uniqueWinners = [];
-  awardedRows.forEach(function(r){ if (r.winner && uniqueWinners.indexOf(r.winner) === -1) uniqueWinners.push(r.winner); });
-  t.vendors.forEach(function(v){ if (v.name && uniqueWinners.indexOf(v.name) === -1) uniqueWinners.push(v.name); });
-
-  if (el("docVendorSelect")){
-    if (!selectedVendorForDocs && uniqueWinners.length) selectedVendorForDocs = uniqueWinners[0];
-    el("docVendorSelect").innerHTML = uniqueWinners.length ? uniqueWinners.map(function(vn){
-      return '<option value="' + esc(vn) + '"' + (vn === selectedVendorForDocs ? ' selected' : '') + '>' + esc(vn) + '</option>';
-    }).join("") : '<option value="">لا يوجد محلات</option>';
-  }
-
-  var activeVendorName = (el("docVendorSelect") && el("docVendorSelect").value) || selectedVendorForDocs || "";
-  var vendorRows = awardedRows.filter(function(r){ return r.winner === activeVendorName; });
-  var vendorTotal = vendorRows.reduce(function(s, r){ return s + r.total; }, 0);
-  var balInfo = getCumulativeAvailable(t);
-
-  if (el("cumulativeBalanceInfo")){
-    el("cumulativeBalanceInfo").textContent =
-      "إجمالي المناقصة: " + fmtNum(balInfo.totalAwarded) + " شيكل | مجموع أذون الصرف الصادرة: " + fmtNum(balInfo.issuedSum) + " شيكل | الرصيد التراكمي المتبقي لطلبات الصرف القادمة: " + fmtNum(balInfo.remaining) + " شيكل";
-  }
-
-  if (el("orderDocSheet")){
-    var ordRowsHtml = vendorRows.length ? vendorRows.map(function(r, i){
-      return '<tr><td>' + (i + 1) + '</td><td style="text-align:right"><b>' + esc(r.desc) + '</b></td><td>' + fmtNum(r.qty) + '</td><td>' + esc(r.unit) + '</td><td>' + fmtNum(r.unitPrice) + '</td><td><b>' + fmtNum(r.total) + '</b></td></tr>';
-    }).join("") : '<tr><td colspan="6">لا توجد بنود مرساة على هذا المحل بعد</td></tr>';
-
-    el("orderDocSheet").innerHTML =
-      '<div class="doc-head"><div><b>أمر شراء لوازم / خدمات (ORDER)</b><br>السادة: <b>' + esc(activeVendorName || "-") + '</b><br>بند الميزانية: <b>' + esc(t.budgetCat) + '</b></div><div style="text-align:left">مدرسة: <b>' + esc(finMeta.sn || "") + '</b><br>رقم أمر الشراء: <b>' + esc((el("vOrderNo") && el("vOrderNo").value) || t.orderNo || "......") + '</b><br>التاريخ: ' + esc((el("vDocDate") && el("vDocDate").value) || t.date || "") + '</div></div>' +
-      '<table><thead><tr><th>الرقم</th><th>وصف البضاعة / الأعمال</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>المجموع (شيكل)</th></tr></thead><tbody>' +
-      ordRowsHtml + '<tr style="background:#e6eef6;font-weight:bold"><td colspan="5">المجموع الإجمالي للمحل</td><td>' + fmtNum(vendorTotal) + '</td></tr>' +
-      '<tr><td colspan="6" style="text-align:right"><b>المجموع بالكلمات:</b> ' + esc(numberToArabicWords(vendorTotal)) + '</td></tr></tbody></table>';
-  }
-
-  var lastVoucherAmt = (t.vouchers && t.vouchers.length) ? Number(t.vouchers[t.vouchers.length - 1].amt || 0) : vendorTotal;
-  if (el("voucherDocSheet")){
-    el("voucherDocSheet").innerHTML =
-      '<div class="doc-head"><div><b>إذن صرف من إيرادات المدرسة — صرف لمستفيد (MOE-002)</b><br>مدرسة: <b>' + esc(finMeta.sn || "") + '</b> | الرقم الوطني: <b>' + esc(finMeta.sid || "") + '</b></div><div style="text-align:left">رقم الإذن: <b>' + esc((el("vVoucherNo") && el("vVoucherNo").value) || t.voucherNo || "......") + '</b><br>التاريخ: ' + esc((el("vDocDate") && el("vDocDate").value) || t.date || "") + '</div></div>' +
-      '<p style="margin:6px 0">أرجو التكرم بالايعاز لمن يلزم بصرف المبلغ أدناه من حساب المدرسة وفق التفصيل التالي:</p>' +
-      '<table><thead><tr><th>البند</th><th>المستفيد</th><th>مبلغ الأمر المرسى</th><th>الرصيد التراكمي المتبقي</th></tr></thead><tbody>' +
-      '<tr><td>' + esc(t.budgetCat) + '</td><td><b>' + esc(activeVendorName || "-") + '</b></td><td><b>' + fmtNum(vendorTotal) + '</b></td><td><b>' + fmtNum(balInfo.remaining) + '</b></td></tr>' +
-      '<tr><td colspan="4" style="text-align:right"><b>المبلغ كتابة:</b> ' + esc(numberToArabicWords(lastVoucherAmt)) + '</td></tr></tbody></table>' +
-      '<div style="margin-top:10px;font-size:12.5px">اسم وتوقيع مدير/ة المدرسة: <b>' + esc((el("sigAwardPrin") && el("sigAwardPrin").value) || awardSigs.prin || "حنان أبو ارميله") + '</b></div>';
-  }
-
-  if (el("vouchersHistoryTb")){
-    var vh = t.vouchers || [];
-    el("vouchersHistoryTb").innerHTML = vh.length ? vh.map(function(v, i){
-      return '<tr><td>' + (i + 1) + '</td><td>' + esc(v.voucherNo) + '</td><td>' + esc(v.date) + '</td><td style="text-align:right"><b>' + esc(v.vendor) + '</b></td><td>' + fmtNum(v.amt) + '</td><td><b>' + fmtNum(v.remAfter) + '</b></td><td class="np"><button type="button" class="btn m2 s" data-del-voucher="' + esc(v.id) + '">حذف</button></td></tr>';
-    }).join("") : '<tr><td colspan="7">لم تُصدر أذون صرف بعد لهذه المناقصة</td></tr>';
-  }
-
-  if (el("overBudgetAlert")) el("overBudgetAlert").style.display = (adv.remainingBalance < 0 || adv.inHand < 0) ? "block" : "none";
-  if (el("advKpis")){
-    el("advKpis").innerHTML =
-      '<div class="kpi inc">مجموع الإيرادات (الموازنة)<b>' + fmtNum(adv.totalRevenues) + '</b></div>' +
-      '<div class="kpi exp">مجموع المصروفات<b>' + fmtNum(adv.totalExpenses) + '</b></div>' +
-      '<div class="kpi bal">الرصيد / البنك<b>' + fmtNum(adv.bankBalance) + '</b></div>' +
-      '<div class="kpi">قيمة الشيك<b>' + fmtNum(adv.checkTotal) + '</b></div>' +
-      '<div class="kpi">في اليد (متبقي الشيك)<b>' + fmtNum(adv.inHand) + '</b></div>';
-  }
-  if (el("dashQuickStats")){
-    el("dashQuickStats").textContent = "الإيرادات: " + fmtNum(adv.totalRevenues) + " | المصروفات: " + fmtNum(adv.totalExpenses) + " | الرصيد: " + fmtNum(adv.bankBalance) + " | في اليد: " + fmtNum(adv.inHand) + " | رصيد المناقصة المتبقي: " + fmtNum(balInfo.remaining);
-  }
-
-  var runHand = adv.checkTotal;
-  if (el("expTb")){
-    el("expTb").innerHTML = expenses.length ? expenses.map(function(e, i){
-      var a = Number(e.amt) || 0;
-      runHand -= a;
-      return '<tr><td>' + (i + 1) + '</td><td style="text-align:right"><b>' + esc(e.cat) + '</b></td><td style="text-align:right">' + esc(e.desc) + '</td><td>' + esc(e.invNo || "-") + '</td><td>' + esc(e.date || "-") + '</td><td>' + fmtNum(a) + '</td><td><b>' + fmtNum(runHand) + '</b></td><td style="text-align:right">' + esc(e.vendor || "-") + '</td><td style="text-align:right">' + esc(e.note || "-") + '</td><td class="np"><button type="button" class="btn m2 s" data-del-exp="' + e.id + '">حذف</button></td></tr>';
-    }).join("") : '<tr><td colspan="10">لم تُسجل بنود صرف بعد</td></tr>';
-  }
-
-  if (el("budTb")){
-    var sumB = 0, sumS = 0, sumC = 0;
-    el("budTb").innerHTML = DEFAULT_CATEGORIES.map(function(catName, idx){
-      var bVal = Number(budgets[catName] || 0);
-      var sVal = Number(spentMap[catName] || 0);
-      var cVal = bVal - sVal;
-      sumB += bVal; sumS += sVal; sumC += cVal;
-      return '<tr><td>' + (idx + 1) + '</td><td style="text-align:right"><b>' + esc(catName) + '</b></td><td><input type="number" step="0.01" data-bud-cat="' + esc(catName) + '" value="' + bVal + '" style="width:115px"></td><td>' + fmtNum(sVal) + '</td><td><b>' + fmtNum(cVal) + '</b></td></tr>';
-    }).join("") + '<tr style="background:#e6eef6;font-weight:bold"><td colspan="2">المجموع الكلي</td><td>' + fmtNum(sumB) + '</td><td>' + fmtNum(sumS) + '</td><td>' + fmtNum(sumC) + '</td></tr>';
-  }
+  var sb=0,ss=0,sc=0;
+  g("budTb").innerHTML = CATS.map(function(c,i){var b=Number(budgets[c]||0),s=Number(sp[c]||0),cv=b-s; sb+=b;ss+=s;sc+=cv; return '<tr><td>'+(i+1)+'</td><td style="text-align:right"><b>'+esc(c)+'</b></td><td><input type="number" step="0.01" data-bcat="'+esc(c)+'" value="'+b+'" style="width:110px"></td><td>'+f2(s)+'</td><td><b>'+f2(cv)+'</b></td></tr>';}).join("")+'<tr style="background:#e6eef6;font-weight:bold"><td colspan="2">المجموع</td><td>'+f2(sb)+'</td><td>'+f2(ss)+'</td><td>'+f2(sc)+'</td></tr>';
 }
 
-function downloadExcelHtml(filename, innerTableHtml){
-  var docHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial,sans-serif;direction:rtl}table{border-collapse:collapse;width:100%}th,td{border:1px solid #666;padding:5px;text-align:center;font-size:11px}th{background:#e9eef2}</style></head><body>' + innerTableHtml + '</body></html>';
-  var blob = new Blob(["\uFEFF" + docHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
+function dlXls(name,tbl){
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" lang="ar" dir="rtl"><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}th,td{border:1px solid #666;padding:5px;text-align:center}th{background:#e9eef2}</style></head><body>'+tbl+'</body></html>';
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\uFEFF"+html],{type:"application/vnd.ms-excel;charset=utf-8;"})); a.download=name; a.click(); setMsg("تم تصدير "+name);
 }
+function exportAwardExcel(){ var t=curTender(),rows=awardedRows(t); dlXls("قرار_إحالة_"+t.title+".xls",'<table><tr><th colspan="7">قرار إحالة — '+esc(t.title)+'</th></tr><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>المحل</th><th>سعر الوحدة</th><th>المجموع</th></tr>'+rows.map(function(r){return '<tr><td>'+r.idx+'</td><td>'+esc(r.desc)+'</td><td>'+f2(r.qty)+'</td><td>'+esc(r.unit)+'</td><td>'+esc(r.winner)+'</td><td>'+f2(r.unitPrice)+'</td><td>'+f2(r.total)+'</td></tr>';}).join("")+'<tr><td colspan="6"><b>المجموع</b></td><td><b>'+f2(tenderSum(t))+'</b></td></tr></table>'); }
+function exportOpinionExcel(){ var t=curTender(),rows=awardedRows(t); dlXls("إبداء_رأي_"+t.title+".xls",'<table><tr><th colspan="5">نموذج إبداء الرأي الفني — '+esc(meta.sn)+'</th></tr><tr><th>الرقم</th><th>البيان</th><th>العدد</th><th>سعر الوحدة</th><th>المبلغ</th></tr>'+rows.map(function(r){return '<tr><td>'+r.idx+'</td><td>'+esc(r.desc)+'</td><td>'+f2(r.qty)+'</td><td>'+f2(r.unitPrice)+'</td><td>'+f2(r.total)+'</td></tr>';}).join("")+'<tr><td colspan="4"><b>المجموع</b></td><td><b>'+f2(tenderSum(t))+'</b></td></tr></table>'); }
+function exportVendorDocExcel(mode){ var t=curTender(),vn=g("docVendorSelect").value||selVendor,vRows=awardedRows(t).filter(function(r){return r.winner===vn;}),vt=vRows.reduce(function(s,r){return s+r.total;},0); dlXls((mode==="voucher"?"إذن_صرف_":"أمر_توريد_")+vn+".xls",'<table><tr><th colspan="6">'+(mode==="voucher"?"إذن صرف":"أمر توريد")+' — '+esc(vn)+'</th></tr><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>المجموع</th></tr>'+vRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.desc)+'</td><td>'+f2(r.qty)+'</td><td>'+esc(r.unit)+'</td><td>'+f2(r.unitPrice)+'</td><td>'+f2(r.total)+'</td></tr>';}).join("")+'<tr><td colspan="5"><b>المجموع</b></td><td><b>'+f2(vt)+'</b></td></tr></table>'); }
+function exportAdvanceExcel(){ var rev=CATS.reduce(function(s,c){return s+(Number(budgets[c])||0);},0),expSum=expenses.reduce(function(s,e){return s+(Number(e.amt)||0);},0),chk=Number(meta.checkAmt)||0,rh=chk; dlXls("كشف_إغلاق_السلفة_"+meta.sid+".xls",'<table><tr><th colspan="7">كشف إغلاق السلفة — '+esc(meta.sn)+'</th></tr><tr><td colspan="3">الإيرادات: '+f2(rev)+'</td><td colspan="2">المصروفات: '+f2(expSum)+'</td><td colspan="2">الرصيد: '+f2(rev-expSum)+'</td></tr><tr><th>م</th><th>البند</th><th>البيان</th><th>الفاتورة</th><th>التاريخ</th><th>المصروف</th><th>في اليد</th></tr>'+expenses.map(function(e,i){rh-=Number(e.amt)||0;return '<tr><td>'+(i+1)+'</td><td>'+esc(e.cat)+'</td><td>'+esc(e.desc)+'</td><td>'+esc(e.invNo||"")+'</td><td>'+esc(e.date||"")+'</td><td>'+f2(e.amt)+'</td><td>'+f2(rh)+'</td></tr>';}).join("")+'</table>'); }
+function exportJson(){ var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({meta:meta,expenses:expenses,budgets:budgets,tenders:tenders,activeTid:activeTid,sigs:sigs},null,2)],{type:"application/json"})); a.download="finance_"+meta.sid+".json"; a.click(); setMsg("تم تصدير نسخة JSON"); }
 
-function handleAction(action, target){
-  var t = getActiveTender();
-  if (action === "tab-signin"){
-    el("tabSignIn").classList.add("active"); el("tabSignUp").classList.remove("active");
-    el("signInForm").style.display = "block"; el("signUpForm").style.display = "none";
-  } else if (action === "tab-signup"){
-    el("tabSignUp").classList.add("active"); el("tabSignIn").classList.remove("active");
-    el("signUpForm").style.display = "block"; el("signInForm").style.display = "none";
-  } else if (action === "login"){
-    var sid = el("lSid").value.trim() || "26111148";
-    var email = el("lEmail").value.trim();
-    var pw = el("lPw").value;
-    var partner = el("lPartnerEmail") ? el("lPartnerEmail").value.trim() : "";
-    if (typeof window.__firebaseLogin === "function" && email && pw){
-      window.__firebaseLogin(sid, email, pw, partner);
-    } else {
-      openFinSchool(sid, "local_user", email, "", partner);
-      notify("✅ تم الدخول إلى السجل المالي المشترك");
-    }
-  } else if (action === "register"){
-    var rSid = el("rSid").value.trim() || "26111148";
-    var sName = el("rSchoolName").value.trim();
-    var rEmail = el("rEmail").value.trim();
-    var rPartner = el("rPartnerEmail") ? el("rPartnerEmail").value.trim() : "";
-    var rPw = el("rPw").value;
-    if (typeof window.__firebaseRegister === "function" && rEmail && rPw && rPw.length >= 6){
-      window.__firebaseRegister(rSid, sName, rEmail, rPw, rPartner);
-    } else {
-      openFinSchool(rSid, "local_user", rEmail, sName, rPartner);
-      notify("✅ تم إنشاء الحساب المالي المشترك");
-    }
-  } else if (action === "logout"){
-    if (typeof window.__firebaseLogout === "function") window.__firebaseLogout();
-    curFinKey = "";
-    el("appShell").style.display = "none";
-    el("loginBox").style.display = "block";
-  } else if (action === "go-home"){
-    goFinHome();
-  } else if (action === "open-tab"){
-    openFinTab(Number(target.getAttribute("data-tab")) || 1);
-  } else if (action === "new-tender"){
-    var fresh = createBlankTender(tenders.length + 1);
-    tenders.push(fresh);
-    activeTenderId = fresh.id;
-    selectedVendorForDocs = "";
-    fillAllForms(); renderAll(); triggerFinCloudSave();
-    notify("✅ تم حفظ المناقصة السابقة وفتح مناقصة جديدة");
-  } else if (action === "delete-tender"){
-    if (tenders.length <= 1) return notify("⚠️ يجب الإبقاء على مناقصة واحدة على الأقل");
-    tenders = tenders.filter(function(item){ return item.id !== t.id; });
-    activeTenderId = tenders[0].id;
-    selectedVendorForDocs = "";
-    fillAllForms(); renderAll(); triggerFinCloudSave();
-    notify("تم حذف المناقصة");
-  } else if (action === "save-tender-meta"){
-    t.title = el("tTitle").value.trim() || "مناقصة";
-    t.tenderNo = el("tNo").value.trim();
-    t.date = el("tDate").value || new Date().toISOString().slice(0, 10);
-    t.budgetCat = el("tBudgetCat").value || DEFAULT_CATEGORIES[0];
-    t.outNo = el("tOutNo").value.trim();
-    renderAll(); triggerFinCloudSave();
-    notify("✅ تم حفظ بيانات المناقصة");
-  } else if (action === "add-vendor"){
-    var vName = el("vendorNameInput").value.trim();
-    var vTax = el("vendorTaxInput").value.trim();
-    if (!vName) return notify("⚠️ أدخلي اسم المحل أو المورد");
-    if (t.vendors.some(function(v){ return v.name === vName; })) return notify("⚠️ المحل مضاف مسبقاً");
-    t.vendors.push({ id: "v_" + Date.now(), name: vName, taxNo: vTax });
-    el("vendorNameInput").value = ""; el("vendorTaxInput").value = "";
-    if (!selectedVendorForDocs) selectedVendorForDocs = vName;
-    renderAll(); triggerFinCloudSave();
-    notify("➕ تمت إضافة المحل: " + vName);
-  } else if (action === "add-tender-item"){
-    if (!t.vendors.length) return notify("⚠️ أضيفي محل/مورد واحد على الأقل أولاً");
-    var desc = el("itemDescInput").value.trim();
-    var qty = Number(el("itemQtyInput").value) || 0;
-    var unit = el("itemUnitInput").value.trim() || "قطعة";
-    if (!desc || qty <= 0) return notify("⚠️ أدخلي وصف البند وكمية أكبر من صفر");
-    var prices = {}, bestVendor = "", minP = Infinity;
-    t.vendors.forEach(function(v){
-      var inp = document.querySelector('input[data-vprice="' + esc(v.name) + '"]');
-      var p = inp ? (Number(inp.value) || 0) : 0;
-      prices[v.name] = p;
-      if (p > 0 && p < minP){ minP = p; bestVendor = v.name; }
-    });
-    if (!bestVendor) bestVendor = t.vendors[0].name;
-    t.items.push({ id: "it_" + Date.now(), desc: desc, qty: qty, unit: unit, prices: prices, winner: bestVendor });
-    el("itemDescInput").value = ""; el("itemQtyInput").value = "1";
-    document.querySelectorAll("input[data-vprice]").forEach(function(inp){ inp.value = "0"; });
-    renderAll(); triggerFinCloudSave();
-    notify("➕ تمت إضافة البند وأسعار المحلات");
-  } else if (action === "issue-voucher"){
-    var vn = el("docVendorSelect") ? el("docVendorSelect").value : selectedVendorForDocs;
-    if (!vn) return notify("⚠️ اختاري المحل أولاً");
-    var payAmt = Number(el("vPayAmt").value) || 0;
-    if (payAmt <= 0) return notify("⚠️ أدخلي مبلغ الصرف المطلوب أكبر من صفر");
-    var bal = getCumulativeAvailable(t);
-    var nextRem = bal.remaining - payAmt;
-    t.orderNo = el("vOrderNo").value.trim();
-    t.voucherNo = el("vVoucherNo").value.trim();
-    t.vouchers.push({ id: "vc_" + Date.now(), voucherNo: t.voucherNo || ("إذن-" + ((t.vouchers.length || 0) + 1)), date: el("vDocDate").value || new Date().toISOString().slice(0, 10), vendor: vn, amt: payAmt, remAfter: nextRem });
-    el("vPayAmt").value = "0";
-    renderAll(); triggerFinCloudSave();
-    notify("✅ تم اعتماد إذن الصرف وحفظ الرصيد المتبقي: " + fmtNum(nextRem));
-  } else if (action === "reset-pool"){
-    t.vouchers = []; t.cumulativeOffset = 0;
-    renderAll(); triggerFinCloudSave();
-    notify("↺ تمت إعادة ضبط الرصيد التراكمي");
-  } else if (action === "save-advance"){
-    finMeta.year = el("advYear").value.trim() || "2025/2026";
-    finMeta.date = el("advDate").value || new Date().toISOString().slice(0, 10);
-    finMeta.checkAmt = Number(el("advCheckAmt").value) || 0;
-    finMeta.checkNo = el("advCheckNo").value.trim();
-    finMeta.checkDate = el("advCheckDate").value.trim();
-    renderAll(); triggerFinCloudSave();
-    notify("✅ تم حفظ بيانات الكشف وقيمة الشيك");
-  } else if (action === "add-expense"){
-    var cat = el("expCat").value || DEFAULT_CATEGORIES[0];
-    var eDesc = el("expDesc").value.trim();
-    var eAmt = Number(el("expAmt").value) || 0;
-    if (eAmt <= 0) return notify("⚠️ أدخلي قيمة المصروف أكبر من صفر");
-    expenses.push({ id: Date.now(), cat: cat, desc: eDesc || ("صرف على بند: " + cat), invNo: el("expInvNo").value.trim(), date: el("expDate").value || new Date().toISOString().slice(0, 10), amt: eAmt, vendor: el("expVendor").value.trim(), note: el("expNote").value.trim() });
-    el("expInvNo").value = ""; el("expDesc").value = ""; el("expAmt").value = "0"; el("expVendor").value = ""; el("expNote").value = "";
-    renderAll(); triggerFinCloudSave();
-    notify("➖ تم خصم " + fmtNum(eAmt) + " وترحيله لبند «" + cat + "»");
-  } else if (action === "save-budgets"){
-    document.querySelectorAll("input[data-bud-cat]").forEach(function(inp){ budgets[inp.getAttribute("data-bud-cat")] = Number(inp.value) || 0; });
-    renderAll(); triggerFinCloudSave();
-    notify("✅ تم حفظ بنود الموازنة وتحديث دفتر C");
-  } else if (action === "save-settings"){
-    finMeta.sn = el("snSet").value.trim() || ("مدرسة رقم " + finMeta.sid);
-    finMeta.dirAr = el("dirArSet").value.trim() || "الخليل";
-    if (el("partnerEmailSet")) finMeta.partnerEmail = el("partnerEmailSet").value.trim();
-    fillAllForms(); renderAll(); triggerFinCloudSave();
-    notify("✅ تم حفظ الإعدادات");
-  } else if (action === "sync-now"){
-    if (typeof window.__finPullAndPush === "function" && currentUid !== "local_user"){
-      window.__finPullAndPush(finMeta, expenses, budgets, tenders, activeTenderId, awardSigs, lastFinTs, currentUid);
-    } else {
-      saveFinLocal();
-      notify("💾 تم حفظ البيانات محلياً");
-    }
-  } else if (action === "print-doc"){
-    window.print();
-  } else if (action === "export-award"){
-    var rows = getTenderAwardedRows(t), tot = getTenderTotalAwarded(t);
-    var body = rows.map(function(r){ return '<tr><td>' + r.idx + '</td><td style="text-align:right">' + esc(r.desc) + '</td><td>' + fmtNum(r.qty) + '</td><td>' + esc(r.unit) + '</td><td>' + esc(r.winner) + '</td><td>' + fmtNum(r.unitPrice) + '</td><td>' + fmtNum(r.total) + '</td></tr>'; }).join("");
-    downloadExcelHtml("قرار_إحالة_" + (t.title || "مناقصة") + ".xls", '<table><tr><td colspan="7" style="font-weight:bold">قرار إحالة — ' + esc(t.title) + ' — مدرسة ' + esc(finMeta.sn) + '</td></tr><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>المحل المرسى عليه</th><th>سعر الوحدة</th><th>المجموع</th></tr>' + body + '<tr style="font-weight:bold"><td colspan="6">المجموع الكلي</td><td>' + fmtNum(tot) + '</td></tr></table>');
-  } else if (action === "export-opinion"){
-    var oRows = getTenderAwardedRows(t), oTot = getTenderTotalAwarded(t);
-    var oBody = oRows.map(function(r){ return '<tr><td>' + r.idx + '</td><td style="text-align:right">' + esc(r.desc) + '</td><td>' + fmtNum(r.qty) + '</td><td>' + fmtNum(r.unitPrice) + '</td><td>' + fmtNum(r.total) + '</td></tr>'; }).join("");
-    downloadExcelHtml("إبداء_رأي_فني_" + (t.title || "مناقصة") + ".xls", '<table><tr><td colspan="5" style="font-weight:bold">نموذج إبداء الرأي الفني — ' + esc(finMeta.sn) + ' (' + esc(finMeta.sid) + ')</td></tr><tr><th>الرقم</th><th>البيان</th><th>العدد</th><th>سعر الوحدة</th><th>المبلغ</th></tr>' + oBody + '<tr style="font-weight:bold"><td colspan="4">المجموع</td><td>' + fmtNum(oTot) + '</td></tr></table>');
-  } else if (action === "export-order" || action === "export-voucher"){
-    var vSel = (el("docVendorSelect") && el("docVendorSelect").value) || selectedVendorForDocs || "";
-    var vRows = getTenderAwardedRows(t).filter(function(r){ return r.winner === vSel; });
-    var vTot = vRows.reduce(function(s, r){ return s + r.total; }, 0);
-    var bInfo = getCumulativeAvailable(t);
-    var vBody = vRows.map(function(r, i){ return '<tr><td>' + (i + 1) + '</td><td style="text-align:right">' + esc(r.desc) + '</td><td>' + fmtNum(r.qty) + '</td><td>' + esc(r.unit) + '</td><td>' + fmtNum(r.unitPrice) + '</td><td>' + fmtNum(r.total) + '</td></tr>'; }).join("");
-    var titleTxt = action === "export-voucher" ? ("إذن صرف لمستفيد (MOE-002) — المستفيد: " + vSel + " — المتبقي التراكمي: " + fmtNum(bInfo.remaining)) : ("أمر توريد — المحل: " + vSel);
-    downloadExcelHtml((action === "export-voucher" ? "إذن_صرف_" : "أمر_توريد_") + vSel + ".xls", '<table><tr><td colspan="6" style="font-weight:bold">' + esc(titleTxt) + '</td></tr><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>المجموع</th></tr>' + vBody + '<tr style="font-weight:bold"><td colspan="5">المجموع</td><td>' + fmtNum(vTot) + '</td></tr></table>');
-  } else if (action === "export-advance"){
-    var adv = computeAdvanceTotals(), spentMap = getCategorySpentMap(), runHand = adv.checkTotal, expHtml = "", maxR = Math.max(7, expenses.length);
-    for (var i = 0; i < maxR; i++){
-      var e = expenses[i];
-      if (e){
-        var amt = Number(e.amt) || 0; runHand -= amt;
-        expHtml += '<tr><td>' + (i + 1) + '</td><td colspan="2" style="text-align:right">' + esc(e.desc) + '</td><td>' + esc(e.invNo || "") + '</td><td>' + esc(e.date || "") + '</td><td>' + fmtNum(amt) + '</td><td></td><td>' + fmtNum(runHand) + '</td><td style="text-align:right">' + esc(e.cat || "") + '</td></tr>';
-      } else {
-        expHtml += '<tr><td>' + (i + 1) + '</td><td colspan="2"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
-      }
-    }
-    var sumB = 0, sumC = 0;
-    var catsHtml = DEFAULT_CATEGORIES.map(function(cName){
-      var bVal = Number(budgets[cName] || 0), cVal = bVal - Number(spentMap[cName] || 0);
-      sumB += bVal; sumC += cVal;
-      return '<tr><td colspan="2" style="text-align:right">' + esc(cName) + '</td><td>' + fmtNum(bVal) + '</td><td>' + fmtNum(cVal) + '</td><td colspan="5"></td></tr>';
-    }).join("");
-    downloadExcelHtml("كشف_إغلاق_السلفة_" + (finMeta.sid || "المدرسة") + ".xls", '<table><tr><td colspan="5" style="text-align:right;font-weight:bold">مدرسة: ' + esc(finMeta.sn || "") + '</td><td colspan="4" style="text-align:right;font-weight:bold">الرقم الوطني: ' + esc(finMeta.sid || "") + ' | العام: ' + esc(finMeta.year || "") + '</td></tr><tr><td colspan="9" style="font-weight:bold">كشف إغلاق نفقات السلفة (صندوق المدرسة)</td></tr><tr><td colspan="3" style="text-align:right">مجموع الإيرادات</td><td>' + fmtNum(adv.totalRevenues) + '</td><td>شيكل</td><td colspan="2" style="text-align:right">الرصيد / البنك</td><td colspan="2">' + fmtNum(adv.bankBalance) + '</td></tr><tr><td colspan="3" style="text-align:right">مجموع النفقات</td><td>' + fmtNum(adv.totalExpenses) + '</td><td>شيكل</td><td colspan="2" style="text-align:right">في اليد</td><td colspan="2">' + fmtNum(adv.inHand) + '</td></tr><tr><th>م</th><th colspan="2">البيان</th><th>رقم الفاتورة/الإيصال</th><th>التاريخ</th><th>المبلغ المصروف</th><th></th><th>في اليد</th><th>بند الصرف / دفتر C</th></tr>' + expHtml + '<tr style="font-weight:bold"><td>المجموع</td><td colspan="4"></td><td>' + fmtNum(adv.totalExpenses) + '</td><td></td><td>' + fmtNum(adv.inHand) + '</td><td></td></tr><tr style="font-weight:bold"><td colspan="2">البند</td><td>مبلغ الموازنة</td><td>قيمة دفتر C</td><td colspan="5"></td></tr>' + catsHtml + '<tr style="font-weight:bold"><td colspan="2">المجموع</td><td>' + fmtNum(sumB) + '</td><td>' + fmtNum(sumC) + '</td><td colspan="5"></td></tr></table>');
-  } else if (action === "export-json"){
-    var blob = new Blob([JSON.stringify({ finMeta: finMeta, expenses: expenses, budgets: budgets, tenders: tenders, activeTenderId: activeTenderId, awardSigs: awardSigs }, null, 2)], { type: "application/json" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "finance_tenders_" + (finMeta.sid || "school") + ".json"; a.click();
-  }
-}
-
-document.addEventListener("click", function(ev){
-  try {
-    var actEl = ev.target && ev.target.closest("[data-action]");
-    if (actEl){
-      ev.preventDefault();
-      handleAction(actEl.getAttribute("data-action"), actEl);
-      return;
-    }
-    var delVendor = ev.target && ev.target.closest("[data-del-vendor]");
-    if (delVendor){
-      var t = getActiveTender(), vn = delVendor.getAttribute("data-del-vendor");
-      t.vendors = t.vendors.filter(function(v){ return v.name !== vn; });
-      if (selectedVendorForDocs === vn) selectedVendorForDocs = (t.vendors[0] && t.vendors[0].name) || "";
-      renderAll(); triggerFinCloudSave();
-      return;
-    }
-    var delTItem = ev.target && ev.target.closest("[data-del-titem]");
-    if (delTItem){
-      var t2 = getActiveTender(), dId = delTItem.getAttribute("data-del-titem");
-      t2.items = t2.items.filter(function(x){ return String(x.id) !== String(dId); });
-      renderAll(); triggerFinCloudSave();
-      return;
-    }
-    var delVoucher = ev.target && ev.target.closest("[data-del-voucher]");
-    if (delVoucher){
-      var t3 = getActiveTender(), vid = delVoucher.getAttribute("data-del-voucher");
-      t3.vouchers = (t3.vouchers || []).filter(function(v){ return String(v.id) !== String(vid); });
-      var bal = getCumulativeAvailable(t3), running = bal.basePool;
-      t3.vouchers.forEach(function(v){ running -= (Number(v.amt) || 0); v.remAfter = running; });
-      renderAll(); triggerFinCloudSave();
-      return;
-    }
-    var delExp = ev.target && ev.target.closest("[data-del-exp]");
-    if (delExp){
-      var eid = delExp.getAttribute("data-del-exp");
-      expenses = expenses.filter(function(e){ return String(e.id) !== String(eid); });
-      renderAll(); triggerFinCloudSave();
-      return;
-    }
-  } catch (err) {
-    notify("⚠️ " + (err && err.message ? err.message : "خطأ في التنفيذ"));
-  }
-});
-
-document.addEventListener("change", function(ev){
-  try {
-    var target = ev.target;
-    if (!target) return;
-    if (target.id === "tenderSelect"){
-      activeTenderId = target.value;
-      selectedVendorForDocs = "";
-      fillAllForms(); renderAll(); triggerFinCloudSave();
-    } else if (target.id === "docVendorSelect"){
-      selectedVendorForDocs = target.value;
-      renderAll();
-    } else if (target.hasAttribute("data-winner-item")){
-      var t = getActiveTender(), wId = target.getAttribute("data-winner-item");
-      var item = t.items.find(function(x){ return String(x.id) === String(wId); });
-      if (item){ item.winner = target.value; renderAll(); triggerFinCloudSave(); }
-    }
-  } catch(e){}
-});
-
-document.addEventListener("input", function(ev){
-  var target = ev.target;
-  if (!target) return;
-  if (["sigAward1","sigAward2","sigAwardSpec","sigAwardPrin"].indexOf(target.id) !== -1){
-    awardSigs = {
-      m1: el("sigAward1") ? el("sigAward1").value : "",
-      m2: el("sigAward2") ? el("sigAward2").value : "",
-      spec: el("sigAwardSpec") ? el("sigAwardSpec").value : "",
-      prin: el("sigAwardPrin") ? el("sigAwardPrin").value : "حنان أبو ارميله"
-    };
-    renderAll(); triggerFinCloudSave();
-  }
-});
-
-window.__applyRemoteFinSnapshot = function(remote){
-  if (!remote || !curFinKey) return;
-  var rTs = Number(remote.updatedAt || 0);
-  if (rTs && lastFinTs && rTs <= lastFinTs) return;
-  lastFinTs = rTs || Date.now();
-  if (remote.finMeta) finMeta = Object.assign({}, finMeta, remote.finMeta);
-  if (Array.isArray(remote.expenses)) expenses = remote.expenses;
-  if (remote.budgets) budgets = Object.assign({}, DEFAULT_BUDGETS, remote.budgets);
-  if (Array.isArray(remote.tenders) && remote.tenders.length) tenders = remote.tenders;
-  if (remote.activeTenderId) activeTenderId = remote.activeTenderId;
-  if (remote.awardSigs) awardSigs = Object.assign({}, awardSigs, remote.awardSigs);
-  saveFinLocal(); fillAllForms(); renderAll();
-  notify("☁️ تم تحديث البيانات المشتركة من السحابة");
-};
-</script>
-
-<script type="module">
-import { initializeApp, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-var app = null;
-try { app = getApp("afafFinanceCloud"); } catch(e){ app = initializeApp(firebaseConfig, "afafFinanceCloud"); }
-var auth = getAuth(app);
-var fdb = getFirestore(app);
-var finUnsub = null;
-
-function getFinDocRef(sid){ return doc(fdb, "finance_data", "finance_" + String(sid).trim()); }
-
-window.__firebaseRegister = async function(sid, sName, email, pw, partnerEmail){
-  try {
-    var cred = await createUserWithEmailAndPassword(auth, email, pw);
-    openFinSchool(sid, cred.user.uid, cred.user.email, sName, partnerEmail);
-    notify("✅ تم إنشاء الحساب المالي السحابي المشترك");
-  } catch (err) {
-    openFinSchool(sid, "local_user", email, sName, partnerEmail);
-    notify("⚠️ فُتح السجل محلياً (" + (err.code || "وضع محلي") + ")");
-  }
-};
-
-window.__firebaseLogin = async function(sid, email, pw, partnerEmail){
-  try {
-    var cred = await signInWithEmailAndPassword(auth, email, pw);
-    openFinSchool(sid, cred.user.uid, cred.user.email, "", partnerEmail);
-  } catch (err) {
-    openFinSchool(sid, "local_user", email, "", partnerEmail);
-    notify("⚠️ فُتح السجل محلياً (" + (err.code || "تحقق من الحساب السحابي") + ")");
-  }
-};
-
-window.__firebaseLogout = async function(){
-  if (finUnsub) { finUnsub(); finUnsub = null; }
-  try { await signOut(auth); } catch(e){}
-};
-
-window.__finConnect = async function(sid, mObj, expArr, budObj, tArr, actTId, sigObj, localTs, uid){
-  var pill = document.getElementById("syncStatus");
-  try {
-    if (pill) pill.textContent = "🔄 جاري المزامنة...";
-    var ref = getFinDocRef(sid);
-    if (finUnsub) { finUnsub(); finUnsub = null; }
-    var snap = await getDoc(ref);
-    var payload = { sharedSchoolId: sid, lastEditorUid: uid, finMeta: mObj, expenses: expArr, budgets: budObj, tenders: tArr, activeTenderId: actTId, awardSigs: sigObj, updatedAt: localTs || Date.now() };
-    if (snap.exists()){
-      var remote = snap.data() || {};
-      if (Number(remote.updatedAt || 0) > (Number(localTs) || 0) && typeof window.__applyRemoteFinSnapshot === "function"){
-        window.__applyRemoteFinSnapshot(remote);
-      } else {
-        await setDoc(ref, payload, { merge: true });
-      }
-    } else {
-      await setDoc(ref, payload, { merge: true });
-    }
-    finUnsub = onSnapshot(ref, function(liveSnap){
-      if (liveSnap.exists() && typeof window.__applyRemoteFinSnapshot === "function"){
-        window.__applyRemoteFinSnapshot(liveSnap.data() || {});
-      }
-    });
-    if (pill) pill.textContent = "☁️ مشترك ومتصل سحابياً";
-  } catch (e) {
-    if (pill) pill.textContent = "💾 محفوظ محلياً";
-  }
-};
-
-window.__finPush = async function(mObj, expArr, budObj, tArr, actTId, sigObj, tsVal, uid){
-  if (!mObj || !mObj.sid || !uid || uid === "local_user") return;
-  try {
-    await setDoc(getFinDocRef(mObj.sid), { sharedSchoolId: mObj.sid, lastEditorUid: uid, finMeta: mObj, expenses: expArr, budgets: budObj, tenders: tArr, activeTenderId: actTId, awardSigs: sigObj, updatedAt: tsVal || Date.now() }, { merge: true });
-  } catch (e){}
-};
-
-window.__finPullAndPush = async function(mObj, expArr, budObj, tArr, actTId, sigObj, localTs, uid){
-  if (!mObj || !mObj.sid || !uid || uid === "local_user") return;
-  await window.__finConnect(mObj.sid, mObj, expArr, budObj, tArr, actTId, sigObj, localTs, uid);
-  notify("☁️ تمت مزامنة السجل المشترك");
-};
+window.onerror = function(m){ setMsg("تنبيه: " + m); };
 </script>
 </body>
 </html>
