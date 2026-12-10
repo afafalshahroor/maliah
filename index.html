@@ -711,6 +711,7 @@
     if(g("appShell")) g("appShell").style.display = "block";
     showHome();
     renderAll();
+    saveLocal();
   }
 
   function showHome(){
@@ -1378,7 +1379,15 @@
     });
   }
 
-  bindAllEvents();
+  function initApp(){
+    bindAllEvents();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
 })();
 </script>
 </body>
