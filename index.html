@@ -64,12 +64,69 @@
   .stamp-box{display:inline-block;border:1.5px dashed #475569;border-radius:8px;padding:6px 14px;margin-top:4px;min-width:165px;text-align:center;color:#334155;font-size:11.5px}
   .vendor-chip{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
   #msgBar{position:fixed;bottom:0;left:0;right:0;background:#1e3a5f;color:#fff;padding:8px 14px;font-size:12.5px;font-weight:bold;text-align:center;z-index:3000}
+
+  /* تنسيق نموذج إبداء الرأي الفني المطابق للنموذج الرسمي */
+  .tech-opinion-card{border:1px solid #64748b;background:#fff;padding:12px 16px;color:#0f172a}
+  .tech-opinion-banner-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border:1.5px solid #475569;padding:8px 12px;background:#fff}
+  .tech-opinion-gold-bar{height:8px;background:#f4c430;margin:8px 0 10px}
+  .tech-opinion-title{text-align:center;font-weight:bold;font-size:14px;margin-bottom:10px;color:#0f172a}
+  .tech-opinion-info-tbl{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:12px}
+  .tech-opinion-info-tbl td{border:1px dotted #475569;padding:5px 8px;text-align:right}
+  .tech-opinion-tbl{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:11.5px}
+  .tech-opinion-tbl th{background:#f6e2a6;color:#0f172a;border:1px solid #334155;padding:5px 6px;font-weight:bold}
+  .tech-opinion-tbl td{border:1px solid #334155;padding:4px 6px;height:22px}
+  .tech-opinion-tbl tr.total-row td{background:#cbd5e1;font-weight:bold}
+  .tech-opinion-sig-box{border:1px dotted #475569;padding:8px 10px;margin:10px 0;font-size:12px;line-height:1.85}
+  .tech-opinion-dir-hdr{background:#e2e8f0;border:1px solid #475569;text-align:center;font-weight:bold;padding:5px 8px;font-size:12.5px;margin:10px 0 8px}
+  .tech-opinion-dir-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px}
+  .tech-opinion-out-box{border:1.5px solid #334155;padding:8px 12px;min-width:210px;line-height:1.9;text-align:right}
+
   @media print{
     @page{size:A4 portrait;margin:6mm}
     .np,nav,header,#msgBar,.dash-wrap,.guide-banner{display:none!important}
     html,body{background:#fff!important;margin:0!important;padding:0!important;width:100%!important;font-size:9.5pt!important;line-height:1.25!important}
     .pg{padding:0!important;margin:0!important;max-width:100%!important}
     .box{border:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+    .standalone-a4-page{
+      page-break-before:always!important;
+      break-before:page!important;
+      page-break-after:always!important;
+      break-after:page!important;
+      page-break-inside:avoid!important;
+      break-inside:avoid!important;
+      border:none!important;
+      padding:0!important;
+      margin:0!important;
+      width:100%!important;
+    }
+    .standalone-a4-sheet{
+      border:none!important;
+      padding:0!important;
+      margin:0!important;
+      min-height:276mm!important;
+      display:flex!important;
+      flex-direction:column!important;
+      justify-content:space-between!important;
+      page-break-inside:avoid!important;
+      break-inside:avoid!important;
+    }
+    .tech-opinion-card{border:1px solid #475569!important;padding:6px 10px!important;min-height:274mm!important}
+    .tech-opinion-banner-head{padding:5px 8px!important}
+    .tech-opinion-gold-bar{height:5px!important;margin:4px 0 6px!important}
+    .tech-opinion-title{font-size:11.5pt!important;margin-bottom:5px!important}
+    .tech-opinion-info-tbl{font-size:9pt!important;margin-bottom:6px!important}
+    .tech-opinion-info-tbl td{padding:3px 6px!important}
+    .tech-opinion-tbl{font-size:8.5pt!important;margin:4px 0 6px!important}
+    .tech-opinion-tbl th,.tech-opinion-tbl td{padding:2.5px 4px!important;height:18px!important}
+    .tech-opinion-sig-box{padding:5px 8px!important;margin:5px 0!important;font-size:9pt!important;line-height:1.45!important}
+    .tech-opinion-dir-hdr{padding:3px 6px!important;font-size:9.5pt!important;margin:5px 0 4px!important}
+    .tech-opinion-dir-foot{font-size:9pt!important;margin-top:6px!important}
+    body.print-only-opinion #awardBoxWrap{display:none!important}
+    body.print-only-opinion #opinionBoxWrap{
+      page-break-before:auto!important;
+      break-before:auto!important;
+    }
+    body.print-only-award #opinionBoxWrap{display:none!important}
     #moe004FormSheet{border:1px solid #334155!important;border-radius:0!important;padding:6px 8px!important;margin:0!important;page-break-inside:avoid;break-inside:avoid}
     .moe-top-sheet-header{padding:4px 8px!important;margin-bottom:5px!important}
     .moe-basmala{font-size:13pt!important;margin-bottom:2px!important}
@@ -265,14 +322,14 @@
   </div>
 
   <div id="p2" class="pg" style="display:none">
-    <div id="over4000Alert" class="alert-warn">⚠️ إجمالي المناقصة تجاوز 4000 شيكل — تم ترحيل البنود وأسعارها تلقائياً إلى نموذج إبداء الرأي الفني وقرار الإحالة.</div>
+    <div id="over4000Alert" class="alert-warn np">⚠️ إجمالي المناقصة تجاوز 4000 شيكل — تم ترحيل البنود وأسعارها تلقائياً إلى نموذج إبداء الرأي الفني وقرار الإحالة.</div>
 
-    <div class="box">
-      <div class="tbar">
+    <div class="box" id="awardBoxWrap">
+      <div class="tbar np">
         <h3 style="margin:0;color:#1e3a5f">⚖️ قرار الإحالة</h3>
-        <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" id="btnExpAwardXls" class="btn g2 s">📊 تصدير قرار الإحالة (Excel)</button>
-          <button type="button" class="btn b2 s btn-print">🖨️ طباعة</button>
+          <button type="button" id="btnPrintAwardOnly" class="btn b2 s">🖨️ طباعة قرار الإحالة</button>
         </div>
       </div>
       <div class="g np" style="margin-bottom:10px">
@@ -284,15 +341,15 @@
       <div id="awardSheetContainer" class="doc-sheet"></div>
     </div>
 
-    <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📄 نموذج إبداء الرأي الفني (مُرحّل تلقائياً)</h3>
-        <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
+    <div class="box standalone-a4-page" id="opinionBoxWrap">
+      <div class="tbar np">
+        <h3 style="margin:0;color:#1e3a5f">📄 نموذج إبداء الرأي الفني (صفحة A4 مستقلة مطابقة للنموذج الرسمي)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" id="btnExpOpinionXls" class="btn g2 s">📊 تصدير إبداء الرأي (Excel)</button>
-          <button type="button" class="btn b2 s btn-print">🖨️ طباعة</button>
+          <button type="button" id="btnPrintOpinionOnly" class="btn b2 s">🖨️ طباعة إبداء الرأي (A4)</button>
         </div>
       </div>
-      <div id="opinionSheetContainer" class="doc-sheet"></div>
+      <div id="opinionSheetContainer" class="standalone-a4-sheet"></div>
     </div>
   </div>
 
@@ -672,7 +729,7 @@
 
   function toWords(num){
     var v = Math.round((Number(num)||0)*100)/100;
-    if(v<=0) return "صفر شيكل فقط لا غير";
+    if(v<=0) return "لا غير";
     var u=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"],
         t=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"],
         h=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
@@ -1223,49 +1280,39 @@
       g("over4000Alert").style.display = (maxTotal > 4000) ? "block" : "none";
     }
 
-    var rowsHtml = td.items.map(function(it, idx){
-      var qty = Number(it.qty)||0;
-      var bestVendor = "-";
-      var bestUnit = null;
-      td.vendors.forEach(function(v){
-        var up = Number((it.prices && it.prices[v.name])||0);
-        if(up > 0 && (bestUnit === null || up < bestUnit)){
-          bestUnit = up;
-          bestVendor = v.name;
-        }
-      });
-      var bTot = (bestUnit||0) * qty;
-      return '<tr><td>'+(idx+1)+'</td><td>'+esc(it.desc)+'</td><td>'+f2(qty)+'</td><td>'+esc(it.unit||"")+'</td><td>'+esc(bestVendor)+'</td><td>'+f2(bestUnit||0)+'</td><td><b>'+f2(bTot)+'</b></td></tr>';
+    var vList = td.vendors && td.vendors.length ? td.vendors : [{name:"محل 1"},{name:"محل 2"},{name:"محل 3"}];
+    var vColsCount = vList.length;
+    var vHeaderCells = vList.map(function(v){
+      return '<th>'+esc(v.name)+'<br><span style="font-weight:normal;font-size:10.5px">سعر الوحدة (الإجمالي)</span></th>';
     }).join("");
 
-    var tableTemplate = '<table><thead><tr><th>م</th><th>البند</th><th>الكمية</th><th>الوحدة</th><th>المحل المرشح (أقل سعر)</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>'+
-      (rowsHtml || '<tr><td colspan="7">لا توجد بنود مرحّلة بعد.</td></tr>')+'</tbody></table>';
+    var awardRowsHtml = td.items.map(function(it, idx){
+      var qty = Number(it.qty)||0;
+      var win = getItemWinner(it, vList);
+      var cells = '<td>'+(idx+1)+'</td>'+
+        '<td style="text-align:right"><b>'+esc(it.desc)+'</b></td>'+
+        '<td style="text-align:right">'+esc(it.unit||"")+' (العدد: '+f2(qty)+')</td>';
+      vList.forEach(function(v){
+        var up = Number((it.prices && it.prices[v.name])||0);
+        var tot = up * qty;
+        var isWin = (win.winner && win.winner === v.name && up > 0);
+        cells += '<td'+(isWin?' style="background:#dcfce7;font-weight:bold"':'')+'>'+f2(up)+' ('+f2(tot)+')</td>';
+      });
+      cells += '<td><b>'+(win.winner ? esc(win.winner) : "-")+'</b></td>'+
+        '<td><b>'+(win.unitPrice !== null ? f2(win.unitPrice) : "-")+'</b></td>'+
+        '<td>'+(win.winner ? ('السعر النهائي: <b>'+f2(win.total)+'</b>') : '')+'</td>';
+      return '<tr>'+cells+'</tr>';
+    }).join("");
+
+    var signaturesRowHtml =
+      '<div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;font-weight:bold">' +
+        '<div>عضو 1: <span>' + esc(sigs.m1||"________") + '</span></div>' +
+        '<div>عضو 2: <span>' + esc(sigs.m2||"________") + '</span></div>' +
+        '<div>موظف مختص: <span>' + esc(sigs.spec||"________") + '</span></div>' +
+        '<div>مدير/ة المدرسة: <span>' + esc(sigs.prin||"حنان أبو ارميله") + '</span></div>' +
+      '</div>';
 
     if(g("awardSheetContainer")){
-      var vList = td.vendors && td.vendors.length ? td.vendors : [{name:"محل 1"},{name:"محل 2"},{name:"محل 3"}];
-      var vColsCount = vList.length;
-      var vHeaderCells = vList.map(function(v){
-        return '<th>'+esc(v.name)+'<br><span style="font-weight:normal;font-size:10.5px">سعر الوحدة (الإجمالي)</span></th>';
-      }).join("");
-
-      var awardRowsHtml = td.items.map(function(it, idx){
-        var qty = Number(it.qty)||0;
-        var win = getItemWinner(it, vList);
-        var cells = '<td>'+(idx+1)+'</td>'+
-          '<td style="text-align:right"><b>'+esc(it.desc)+'</b></td>'+
-          '<td style="text-align:right">'+esc(it.unit||"")+' (العدد: '+f2(qty)+')</td>';
-        vList.forEach(function(v){
-          var up = Number((it.prices && it.prices[v.name])||0);
-          var tot = up * qty;
-          var isWin = (win.winner && win.winner === v.name && up > 0);
-          cells += '<td'+(isWin?' style="background:#dcfce7;font-weight:bold"':'')+'>'+f2(up)+' ('+f2(tot)+')</td>';
-        });
-        cells += '<td><b>'+(win.winner ? esc(win.winner) : "-")+'</b></td>'+
-          '<td><b>'+(win.unitPrice !== null ? f2(win.unitPrice) : "-")+'</b></td>'+
-          '<td>'+(win.winner ? ('السعر النهائي: <b>'+f2(win.total)+'</b>') : '')+'</td>';
-        return '<tr>'+cells+'</tr>';
-      }).join("");
-
       var awardHeaderHtml = buildOfficialHeaderHtml(td).replace(
         '<b style="font-size:13.5px;color:#1e3a5f">' + esc(td.title || "قرار إحالة شراء بالطواف") + '</b>',
         '<b style="font-size:13.5px;color:#1e3a5f">نموذج رقم ١٠٢ — قرار إحالة شراء بالطواف</b>'
@@ -1291,20 +1338,133 @@
               '<tbody>' + (awardRowsHtml || '<tr><td colspan="'+(6+vColsCount)+'">لا توجد بنود مرحّلة بعد.</td></tr>') + '</tbody>' +
             '</table>' +
           '</div>' +
-          '<div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;font-weight:bold">' +
-            '<div>عضو 1: <span>' + esc(sigs.m1||"________") + '</span></div>' +
-            '<div>عضو 2: <span>' + esc(sigs.m2||"________") + '</span></div>' +
-            '<div>موظف مختص: <span>' + esc(sigs.spec||"________") + '</span></div>' +
-            '<div>مدير/ة المدرسة: <span>' + esc(sigs.prin||"حنان أبو ارميله") + '</span></div>' +
-          '</div>' +
+          signaturesRowHtml +
         '</div>';
     }
 
     if(g("opinionSheetContainer")){
+      var dirAr = meta.dirAr || "الخليل";
+      var dirEn = dirAr === "الخليل" ? "Hebron" : dirAr;
+      var sn = meta.sn || "ياسر عمرو الثانوية للبنات";
+      var sid = meta.sid || "26111148";
+      var docDate = (td && td.date) || meta.date || "";
+      var outNo = (td && td.outNo) || "";
+      var prinName = (sigs && sigs.prin) || "حنان أبو ارميله";
+
+      var opinionItems = [];
+      var grandSum = 0;
+      (td.items || []).forEach(function(it){
+        var qty = Number(it.qty)||0;
+        var win = getItemWinner(it, td.vendors);
+        var unitPrice = win.unitPrice !== null ? win.unitPrice : 0;
+        var lineAmt = win.winner ? (unitPrice * qty) : 0;
+        grandSum += lineAmt;
+        opinionItems.push({
+          desc: it.desc || "",
+          qty: qty,
+          unitPrice: unitPrice,
+          amt: lineAmt
+        });
+      });
+
+      var minRows = Math.max(10, opinionItems.length);
+      var opinionRowsHtml = "";
+      for(var r=0; r<minRows; r++){
+        var rowObj = opinionItems[r] || null;
+        opinionRowsHtml += '<tr>' +
+          '<td>.' + (r+1) + '</td>' +
+          '<td style="text-align:right">' + (rowObj ? esc(rowObj.desc) : '') + '</td>' +
+          '<td>' + (rowObj && rowObj.qty ? f2(rowObj.qty) : '') + '</td>' +
+          '<td>' + (rowObj && rowObj.unitPrice ? f2(rowObj.unitPrice) : '') + '</td>' +
+          '<td></td>' +
+          '<td></td>' +
+          '<td>' + (rowObj && rowObj.amt ? f2(rowObj.amt) : '') + '</td>' +
+        '</tr>';
+      }
+
+      var wordsSummary = grandSum > 0 ? toWords(grandSum) : "لا غير";
+
       g("opinionSheetContainer").innerHTML =
-        '<div style="font-weight:bold;color:#1e3a5f;margin-bottom:8px">نموذج إبداء الرأي الفني — المناقصة: '+esc(td.title)+' (رقم: '+esc(td.tenderNo||"-")+')</div>'+
-        tableTemplate+
-        '<div style="margin-top:10px;font-size:12.5px">ملاحظات اللجنة الفنية: مطابقة المواصفات الفنية والأسعار المعتمدة للموازنة ('+esc(td.budgetCat||"")+').</div>';
+        '<div class="tech-opinion-card">' +
+          '<div class="tech-opinion-banner-head">' +
+            '<div style="direction:ltr;text-align:left;font-size:12px;font-weight:bold;line-height:1.65">' +
+              '<div>State of Palestine</div>' +
+              '<div>Ministry of Education &amp; Higher Education</div>' +
+              '<div>Directorate of Education / ' + esc(dirEn) + '</div>' +
+            '</div>' +
+            '<div style="text-align:center">' +
+              '<div class="eagle-emblem" style="width:74px;height:60px">' + PAL_EAGLE_IMG + '</div>' +
+              '<div style="font-size:9.5px;font-weight:bold;color:#334155">وزارة التربية والتعليم العالي</div>' +
+            '</div>' +
+            '<div style="text-align:right;font-size:12px;font-weight:bold;line-height:1.65">' +
+              '<div>دولة فلسطين</div>' +
+              '<div>وزارة التربية والتعليم العالي</div>' +
+              '<div>مديرية التربية والتعليم/' + esc(dirAr) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tech-opinion-gold-bar"></div>' +
+          '<div class="tech-opinion-title">نموذج ابداء الرأي الفني</div>' +
+          '<table class="tech-opinion-info-tbl">' +
+            '<tr>' +
+              '<td style="width:16%;font-weight:bold">اسم المدرسة</td>' +
+              '<td style="width:34%;font-weight:bold">' + esc(sn) + '</td>' +
+              '<td style="width:18%;font-weight:bold">التاريخ</td>' +
+              '<td style="width:32%">' + esc(docDate) + '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td style="font-weight:bold">الرقم الوطني</td>' +
+              '<td style="font-weight:bold">' + esc(sid) + '</td>' +
+              '<td style="font-weight:bold">رقم الصادر ( المدرسة)</td>' +
+              '<td>' + esc(outNo) + '</td>' +
+            '</tr>' +
+          '</table>' +
+          '<div style="font-size:12px;line-height:1.8;margin-bottom:6px">' +
+            '<div>حضرة السيد مدير عام التربية والتعليم المحترم</div>' +
+            '<div>أرجو من جهة الاختصاص في المديرية إبداء الرأي الفني في الاحتياجات الآتية:</div>' +
+          '</div>' +
+          '<table class="tech-opinion-tbl">' +
+            '<thead>' +
+              '<tr>' +
+                '<th rowspan="2" style="width:6%">الرقم</th>' +
+                '<th rowspan="2" style="width:34%">البيان</th>' +
+                '<th rowspan="2" style="width:10%">العدد</th>' +
+                '<th colspan="2" style="width:24%">سعر الوحدة</th>' +
+                '<th colspan="2" style="width:26%">المبلغ</th>' +
+              '</tr>' +
+              '<tr>' +
+                '<th style="width:12%">أ–</th>' +
+                '<th style="width:12%">شيكل/دولار</th>' +
+                '<th style="width:13%"></th>' +
+                '<th style="width:13%">شيكل/<br>دولار</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' +
+              opinionRowsHtml +
+              '<tr class="total-row">' +
+                '<td colspan="4" style="text-align:right">مبلغ وقدره بالكلمات : ' + esc(wordsSummary) + '</td>' +
+                '<td colspan="2">المجموع</td>' +
+                '<td>' + (grandSum > 0 ? f2(grandSum) : '') + '</td>' +
+              '</tr>' +
+            '</tbody>' +
+          '</table>' +
+          '<div class="tech-opinion-sig-box">' +
+            '<div>توقيع مدير/ة المدرسة: ..........................................................................................................</div>' +
+            '<div>الخاتم الرسمي: ....................................................................................................................</div>' +
+            '<div>الاسم الصريح: <b>' + esc(prinName) + '</b></div>' +
+          '</div>' +
+          '<div class="tech-opinion-dir-hdr">لاستخدام مديرية التربية والتعليم</div>' +
+          '<div style="font-size:11.5px;line-height:1.9">' +
+            '<div>يحول رأي الموظف المختص: ............................................................ التاريخ: ........../........../ 202 التوقيع: ..................................</div>' +
+            '<div style="border-bottom:1px dotted #475569;height:18px"></div>' +
+          '</div>' +
+          '<div class="tech-opinion-dir-foot">' +
+            '<div style="font-weight:bold">توقيع مدير عام التربية والتعليم</div>' +
+            '<div class="tech-opinion-out-box">' +
+              '<div>رقم الصادر: ....................................</div>' +
+              '<div>التوقيع: ..........................................</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
     }
   }
 
@@ -1536,7 +1696,22 @@
       btn.addEventListener("click", function(){ openTab(btn.getAttribute("data-tab")); });
     });
     document.querySelectorAll(".btn-print").forEach(function(btn){
-      btn.addEventListener("click", function(){ window.print(); });
+      btn.addEventListener("click", function(){
+        document.body.classList.remove("print-only-opinion", "print-only-award");
+        window.print();
+      });
+    });
+    if(g("btnPrintAwardOnly")) g("btnPrintAwardOnly").addEventListener("click", function(){
+      document.body.classList.remove("print-only-opinion");
+      document.body.classList.add("print-only-award");
+      window.print();
+      setTimeout(function(){ document.body.classList.remove("print-only-award"); }, 500);
+    });
+    if(g("btnPrintOpinionOnly")) g("btnPrintOpinionOnly").addEventListener("click", function(){
+      document.body.classList.remove("print-only-award");
+      document.body.classList.add("print-only-opinion");
+      window.print();
+      setTimeout(function(){ document.body.classList.remove("print-only-opinion"); }, 500);
     });
 
     if(g("tenderSelect")) g("tenderSelect").addEventListener("change", function(){
@@ -1662,6 +1837,7 @@
       setMsg("📝 تمت إضافة البند وأسعار المحلات");
     });
     if(g("btnPrintTenderTab")) g("btnPrintTenderTab").addEventListener("click", function(){
+      document.body.classList.remove("print-only-opinion", "print-only-award");
       window.print();
     });
 
@@ -1728,7 +1904,7 @@
       });
     });
 
-    if(g("btnExpAwardXls")) g("btnExpAwardXls").addEventListener("click", function(){
+    function exportTenderSheetXls(docTitleAr, formBadgeAr, fileNameAr){
       var td = curTender();
       var vList = td.vendors && td.vendors.length ? td.vendors : [{name:"محل 1"},{name:"محل 2"},{name:"محل 3"}];
       var vColsCount = vList.length;
@@ -1770,7 +1946,7 @@
           '<td colspan="' + Math.max(1, vColsCount) + '" style="font-weight:bold;background:#f1f5f9">شعار دولة فلسطين<br>(فلسطين)</td>' +
           '<td colspan="3" style="direction:ltr;text-align:left;font-weight:bold">State of Palestine<br>Ministry of Education &amp; H.E<br>Directorate of Education / ' + esc((meta.dirAr||"HEBRON").toUpperCase()) + '</td>' +
         '</tr>' +
-        '<tr><td colspan="2" style="font-weight:bold;background:#e2e8f0">نموذج رقم ١٠٢</td><td colspan="' + (totalSpanCols - 2) + '" style="font-size:13pt;font-weight:bold;background:#e2e8f0">قرار إحالة شراء بالطواف</td></tr>' +
+        '<tr><td colspan="2" style="font-weight:bold;background:#e2e8f0">' + esc(formBadgeAr) + '</td><td colspan="' + (totalSpanCols - 2) + '" style="font-size:13pt;font-weight:bold;background:#e2e8f0">' + esc(docTitleAr) + '</td></tr>' +
         '<tr><td colspan="' + totalSpanCols + '" class="txt-r" style="line-height:1.8">' +
           '<b>لمدرسة ' + esc(meta.sn||"ياسر عمرو الثانوية للبنات") + '</b><br>' +
           'بناءً على إعلان المناقصة المتعلقة بـ <b>' + esc(td.title||"................") + '</b> بتاريخ <b>' + esc(td.date||"............") + '</b><br>' +
@@ -1793,21 +1969,34 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = "نموذج-102-قرار-إحالة-شراء-بالطواف.xls";
+      a.download = fileNameAr;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }
+
+    if(g("btnExpAwardXls")) g("btnExpAwardXls").addEventListener("click", function(){
+      exportTenderSheetXls("قرار إحالة شراء بالطواف", "نموذج رقم ١٠٢", "نموذج-102-قرار-إحالة-شراء-بالطواف.xls");
       setMsg("📊 تم تصدير قرار الإحالة (نموذج رقم 102) إلى ملف Excel بالترويسة الرسمية");
     });
 
     if(g("btnExpOpinionXls")) g("btnExpOpinionXls").addEventListener("click", function(){
       var td = curTender();
-      var rows = [["م","البند","الكمية","الوحدة","بند الموازنة"]];
-      td.items.forEach(function(it, i){
-        rows.push([i+1, it.desc, it.qty, it.unit, td.budgetCat]);
+      var rows = [["الرقم","البيان","العدد","سعر الوحدة","المبلغ"]];
+      var sumAll = 0;
+      (td.items||[]).forEach(function(it, i){
+        var qty = Number(it.qty)||0;
+        var win = getItemWinner(it, td.vendors);
+        var up = win.unitPrice !== null ? win.unitPrice : 0;
+        var amt = win.winner ? (up * qty) : 0;
+        sumAll += amt;
+        rows.push([i+1, it.desc, qty, up, amt]);
       });
-      exportCsv("ebdaa-raey.csv", rows);
+      rows.push(["","","","المجموع", sumAll]);
+      rows.push(["","مبلغ وقدره بالكلمات", toWords(sumAll), "",""]);
+      exportCsv("نموذج-إبداء-الرأي-الفني.csv", rows);
+      setMsg("📊 تم تصدير نموذج إبداء الرأي الفني إلى ملف");
     });
 
     if(g("docVendorSelect")) g("docVendorSelect").addEventListener("change", function(){
