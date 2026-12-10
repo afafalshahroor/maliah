@@ -2,193 +2,51 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#1e3a5f">
-<link rel="icon" href="data:,">
-<title>السجل المالي والمناقصات المدرسية — 2026/2027</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قرار الإحالة والترويسة</title>
 <style>
-  :root{--bg:#f4f7fa;--surface:#ffffff;--primary:#1e3a5f;--primary-dark:#142842;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
-  *{box-sizing:border-box}
-  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:48px}
-  header{background:linear-gradient(135deg,#1e3a5f,#2b547e);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
-  .home-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;cursor:pointer}
-  .guide-banner{max-width:1180px;margin:14px auto 0;padding:0 16px}
-  .guide-card{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:14px 18px;color:#0f172a}
-  .guide-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
-  .guide-step{background:#fff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:12.5px}
-  .guide-step b{display:block;color:#1e3a5f;margin-bottom:3px}
-  .dash-wrap{max-width:1180px;margin:18px auto;padding:0 16px}
-  .dash-welcome{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .dash-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:all .15s}
-  .dash-card:hover{border-color:var(--primary);transform:translateY(-2px)}
-  .dash-icon{width:52px;height:52px;border-radius:14px;background:#e6eef6;display:flex;align-items:center;justify-content:center;font-size:25px}
-  .dash-title{font-size:15px;font-weight:bold;color:#1e3a5f}
-  .dash-desc{font-size:12px;color:var(--muted)}
-  nav{background:#e6eef6;padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-  nav button{background:#fff;border:1px solid #b6c7d9;padding:7px 11px;border-radius:8px;cursor:pointer;font-weight:bold;color:#1e3a5f;font-size:12px}
-  nav button.on{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
-  .pg{padding:16px;max-width:1460px;margin:0 auto}
-  .box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-  .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
-  label{display:flex;flex-direction:column;font-size:12.5px;font-weight:bold;color:#1e293b}
-  input,select,textarea{padding:9px 10px;border:1px solid #94a3b8;border-radius:8px;margin-top:5px;font-family:inherit;font-size:13px;background:#fff;color:var(--text)}
-  .btn{background:var(--primary);color:#fff;border:none;padding:9px 15px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:12.5px}
-  .btn.s{padding:6px 10px;font-size:12px}
-  .btn.g2{background:var(--ok)}.btn.m2{background:var(--warn)}.btn.b2{background:#155eef}.btn.r2{background:var(--bad)}
-  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;background:#fff}
-  th,td{border:1px solid #94a3b8;padding:6px 7px;text-align:center}
-  th{background:#e6eef6;color:#1e3a5f;font-weight:bold}
-  .tbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-  .kpi{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:11px;text-align:center;font-size:12px;font-weight:bold;color:var(--muted)}
-  .kpi b{display:block;font-size:17px;color:var(--primary);margin-top:3px}
-  .kpi.inc b{color:#15803d}.kpi.exp b{color:#b91c1c}.kpi.bal b{color:#1e3a5f}.kpi.ded b{color:#b45309}
-  .alert-warn{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:bold;margin-bottom:12px;display:none}
-  .alert-info{background:#eff6ff;border:1px solid #60a5fa;color:#1e3a8a;padding:10px 14px;border-radius:9px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
-  #loginBox{max-width:520px;margin:24px auto;background:#fff;border:2px solid var(--border);border-radius:16px;padding:24px}
-  .auth-tabs{display:flex;gap:6px;margin-bottom:16px;background:#e6eef6;padding:5px;border-radius:10px}
-  .auth-tabs button{flex:1;border:none;padding:8px;border-radius:8px;font-weight:bold;cursor:pointer;background:transparent;color:#1e3a5f}
-  .auth-tabs button.active{background:var(--primary);color:#fff}
-  .prep-credit{margin-top:16px;padding-top:12px;border-top:1px dashed #cbd5e1;text-align:center;font-size:13px;font-weight:bold;color:#1e3a5f}
-  .doc-sheet{border:1.5px solid #334155;border-radius:10px;padding:16px;background:#fff;margin-top:12px}
-  .moe-top-sheet-header{border:1.5px solid #334155;background:#f8fafc;padding:8px 12px;margin-bottom:10px;border-radius:8px}
-  .moe-basmala{text-align:center;font-family:"Traditional Arabic","Amiri",Tahoma,serif;font-size:17px;font-weight:bold;color:#0f172a;margin-bottom:6px;letter-spacing:0}
-  .doc-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border-bottom:1.5px solid #475569;padding-bottom:8px;margin-bottom:8px}
-  .doc-head-right{text-align:right;line-height:1.7;font-size:12.5px}
-  .doc-head-center{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .doc-head-left{text-align:left;direction:ltr;line-height:1.7;font-size:12px;font-weight:bold;color:#1e293b}
-  .moe-meta-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:1px solid #64748b;background:#ffffff;padding:6px 10px;border-radius:6px;font-size:12px;align-items:center}
-  .eagle-emblem{width:116px;height:96px;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .eagle-emblem img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-  .stamp-box{display:inline-block;border:1.5px dashed #475569;border-radius:8px;padding:6px 14px;margin-top:4px;min-width:165px;text-align:center;color:#334155;font-size:11.5px}
-  .vendor-chip{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
-  #msgBar{position:fixed;bottom:0;left:0;right:0;background:#1e3a5f;color:#fff;padding:8px 14px;font-size:12.5px;font-weight:bold;text-align:center;z-index:3000}
-  @media print{
-    @page{size:A4 portrait;margin:6mm}
-    .np,nav,header,#msgBar,.dash-wrap,.guide-banner{display:none!important}
-    html,body{background:#fff!important;margin:0!important;padding:0!important;width:100%!important;font-size:9.5pt!important;line-height:1.25!important}
-    .pg{padding:0!important;margin:0!important;max-width:100%!important}
-    .box{border:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
-    #moe004FormSheet{border:1px solid #334155!important;border-radius:0!important;padding:6px 8px!important;margin:0!important;page-break-inside:avoid;break-inside:avoid}
-    .moe-top-sheet-header{padding:4px 8px!important;margin-bottom:5px!important}
-    .moe-basmala{font-size:13pt!important;margin-bottom:2px!important}
-    .eagle-emblem{width:62px!important;height:54px!important}
-    .doc-head{padding-bottom:4px!important;margin-bottom:4px!important;border-bottom-width:1px!important}
-    .doc-head-right,.doc-head-left{font-size:8.5pt!important;line-height:1.35!important}
-    .moe-meta-strip{padding:3px 6px!important;font-size:8.5pt!important;margin-top:3px!important}
-    #moeAdvanceMetaLines{padding:4px 8px!important;margin-bottom:5px!important;font-size:8.8pt!important;line-height:1.35!important}
-    table{margin-top:3px!important;font-size:8.2pt!important}
-    th,td{padding:2.5px 4px!important;line-height:1.15!important}
-    tr,td,th{page-break-inside:avoid;break-inside:avoid}
-    #moe004FormSheet > div:last-child{gap:8px!important;margin-top:6px!important;flex-wrap:nowrap!important}
-    #moe004FormSheet > div:last-child > div:first-child{flex:1.45!important;min-width:0!important}
-    #moe004FormSheet > div:last-child > div:last-child{flex:0.85!important;min-width:0!important;font-size:8.5pt!important}
-    #moe004FormSheet > div:last-child > div:last-child > div:last-child{margin-top:6px!important;line-height:1.45!important}
-  }
+  body{font-family:Tahoma,Arial,sans-serif;background:#f4f7fa;color:#0f172a;margin:0;padding:16px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  button{background:#1e3a5f;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
+  button.sec{background:#475569}
+  .sheet{background:#fff;border:1.5px solid #334155;border-radius:10px;padding:14px;max-width:1100px;margin:auto}
+  .basmala{text-align:center;font-weight:bold;font-size:17px;margin-bottom:6px}
+  .head{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;border-bottom:1.5px solid #475569;padding-bottom:8px}
+  .head-l{direction:ltr;text-align:left;font-size:12px;font-weight:bold}
+  .eagle{width:104px;height:86px;margin:auto;display:flex;align-items:center;justify-content:center}
+  .eagle img{max-width:100%;max-height:100%;object-fit:contain}
+  @media print{.bar{display:none!important}body{background:#fff;padding:0}.sheet{border:none}}
 </style>
 </head>
 <body>
-
-<div id="loginBox">
-  <h2 style="margin:0 0 6px;color:#1e3a5f;text-align:center">💼 السجل المالي والمناقصات المدرسية</h2>
-  <p style="margin:0 0 12px;font-size:12px;color:#475569;text-align:center">حساب موحّد بالرقم الوطني وكلمة السر مع دعم المزامنة السحابية والملفات (JSON)</p>
-
-  <div class="alert-info" style="margin-bottom:14px;line-height:1.65">
-    <b>💡 دليل سريع لأي مستخدم جديد:</b><br>
-    1. عند الفتح لأول مرة، اضغط على <b>«ضبط / إنشاء كلمة السر الموحّدة»</b> وأدخل الرقم الوطني واسم المدرسة وكلمة سر.<br>
-    2. بعد الدخول، يمكنك ربط <b>رابط المزامنة السحابية</b> من تبويب «الإعدادات والمزامنة» لمزامنة البيانات بين الأجهزة، أو استخدام <b>تصدير/استيراد JSON</b> لنقل البيانات يدوياً لأي جهاز آخر.
+  <div class="bar">
+    <button type="button" id="btnPrint">🖨️ طباعة</button>
+    <button type="button" class="sec" id="btnEditTitle">✏️ تعديل العنوان</button>
   </div>
-
-  <div class="auth-tabs">
-    <button type="button" id="tabSignIn" class="active">تسجيل الدخول</button>
-    <button type="button" id="tabSignUp">ضبط / إنشاء كلمة السر الموحّدة</button>
-  </div>
-
-  <div id="signInForm">
-    <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="lSid" inputmode="numeric" value="26111148" autocomplete="off">
-    </label>
-    <label style="margin-bottom:14px">كلمة السر الموحّدة
-      <input id="lPw" type="password" autocomplete="new-password" value="" placeholder="أدخل كلمة السر الموحّدة">
-    </label>
-    <button type="button" id="btnDoLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
-  </div>
-
-  <div id="signUpForm" style="display:none">
-    <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="rSid" inputmode="numeric" value="26111148" autocomplete="off">
-    </label>
-    <label style="margin-bottom:10px">اسم المدرسة
-      <input id="rSchoolName" value="ياسر عمرو الثانوية للبنات" autocomplete="off">
-    </label>
-    <label style="margin-bottom:14px">كلمة السر الموحّدة (4 أحرف أو أرقام على الأقل)
-      <input id="rPw" type="password" autocomplete="new-password" value="" placeholder="اختر كلمة سر موحّدة للبيت والمدرسة">
-    </label>
-    <button type="button" id="btnDoRegister" class="btn g2" style="width:100%">حفظ كلمة السر وفتح السجل المالي</button>
-  </div>
-
-  <div class="prep-credit">إعداد: عفاف الشحرور</div>
-</div>
-
-<div id="appShell" style="display:none">
-  <header class="np">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button type="button" id="btnGoHomeTop" class="home-btn">🏠 الرئيسية</button>
-      <button type="button" id="btnToggleGuide" class="home-btn">📖 شرح الاستخدام والمزامنة</button>
-      <span id="hs" style="font-weight:bold;font-size:14px">💼 السجل المالي</span>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <span id="syncStatus" style="background:#fff;color:#15803d;padding:5px 10px;border-radius:14px;font-size:11.5px;font-weight:bold">💾 مزامنة جاهزة</span>
-      <button type="button" id="btnSyncNow" class="home-btn">🔄 مزامنة الآن</button>
-      <button type="button" id="btnDoLogout" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer">🔒 قفل وخروج</button>
-    </div>
-  </header>
-
-  <div id="guidePanel" class="guide-banner np" style="display:none">
-    <div class="guide-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <b style="font-size:14px;color:#1e3a5f">📖 شرح مبسط لكيفية عمل التطبيق والمزامنة لأي مستخدم</b>
-        <button type="button" id="btnCloseGuide" class="btn s">إخفاء الشرح</button>
-      </div>
-      <div class="guide-steps">
-        <div class="guide-step">
-          <b>1. المناقصات والأسعار</b>
-          أضف المناقصة والبنود والأسعار لكل محل، وسيحسب النظام تلقائياً الإجماليات وأقل سعر مرشح للترسية.
-        </div>
-        <div class="guide-step">
-          <b>2. الإحالة والتوريد والصرف</b>
-          تنتقل البيانات تلقائياً إلى قرار الإحالة وإبداء الرأي، ثم يمكنك إصدار أمر التوريد وإذن الصرف بخصم تراكمي.
-        </div>
-        <div class="guide-step">
-          <b>3. إغلاق السلفة (MOE-004)</b>
-          سجّل المصروفات والإيرادات والحسميات، واطبع النموذج أو صدّره إلى Excel مع إمكانية إغلاق السلفة وفتح سلفة جديدة.
-        </div>
-        <div class="guide-step">
-          <b>4. المزامنة السحابية وملف JSON</b>
-          أدخل رابط المزامنة السحابية في تبويب «الإعدادات والمزامنة» لمزامنة البيانات، أو استخدم «تصدير/استيراد JSON» لمشاركتها يدوياً.
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="homeDash" class="dash-wrap np">
-    <div class="dash-welcome">
+  <div class="sheet">
+    <div class="basmala">بسم الله الرحمن الرحيم</div>
+    <div class="head">
       <div>
-        <div id="dashSchoolTitle" style="font-weight:bold;font-size:15px;color:#1e3a5f">مرحباً بك</div>
-        <div id="dashEmailBadge" style="font-size:12px;color:#475569"></div>
+        <div><b>دولة فلسطين</b></div>
+        <div><b>وزارة التربية والتعليم العالي</b></div>
+        <div>مديرية التربية والتعليم / <b id="dirAr">الخليل</b></div>
+        <div>مدرسة <b id="schoolName">ياسر عمرو الثانوية للبنات</b></div>
       </div>
-      <div id="dashQuickStats" style="font-size:12.5px;font-weight:bold;color:#15803d"></div>
+      <div class="eagle"><img src="eagle.png" alt="شعار دولة فلسطين"></div>
+      <div class="head-l">
+        <div>State of Palestine</div>
+        <div>Ministry of Education &amp; Higher Education</div>
+        <div>Directorate of Education / <b id="dirEn">HEBRON</b></div>
+      </div>
     </div>
-    <div class="dash-grid">
-      <div class="dash-card" data-tab="1"><div class="dash-icon">📋</div><div class="dash-title">المناقصات والأسعار</div><div class="dash-desc">حفظ المناقصات وإدخال المحلات والبنود والأسعار</div></div>
-      <div class="dash-card" data-tab="2"><div class="dash-icon">⚖️</div><div class="dash-title">قرار الإحالة وإبداء الرأي</div><div class="dash-desc">قرار الإحالة وإبداء الرأي (فوق 4000)</div></div>
-      <div class="dash-card" data-tab="3"><div class="dash-icon">📦</div><div class="dash-title">أمر توريد وإذن صرف</div><div class="dash-desc">لكل محل مع حفظ الرصيد التراكمي</div></div>
-      <div class="dash-card" data-tab="4"><div class="dash-icon">🧾</div><div class="dash-title">إغلاق السلفة والموازنة 2026/2027</div><div class="dash-desc">كشوف سلف متسلسلة وتعديل أو حذف كشوفات السلفة</div></div>
-      <div class="dash-card" data-tab="5"><div class="dash-icon">⚙️</div><div class="dash-title">الإعدادات والمزامنة السحابية</div><div class="dash-desc">ربط السحابة وتصفير التجريبي والنسخ الاحتياطي</div></div>
-    </div>
+    <h3 id="docTitle" style="text-align:center;color:#1e3a5f">قرار إحالة شراء بالطواف</h3>
   </div>
-
-  <nav id="subNav" class="np" style="display:none">
-    <button type="button" id="btnGoHomeNav">🏠 البطاقات</button>
-    <button type
+<script>
+  document.getElementById("btnPrint").addEventListener("click", function(){ window.print(); });
+  document.getElementById("btnEditTitle").addEventListener("click", function(){
+    var t = prompt("أدخل عنوان النموذج:", document.getElementById("docTitle").textContent);
+    if(t && t.trim()) document.getElementById("docTitle").textContent = t.trim();
+  });
+</script>
+</body>
+</html>
