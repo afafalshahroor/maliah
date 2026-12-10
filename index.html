@@ -3,931 +3,441 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#1e3a5f">
-<link rel="icon" href="data:,">
 <title>السجل المالي والمناقصات المدرسية — 2026/2027</title>
 <style>
-  :root{--bg:#f4f7fa;--surface:#ffffff;--primary:#1e3a5f;--primary-dark:#142842;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--ok:#15803d;--warn:#b45309}
-  *{box-sizing:border-box}
-  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:48px}
-  header{background:linear-gradient(135deg,#1e3a5f,#2b547e);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
-  .home-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;cursor:pointer}
-  .dash-wrap{max-width:1180px;margin:18px auto;padding:0 16px}
-  .dash-welcome{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .dash-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
-  .dash-card:hover{border-color:var(--primary)}
-  .dash-icon{width:52px;height:52px;border-radius:14px;background:#e6eef6;display:flex;align-items:center;justify-content:center;font-size:25px}
-  .dash-title{font-size:15px;font-weight:bold;color:#1e3a5f}
-  .dash-desc{font-size:12px;color:var(--muted)}
-  nav{background:#e6eef6;padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-  nav button{background:#fff;border:1px solid #b6c7d9;padding:7px 11px;border-radius:8px;cursor:pointer;font-weight:bold;color:#1e3a5f;font-size:12px}
-  nav button.on{background:var(--primary);color:#fff;border-color:var(--primary-dark)}
-  .pg{padding:16px;max-width:1460px;margin:0 auto}
-  .box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
-  .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
-  label{display:flex;flex-direction:column;font-size:12.5px;font-weight:bold;color:#1e293b}
-  input,select{padding:9px 10px;border:1px solid #94a3b8;border-radius:8px;margin-top:5px;font-family:inherit;font-size:13px;background:#fff;color:var(--text)}
-  .btn{background:var(--primary);color:#fff;border:none;padding:9px 15px;border-radius:8px;cursor:pointer;font-weight:bold;font-size:12.5px}
-  .btn.s{padding:6px 10px;font-size:12px}
-  .btn.g2{background:var(--ok)}.btn.m2{background:var(--warn)}.btn.b2{background:#155eef}
-  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px;background:#fff}
-  th,td{border:1px solid #94a3b8;padding:6px 7px;text-align:center}
-  th{background:#e6eef6;color:#1e3a5f;font-weight:bold}
-  .tbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-  .kpi{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:11px;text-align:center;font-size:12px;font-weight:bold;color:var(--muted)}
-  .kpi b{display:block;font-size:17px;color:var(--primary);margin-top:3px}
-  .kpi.inc b{color:#15803d}.kpi.exp b{color:#b91c1c}.kpi.bal b{color:#1e3a5f}.kpi.ded b{color:#b45309}
-  .alert-warn{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:bold;margin-bottom:12px;display:none}
-  .alert-info{background:#eff6ff;border:1px solid #60a5fa;color:#1e3a8a;padding:10px 14px;border-radius:9px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
-  #loginBox{max-width:460px;margin:28px auto;background:#fff;border:2px solid var(--border);border-radius:16px;padding:24px}
-  .auth-tabs{display:flex;gap:6px;margin-bottom:16px;background:#e6eef6;padding:5px;border-radius:10px}
-  .auth-tabs button{flex:1;border:none;padding:8px;border-radius:8px;font-weight:bold;cursor:pointer;background:transparent;color:#1e3a5f}
-  .auth-tabs button.active{background:var(--primary);color:#fff}
-  .prep-credit{margin-top:16px;padding-top:12px;border-top:1px dashed #cbd5e1;text-align:center;font-size:13px;font-weight:bold;color:#1e3a5f}
-  .doc-sheet{border:1.5px solid #334155;border-radius:10px;padding:16px;background:#fff;margin-top:12px}
-  .doc-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a5f;padding-bottom:10px;margin-bottom:12px;gap:12px;flex-wrap:wrap}
-  #msgBar{position:fixed;bottom:0;left:0;right:0;background:#1e3a5f;color:#fff;padding:8px 14px;font-size:12.5px;font-weight:bold;text-align:center;z-index:3000}
-  @media print{.np,nav,header,#msgBar,.dash-wrap{display:none!important}body{background:#fff}.pg{padding:0}}
+  body{font-family:Tahoma,Arial,sans-serif;background:#f4f7fa;margin:0;color:#0f172a;line-height:1.5;padding-bottom:46px}
+  header{background:#1e3a5f;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  nav{background:#e6eef6;padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #cbd5e1}
+  nav button,.btn{background:#1e3a5f;color:#fff;border:none;padding:8px 12px;border-radius:7px;cursor:pointer;font-weight:bold;font-size:12.5px}
+  nav button.off{background:#fff;color:#1e3a5f;border:1px solid #94a3b8}
+  .btn.ok{background:#15803d}.btn.warn{background:#b45309}.btn.sm{padding:5px 9px;font-size:12px}
+  .wrap{max-width:1280px;margin:14px auto;padding:0 12px}
+  .box{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  label{display:flex;flex-direction:column;font-size:12.5px;font-weight:bold}
+  input,select{padding:8px;border:1px solid #94a3b8;border-radius:7px;margin-top:4px;font-family:inherit;font-size:13px}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+  th,td{border:1px solid #94a3b8;padding:6px;text-align:center}
+  th{background:#e6eef6;color:#1e3a5f}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+  .kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;text-align:center;font-size:12px;font-weight:bold}
+  .kpi b{display:block;font-size:16px;color:#1e3a5f;margin-top:3px}
+  #msgBar{position:fixed;bottom:0;left:0;right:0;background:#142842;color:#fff;padding:8px 12px;font-size:12.5px;font-weight:bold;text-align:center;z-index:999}
+  @media print{.np,nav,header,#msgBar{display:none!important}body{background:#fff}}
 </style>
 </head>
 <body>
 
-<div id="loginBox">
-  <h2 style="margin:0 0 6px;color:#1e3a5f;text-align:center">💼 السجل المالي والمناقصات المدرسية</h2>
-  <p style="margin:0 0 14px;font-size:12px;color:#475569;text-align:center">حماية مالية: يتطلب إدخال البريد وكلمة السر يدوياً في كل مرة</p>
-
-  <div class="auth-tabs">
-    <button type="button" id="tabSignIn" class="active" data-act="tabIn">تسجيل الدخول</button>
-    <button type="button" id="tabSignUp" data-act="tabUp">إنشاء حساب مالي مشترك</button>
-  </div>
-
-  <div id="signInForm">
-    <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="lSid" inputmode="numeric" value="26111148" autocomplete="off">
+<div id="loginView" class="wrap" style="max-width:440px;margin-top:32px">
+  <div class="box">
+    <h2 style="margin:0 0 12px;color:#1e3a5f;text-align:center">💼 السجل المالي والمناقصات</h2>
+    <label style="margin-bottom:10px">الرقم الوطني للمدرسة
+      <input id="inSid" value="26111148">
     </label>
     <label style="margin-bottom:10px">البريد الإلكتروني
-      <input id="lEmail" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" value="" placeholder="أدخلي البريد الإلكتروني">
+      <input id="inEmail" type="email" placeholder="أدخلي البريد الإلكتروني">
     </label>
-    <label style="margin-bottom:14px">كلمة السر
-      <input id="lPw" type="password" autocomplete="new-password" value="" placeholder="أدخلي كلمة السر">
+    <label style="margin-bottom:12px">كلمة السر
+      <input id="inPass" type="password" placeholder="أدخلي كلمة السر">
     </label>
-    <button type="button" class="btn" style="width:100%" data-act="login">دخول إلى السجل المالي</button>
+    <button type="button" id="btnLogin" class="btn ok" style="width:100%">دخول إلى السجل المالي</button>
+    <div style="margin-top:12px;text-align:center;font-size:12.5px;font-weight:bold;color:#1e3a5f">إعداد: عفاف الشحرور</div>
   </div>
-
-  <div id="signUpForm" style="display:none">
-    <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="rSid" inputmode="numeric" value="26111148" autocomplete="off">
-    </label>
-    <label style="margin-bottom:10px">اسم المدرسة
-      <input id="rSchoolName" value="ياسر عمرو الثانوية للبنات" autocomplete="off">
-    </label>
-    <label style="margin-bottom:10px">البريد الإلكتروني
-      <input id="rEmail" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" value="" placeholder="أدخلي البريد الإلكتروني">
-    </label>
-    <label style="margin-bottom:14px">كلمة السر المشتركة (6 أحرف أو أرقام على الأقل)
-      <input id="rPw" type="password" autocomplete="new-password" value="" placeholder="أدخلي كلمة سر قوية">
-    </label>
-    <button type="button" class="btn g2" style="width:100%" data-act="register">إنشاء الحساب المالي المشترك</button>
-  </div>
-
-  <div class="prep-credit">إعداد: عفاف الشحرور</div>
 </div>
 
-<div id="appShell" style="display:none">
+<div id="mainView" style="display:none">
   <header class="np">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button type="button" class="home-btn" data-act="home">🏠 الرئيسية</button>
-      <span id="hs" style="font-weight:bold;font-size:14px">💼 السجل المالي</span>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <span id="syncStatus" style="background:#fff;color:#15803d;padding:5px 10px;border-radius:14px;font-size:11.5px;font-weight:bold">☁️ وضع محلي</span>
-      <button type="button" class="home-btn" data-act="sync">🔄 مزامنة</button>
-      <button type="button" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer" data-act="logout">🔒 قفل وخروج</button>
+    <div style="font-weight:bold" id="topTitle">💼 السجل المالي</div>
+    <div style="display:flex;gap:6px">
+      <button type="button" id="btnSaveAll" class="btn ok sm">💾 حفظ</button>
+      <button type="button" id="btnLogout" class="btn warn sm">🔒 خروج</button>
     </div>
   </header>
 
-  <div id="homeDash" class="dash-wrap np">
-    <div class="dash-welcome">
-      <div>
-        <div id="dashSchoolTitle" style="font-weight:bold;font-size:15px;color:#1e3a5f">مرحباً بكِ</div>
-        <div id="dashEmailBadge" style="font-size:12px;color:#475569"></div>
-      </div>
-      <div id="dashQuickStats" style="font-size:12.5px;font-weight:bold;color:#15803d"></div>
-    </div>
-    <div class="dash-grid">
-      <div class="dash-card" data-tab="1"><div class="dash-icon">📋</div><div class="dash-title">المناقصات والأسعار</div><div class="dash-desc">حفظ المناقصات وإدخال المحلات والبنود والأسعار</div></div>
-      <div class="dash-card" data-tab="2"><div class="dash-icon">⚖️</div><div class="dash-title">قرار الإحالة وإبداء الرأي</div><div class="dash-desc">قرار الإحالة وإبداء الرأي (فوق 4000)</div></div>
-      <div class="dash-card" data-tab="3"><div class="dash-icon">📦</div><div class="dash-title">أمر توريد وإذن صرف</div><div class="dash-desc">لكل محل مع حفظ الرصيد التراكمي</div></div>
-      <div class="dash-card" data-tab="4"><div class="dash-icon">🧾</div><div class="dash-title">إغلاق السلفة والموازنة 2026/2027</div><div class="dash-desc">كشوف سلف متسلسلة بشيكات جديدة وحسميات</div></div>
-      <div class="dash-card" data-tab="5"><div class="dash-icon">⚙️</div><div class="dash-title">الإعدادات والنسخ الاحتياطي</div><div class="dash-desc">بيانات المدرسة وتصدير نسخة JSON</div></div>
-    </div>
-  </div>
-
-  <nav id="subNav" class="np" style="display:none">
-    <button type="button" data-act="home">🏠 البطاقات</button>
-    <button type="button" id="b1" data-tab="1">1. المناقصات والأسعار</button>
-    <button type="button" id="b2" data-tab="2">2. قرار الإحالة وإبداء الرأي</button>
-    <button type="button" id="b3" data-tab="3">3. أمر توريد وإذن صرف</button>
-    <button type="button" id="b4" data-tab="4">4. إغلاق السلفة والموازنة</button>
-    <button type="button" id="b5" data-tab="5">5. الإعدادات</button>
+  <nav class="np">
+    <button type="button" id="tab1" class="btn">1. المناقصات والأسعار</button>
+    <button type="button" id="tab2" class="btn off">2. قرار الإحالة وإبداء الرأي</button>
+    <button type="button" id="tab3" class="btn off">3. أمر توريد وإذن صرف</button>
+    <button type="button" id="tab4" class="btn off">4. إغلاق السلفة والموازنة</button>
+    <button type="button" id="tab5" class="btn off">5. الإعدادات</button>
   </nav>
 
-  <div id="p1" class="pg" style="display:none">
-    <div class="box np">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📋 إدارة المناقصات المحفوظة وفتح مناقصة جديدة</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <select id="tenderSelect" style="margin:0;min-width:200px"></select>
-          <button type="button" class="btn g2 s" data-act="newTender">➕ مناقصة جديدة</button>
-          <button type="button" class="btn m2 s" data-act="delTender">🗑️ حذف</button>
+  <div id="sec1" class="wrap">
+    <div class="box">
+      <h3 style="margin:0 0 10px;color:#1e3a5f">📋 بيانات المناقصة والمحلات والبنود</h3>
+      <div class="grid" style="margin-bottom:10px">
+        <label>عنوان المناقصة<input id="tTitle" value="مناقصة القرطاسية"></label>
+        <label>رقم المناقصة<input id="tNo" value="12/2026"></label>
+        <label>التاريخ<input id="tDate" type="date"></label>
+        <label>رقم الصادر<input id="tOutNo" value="210/2026"></label>
+      </div>
+      <div class="grid" style="margin-bottom:10px">
+        <label>اسم المحل<input id="vName" placeholder="اسم المحل"></label>
+        <label>بيان البند<input id="iDesc" placeholder="ورق تصوير A4"></label>
+        <label>الكمية<input id="iQty" type="number" step="0.01" value="1"></label>
+        <label>سعر الوحدة<input id="iPrice" type="number" step="0.01" value="0"></label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="btnAddTenderRow" class="btn ok">➕ إضافة بند للمناقصة</button>
+        <button type="button" id="btnExpTenderXls" class="btn">📊 تصدير المناقصة (Excel)</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>م</th><th>البيان</th><th>المحل</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th class="np">حذف</th></tr>
+        </thead>
+        <tbody id="tenderTb"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="sec2" class="wrap" style="display:none">
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3 style="margin:0;color:#1e3a5f">⚖️ قرار الإحالة وإبداء الرأي الفني</h3>
+        <div class="np" style="display:flex;gap:6px">
+          <button type="button" id="btnExpAwardXls" class="btn ok sm">📊 تصدير (Excel)</button>
+          <button type="button" id="btnPrint2" class="btn sm">🖨️ طباعة</button>
         </div>
       </div>
-      <div class="g">
-        <label>عنوان المناقصة<input id="tTitle" placeholder="مناقصة القرطاسية"></label>
-        <label>رقم المناقصة<input id="tNo" placeholder="12/2026"></label>
-        <label>التاريخ<input id="tDate" type="date"></label>
-        <label>بند الموازنة<select id="tBudgetCat"></select></label>
-        <label>رقم الصادر<input id="tOutNo" placeholder="210/2026"></label>
+      <div id="awardBox" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="sec3" class="wrap" style="display:none">
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3 style="margin:0;color:#1e3a5f">📦 أمر توريد وإذن صرف</h3>
+        <div class="np" style="display:flex;gap:6px">
+          <button type="button" id="btnExpOrderXls" class="btn ok sm">📊 تصدير (Excel)</button>
+          <button type="button" id="btnPrint3" class="btn sm">🖨️ طباعة</button>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <label>رقم أمر الشراء<input id="ordNo" value="50/2026"></label>
+        <label>رقم إذن الصرف<input id="vouNo" value="18/2026"></label>
+        <label>مبلغ الصرف (شيكل)<input id="vouAmt" type="number" step="0.01" value="0"></label>
       </div>
       <div style="margin-top:10px">
-        <button type="button" class="btn s" data-act="saveTenderMeta">💾 حفظ بيانات المناقصة</button>
+        <button type="button" id="btnAddVoucher" class="btn ok">✅ اعتماد إذن صرف</button>
       </div>
-    </div>
-
-    <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">🏪 المحلات / الموردون المشاركون</h3>
-        <div class="np" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
-          <label style="margin:0">اسم المحل<input id="vendorNameInput" placeholder="اسم المحل"></label>
-          <label style="margin:0">رقم المشتغل / هاتف<input id="vendorTaxInput" placeholder="اختياري"></label>
-          <button type="button" class="btn g2 s" data-act="addVendor">➕ إضافة محل</button>
-        </div>
-      </div>
-      <div id="vendorsListBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
-    </div>
-
-    <div class="box">
-      <h3 style="margin:0 0 10px;color:#1e3a5f">📝 بنود المناقصة والأسعار لكل محل</h3>
-      <div class="g np" style="margin-bottom:12px">
-        <label>وصف البند<input id="itemDescInput" placeholder="ورق تصوير A4"></label>
-        <label>الكمية<input id="itemQtyInput" type="number" step="0.01" value="1"></label>
-        <label>الوحدة<input id="itemUnitInput" value="رزمة"></label>
-      </div>
-      <div id="vendorPriceInputs" class="g np" style="margin-bottom:12px"></div>
-      <div class="np" style="margin-bottom:12px">
-        <button type="button" class="btn" data-act="addTenderItem">➕ إضافة البند وأسعار المحلات</button>
-      </div>
-      <div style="overflow-x:auto">
-        <table>
-          <thead id="tenderMatrixHead"></thead>
-          <tbody id="tenderMatrixBody"></tbody>
-        </table>
-      </div>
+      <div id="orderBox" style="margin-top:12px"></div>
     </div>
   </div>
 
-  <div id="p2" class="pg" style="display:none">
-    <div id="over4000Alert" class="alert-warn">⚠️ إجمالي المناقصة تجاوز 4000 شيكل — تم ترحيل البنود وأسعارها تلقائياً إلى نموذج إبداء الرأي الفني وقرار الإحالة.</div>
+  <div id="sec4" class="wrap" style="display:none">
     <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">⚖️ قرار الإحالة</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h3 style="margin:0;color:#1e3a5f" id="advTitle">🧾 كشف إغلاق السلفة (#1)</h3>
         <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn g2 s" data-act="expAward">📊 تصدير قرار الإحالة (Excel)</button>
-          <button type="button" class="btn b2 s" data-act="print">🖨️ طباعة</button>
+          <button type="button" id="btnCloseAdv" class="btn warn sm">🔒 إغلاق السلفة وفتح سلفة جديدة</button>
+          <button type="button" id="btnExpAdvXls" class="btn ok sm">📊 تصدير كشف السلفة (Excel)</button>
+          <button type="button" id="btnPrint4" class="btn sm">🖨️ طباعة</button>
         </div>
       </div>
-      <div class="g np" style="margin-bottom:10px">
-        <label>عضو لجنة 1<input id="sigAward1"></label>
-        <label>عضو لجنة 2<input id="sigAward2"></label>
-        <label>موظف مختص<input id="sigAwardSpec"></label>
-        <label>مدير/ة المدرسة<input id="sigAwardPrin" value="حنان أبو ارميله"></label>
+      <div class="grid" style="margin:10px 0">
+        <label>قيمة الشيك (شيكل)<input id="chkAmt" type="number" step="0.01" value="4000"></label>
+        <label>مرحّل من السلفة السابقة<input id="carAmt" type="number" step="0.01" value="0"></label>
+        <label>رقم الشيك<input id="chkNo" value="110333"></label>
+        <label>تاريخ الشيك<input id="chkDate" value="8/11/2026"></label>
       </div>
-      <div id="awardSheetContainer" class="doc-sheet"></div>
-    </div>
-    <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📄 نموذج إبداء الرأي الفني (مُرحّل تلقائياً)</h3>
-        <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn g2 s" data-act="expOpinion">📊 تصدير إبداء الرأي (Excel)</button>
-          <button type="button" class="btn b2 s" data-act="print">🖨️ طباعة</button>
-        </div>
-      </div>
-      <div id="opinionSheetContainer" class="doc-sheet"></div>
-    </div>
-  </div>
-
-  <div id="p3" class="pg" style="display:none">
-    <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📦 أمر توريد وإذن صرف لكل محل (رصيد تراكمي محفوظ)</h3>
-        <div class="np" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <select id="docVendorSelect" style="margin:0;min-width:200px"></select>
-          <button type="button" class="btn g2 s" data-act="expOrder">📊 أمر التوريد (Excel)</button>
-          <button type="button" class="btn s" style="background:#0f766e" data-act="expVoucher">📊 إذن الصرف (Excel)</button>
-          <button type="button" class="btn b2 s" data-act="print">🖨️ طباعة</button>
-        </div>
-      </div>
-      <div class="alert-info" id="cumulativeBalanceInfo"></div>
-      <div class="g np" style="margin-bottom:10px">
-        <label>رقم أمر الشراء<input id="vOrderNo" placeholder="50/2026"></label>
-        <label>رقم إذن الصرف (MOE-002)<input id="vVoucherNo" placeholder="18/2026"></label>
-        <label>التاريخ<input id="vDocDate" type="date"></label>
-        <label>مبلغ الصرف المطلوب لهذا المحل (شيكل)<input id="vPayAmt" type="number" step="0.01" value="0"></label>
-      </div>
-      <div class="np" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn g2" data-act="issueVoucher">✅ اعتماد إذن الصرف وخصمه تراكمياً</button>
-        <button type="button" class="btn m2 s" data-act="resetPool">↺ إعادة ضبط الرصيد التراكمي</button>
-      </div>
-      <div id="orderDocSheet" class="doc-sheet"></div>
-      <div id="voucherDocSheet" class="doc-sheet"></div>
-      <div style="margin-top:14px">
-        <h4 style="margin:0 0 8px;color:#1e3a5f">📜 سجل أذون الصرف التراكمية</h4>
-        <div style="overflow-x:auto">
-          <table>
-            <thead><tr><th>م</th><th>رقم الإذن</th><th>التاريخ</th><th>المحل</th><th>المبلغ المصروف</th><th>المتبقي التراكمي</th><th class="np">حذف</th></tr></thead>
-            <tbody id="vouchersHistoryTb"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="p4" class="pg" style="display:none">
-    <div id="overBudgetAlert" class="alert-warn">⚠️ تنبيه: المصروفات تجاوزت المتاح في السلفة الحالية أو تجاوزت الموازنة والحسميات!</div>
-
-    <div class="box np">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f" id="advBatchTitle">📌 كشف السلفة الحالي (#1)</h3>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn g2 s" data-act="saveAdvBase">💾 حفظ الكشف والشيك</button>
-          <button type="button" class="btn b2 s" data-act="closeAdvNew">🔒 إغلاق السلفة وفتح سلفة جديدة (شيك جديد)</button>
-        </div>
-      </div>
-      <div class="alert-info" id="advRolloverBanner"></div>
-      <div class="g">
-        <label>رقم كشف السلفة<input id="advBatchNo" value="1"></label>
-        <label>العام الدراسي<input id="advYear" value="2026/2027"></label>
-        <label>تاريخ الكشف<input id="advDate" type="date"></label>
-        <label>قيمة الشيك الحالي (شيكل)<input id="advCheckAmt" type="number" step="0.01" value="4000"></label>
-        <label>مرحّل من السلفة السابقة (شيكل)<input id="advCarriedAmt" type="number" step="0.01" value="0"></label>
-        <label>رقم الشيك<input id="advCheckNo" value="110333"></label>
-        <label>تاريخ الشيك<input id="advCheckDate" value="8/11/2026"></label>
-      </div>
-    </div>
-
-    <div class="box">
       <div class="kpis" id="advKpis"></div>
-      <div class="tbar np">
-        <h3 style="margin:0;color:#1e3a5f">➖ إدخال بنود إغلاق السلفة الحالية</h3>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn g2 s" data-act="expAdv">📊 تصدير كشف السلفة (Excel)</button>
-          <button type="button" class="btn b2 s" data-act="print">🖨️ طباعة</button>
-        </div>
+      <div class="grid np" style="margin-bottom:10px">
+        <label>بيان الصرف<input id="eDesc" placeholder="بيان الصرف"></label>
+        <label>الرقم المتسلسل للفاتورة او الايصال<input id="eInv" value="1"></label>
+        <label>تاريخ الفاتورة أو الإيصال<input id="eDate" type="date"></label>
+        <label>المبلغ المصروف من الصندوق<input id="eAmt" type="number" step="0.01" value="0"></label>
+        <label>بند الصرف / دفتر C
+          <select id="eCat">
+            <option>القرطاسية والمطبوعات واللوازم المكتبية</option>
+            <option>الأثاث المدرسي والمكتب</option>
+            <option>الصيانة والاصلاحات العامة للابنية والاجهزة واللوازم</option>
+            <option>اجهزة والات ومعدات</option>
+            <option>نفقات اخرى</option>
+          </select>
+        </label>
       </div>
-      <div class="g np" style="margin-bottom:12px">
-        <label>بيان الصرف<input id="expDesc" placeholder="بيان الصرف"></label>
-        <label>الرقم المتسلسل للفاتورة او الايصال<input id="expInvNo" placeholder="مثال: 1"></label>
-        <label>تاريخ الفاتورة أو الإيصال<input id="expDate" type="date"></label>
-        <label>المبلغ المصروف من الصندوق (شيكل)<input id="expAmt" type="number" step="0.01" value="0"></label>
-        <label>بند الصرف / دفتر C<select id="expCat"></select></label>
-      </div>
-      <div class="np" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn g2" data-act="addExp">➕ إضافة البند وحفظه فوراً في الجدول</button>
-        <button type="button" class="btn" data-act="saveAdvBase">💾 حفظ الكشف</button>
-      </div>
-      <div style="overflow-x:auto">
-        <table>
-          <thead>
-            <tr>
-              <th>رقم متسلسل</th>
-              <th>بيان الصرف</th>
-              <th>الرقم المتسلسل للفاتورة او الايصال</th>
-              <th>تاريخ الفاتورة أو الإيصال</th>
-              <th>المبلغ المصروف من الصندوق</th>
-              <th>الرصيد المتبقي</th>
-              <th>بند الصرف / دفتر C</th>
-              <th class="np">حذف</th>
-            </tr>
-          </thead>
-          <tbody id="expTb"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="box">
-      <div class="tbar"><h3 style="margin:0;color:#1e3a5f">🗂️ سجل كشوف السلف المغلقة المحفوظة</h3></div>
-      <div id="closedAdvancesContainer"></div>
-    </div>
-
-    <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">💰 مصادر الإيرادات</h3>
-        <button type="button" class="btn g2 s" data-act="saveRev">💾 حفظ الإيرادات</button>
-      </div>
-      <div class="g" id="revInputsGrid"></div>
-    </div>
-
-    <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📉 الحسميات (البنود 20 إلى 23)</h3>
-        <button type="button" class="btn g2 s" data-act="saveDed">💾 حفظ الحسميات</button>
-      </div>
-      <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>الرقم</th><th>بند الحسمية</th><th>قيمة الحسمية (شيكل)</th><th>النسبة من الإيرادات</th></tr></thead>
-          <tbody id="dedTb"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="box">
-      <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📊 بنود الموازنة وخصم المصروفات (دفتر C)</h3>
-        <button type="button" class="btn g2 s" data-act="saveBud">💾 حفظ موازنات البنود</button>
-      </div>
-      <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>م</th><th>بند الموازنة</th><th>موازنة البند</th><th>النسبة %</th><th>إجمالي المصروف</th><th>قيمة دفتر C</th></tr></thead>
-          <tbody id="budTb"></tbody>
-        </table>
-      </div>
+      <button type="button" id="btnAddExp" class="btn ok">➕ إضافة البند وحفظه فوراً</button>
+      <table>
+        <thead>
+          <tr>
+            <th>رقم متسلسل</th>
+            <th>بيان الصرف</th>
+            <th>الرقم المتسلسل للفاتورة او الايصال</th>
+            <th>تاريخ الفاتورة أو الإيصال</th>
+            <th>المبلغ المصروف من الصندوق</th>
+            <th>الرصيد المتبقي</th>
+            <th>بند الصرف / دفتر C</th>
+            <th class="np">حذف</th>
+          </tr>
+        </thead>
+        <tbody id="expTb"></tbody>
+      </table>
     </div>
   </div>
 
-  <div id="p5" class="pg" style="display:none">
+  <div id="sec5" class="wrap" style="display:none">
     <div class="box">
-      <h3 style="margin-top:0;color:#1e3a5f">⚙️ بيانات المدرسة والنسخ الاحتياطي</h3>
-      <div class="g">
-        <label>اسم المدرسة<input id="snSet"></label>
-        <label>المديرية<input id="dirArSet"></label>
-        <label>البريد الإلكتروني الحالي<input id="emailSet" disabled></label>
+      <h3 style="margin:0 0 10px;color:#1e3a5f">⚙️ إعدادات المدرسة</h3>
+      <div class="grid">
+        <label>اسم المدرسة<input id="sName" value="ياسر عمرو الثانوية للبنات"></label>
+        <label>المديرية<input id="sDir" value="الخليل"></label>
       </div>
-      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn" data-act="saveSettings">💾 حفظ البيانات</button>
-        <button type="button" class="btn g2" data-act="exportJson">⬇️ تصدير نسخة JSON</button>
+      <div style="margin-top:10px">
+        <button type="button" id="btnSaveSet" class="btn ok">💾 حفظ الإعدادات</button>
       </div>
     </div>
   </div>
 </div>
 
-<div id="msgBar">السجل جاهز — أدخلي البريد الإلكتروني وكلمة السر للدخول</div>
-<script src="app.js"></script>
-</body>
-</html>(function () {
-  var REV_CATS = [
-    { key: "carryover", label: "1. الرصيد المدور من العام السابق", def: 4.0 },
-    { key: "donations", label: "2. التبرعات المدرسية", def: 21260.0 },
-    { key: "canteen", label: "3. إيرادات المقصف", def: 14000.0 },
-    { key: "directorate", label: "4. المحول للمدرسة من المديرية أو الوزارة", def: 0.0 },
-    { key: "garden", label: "5. إيرادات الحديقة", def: 0.0 },
-    { key: "community", label: "6. تبرعات المجتمع المحلي", def: 0.0 },
-    { key: "other_rev", label: "7. إيرادات أخرى", def: 0.0 }
-  ];
+<div id="msgBar">جاهز — أدخلي البريد الإلكتروني وكلمة السر للدخول</div>
 
-  var DEF_REV = {
-    carryover: 4.0, donations: 21260.0, canteen: 14000.0,
-    directorate: 0.0, garden: 0.0, community: 0.0, other_rev: 0.0
-  };
+<script>
+(function(){
+  var sid = "26111148", schoolName = "ياسر عمرو الثانوية للبنات", dirName = "الخليل";
+  var batchNo = 1, checkAmt = 4000, carriedAmt = 0, nextInv = 1;
+  var tenderRows = [], vouchers = [], expenses = [];
 
-  var DED_CATS = [
-    { no: 20, key: "basic_10", label: "حسميات المرحلة الأساسية 10 شيكل", def: 3700.0 },
-    { no: 21, key: "dir_20", label: "حصة المديرية من التبرعات المدرسية 20%", def: 2712.0 },
-    { no: 22, key: "min_10", label: "حصة الوزارة من التبرعات المدرسية 10%", def: 1356.0 },
-    { no: 23, key: "carry_5", label: "المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)", def: 0.0 }
-  ];
+  function el(id){ return document.getElementById(id); }
+  function f2(n){ return (Number(n)||0).toFixed(2); }
+  function msg(t){ if(el("msgBar")) el("msgBar").textContent = t; }
+  function esc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
-  var DEF_DED = { basic_10: 3700.0, dir_20: 2712.0, min_10: 1356.0, carry_5: 0.0 };
-
-  var CATS = [
-    "القرطاسية والمطبوعات واللوازم المكتبية",
-    "الأثاث المدرسي والمكتب",
-    "الرياضة - ادوات ونشاطات",
-    "المكتبات / كتب ، مراجع ، دوريات متخصصة",
-    "الصيانة والاصلاحات العامة للابنية والاجهزة واللوازم",
-    "وسائل التعليمية والعاب",
-    "الدورات / القرطاسية ، اجور السفر ، الضيافة ، اللوازم",
-    "اجهزة والات ومعدات",
-    "المختبرات - ادوات ومواد",
-    "النشاط الكشفي",
-    "النشاط المهني",
-    "نفقات اخرى",
-    "صيانة المقاصف المدرسية والمرافق الصحية",
-    "مكالمات الجوال",
-    "نشاطات ترفيهية وتعليمية للصفوف التمهيدية",
-    "أدوات وأجهزة تعليمية للصفوف التمهيدية",
-    "نفقات التعليم المساني",
-    "اجور العاملين في المقاصف المدارة ذاتياً",
-    "اعفاءات المقاصف"
-  ];
-
-  var DEF_BUD = {
-    "القرطاسية والمطبوعات واللوازم المكتبية": 6800.0,
-    "الأثاث المدرسي والمكتب": 400.0,
-    "الرياضة - ادوات ونشاطات": 48.0,
-    "المكتبات / كتب ، مراجع ، دوريات متخصصة": 100.0,
-    "الصيانة والاصلاحات العامة للابنية والاجهزة واللوازم": 6700.0,
-    "وسائل التعليمية والعاب": 100.0,
-    "الدورات / القرطاسية ، اجور السفر ، الضيافة ، اللوازم": 100.0,
-    "اجهزة والات ومعدات": 9000.0,
-    "المختبرات - ادوات ومواد": 100.0,
-    "النشاط الكشفي": 100.0,
-    "النشاط المهني": 1000.0,
-    "نفقات اخرى": 1000.0,
-    "صيانة المقاصف المدرسية والمرافق الصحية": 1400.0,
-    "مكالمات الجوال": 648.0,
-    "نشاطات ترفيهية وتعليمية للصفوف التمهيدية": 0.0,
-    "أدوات وأجهزة تعليمية للصفوف التمهيدية": 0.0,
-    "نفقات التعليم المساني": 0.0,
-    "اجور العاملين في المقاصف المدارة ذاتياً": 0.0,
-    "اعفاءات المقاصف": 0.0
-  };
-
-  var storeKey = "", curEmail = "", curUid = "";
-  var meta = {
-    sid: "26111148", sn: "ياسر عمرو الثانوية للبنات", dirAr: "الخليل",
-    year: "2026/2027", date: "2026-11-08", checkAmt: 4000, carriedAmt: 0,
-    checkNo: "110333", checkDate: "8/11/2026", batchNo: 1, nextInvNo: 1
-  };
-  var expenses = [], closedAdvances = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", sigs = { m1: "", m2: "", spec: "", prin: "حنان أبو ارميله" };
-
-  function g(id) { return document.getElementById(id); }
-  function esc(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-  function f2(n) { return (Number(n) || 0).toFixed(2); }
-  function f1(n) { return (Number(n) || 0).toFixed(1); }
-  function setMsg(m) { if (g("msgBar")) g("msgBar").textContent = m; }
-
-  function clearCredentialInputs() {
-    if (g("lEmail")) g("lEmail").value = "";
-    if (g("lPw")) g("lPw").value = "";
-    if (g("rEmail")) g("rEmail").value = "";
-    if (g("rPw")) g("rPw").value = "";
+  function saveState(){
+    try{
+      localStorage.setItem("fin_single_"+sid, JSON.stringify({
+        sid:sid, schoolName:schoolName, dirName:dirName,
+        batchNo:batchNo, checkAmt:checkAmt, carriedAmt:carriedAmt, nextInv:nextInv,
+        tenderRows:tenderRows, vouchers:vouchers, expenses:expenses
+      }));
+    }catch(e){}
   }
 
-  function blankTender(i) {
-    return { id: "t_" + Date.now() + "_" + Math.floor(Math.random() * 999), title: "مناقصة رقم " + (i || 1), tenderNo: "", date: new Date().toISOString().slice(0, 10), budgetCat: CATS[0], outNo: "", orderNo: "", voucherNo: "", vendors: [], items: [], vouchers: [], offset: 0 };
-  }
-  function curTender() {
-    if (!tenders.length) { var b = blankTender(1); tenders.push(b); activeTid = b.id; }
-    var f = tenders.find(function (x) { return x.id === activeTid; }) || tenders[0];
-    activeTid = f.id;
-    return f;
-  }
-
-  function toWords(num) {
-    var v = Math.round((Number(num) || 0) * 100) / 100;
-    if (v <= 0) return "صفر شيكل فقط لا غير";
-    var u = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"], t = ["", "عشرة", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"], h = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
-    function d3(n) { n = Math.floor(n); if (!n) return ""; var o = [], hd = Math.floor(n / 100), rm = n % 100; if (hd) o.push(h[hd]); if (rm) { if (rm < 10) o.push(u[rm]); else if (rm === 10) o.push("عشرة"); else if (rm < 20) o.push(u[rm % 10] + " عشر"); else { var un = rm % 10, tn = Math.floor(rm / 10); o.push(un ? (u[un] + " و" + t[tn]) : t[tn]); } } return o.join(" و"); }
-    var w = Math.floor(v), fr = Math.round((v - w) * 100), p = [];
-    var th = Math.floor(w / 1000), on = w % 1000;
-    if (th) p.push(th === 1 ? "ألف" : th === 2 ? "ألفان" : (d3(th) + (th <= 10 ? " آلاف" : " ألف")));
-    if (on) p.push(d3(on));
-    var s = (p.length ? p.join(" و") : "صفر") + " شيكل";
-    if (fr) s += " و" + d3(fr) + (fr <= 10 ? " أغورة" : " أغورات");
-    return s + " فقط لا غير";
+  function loadState(){
+    try{
+      var raw = localStorage.getItem("fin_single_"+sid);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if(d.schoolName) schoolName = d.schoolName;
+      if(d.dirName) dirName = d.dirName;
+      if(d.batchNo) batchNo = d.batchNo;
+      if(d.checkAmt!=null) checkAmt = d.checkAmt;
+      if(d.carriedAmt!=null) carriedAmt = d.carriedAmt;
+      if(d.nextInv) nextInv = d.nextInv;
+      if(Array.isArray(d.tenderRows)) tenderRows = d.tenderRows;
+      if(Array.isArray(d.vouchers)) vouchers = d.vouchers;
+      if(Array.isArray(d.expenses)) expenses = d.expenses;
+    }catch(e){}
   }
 
-  function switchAuthTab(mode) {
-    g("tabSignIn").className = mode === "in" ? "active" : "";
-    g("tabSignUp").className = mode === "up" ? "active" : "";
-    g("signInForm").style.display = mode === "in" ? "block" : "none";
-    g("signUpForm").style.display = mode === "up" ? "block" : "none";
-    clearCredentialInputs();
-    setMsg(mode === "up" ? "وضع إنشاء حساب مالي مشترك" : "وضع تسجيل الدخول");
+  function showSec(n){
+    for(var i=1;i<=5;i++){
+      el("sec"+i).style.display = (i===n) ? "block" : "none";
+      el("tab"+i).className = (i===n) ? "btn" : "btn off";
+    }
+    render();
   }
 
-  function doLogin() {
-    var sid = (g("lSid").value || "26111148").trim();
-    var em = (g("lEmail").value || "").trim();
-    var pw = g("lPw").value || "";
-    if (!em || !pw) return setMsg("⚠️ يجب إدخال البريد الإلكتروني وكلمة السر للدخول");
-    clearCredentialInputs();
-    enterSchool(sid, em, "user_" + sid);
-    setMsg("✅ تم الدخول إلى السجل المالي للمدرسة رقم " + sid);
-  }
+  function render(){
+    el("topTitle").textContent = "💼 " + schoolName + " (" + sid + ")";
+    el("sName").value = schoolName;
+    el("sDir").value = dirName;
+    el("advTitle").textContent = "🧾 كشف إغلاق السلفة (#" + batchNo + ")";
+    el("eInv").value = String(nextInv);
 
-  function doRegister() {
-    var sid = (g("rSid").value || "26111148").trim();
-    var sn = (g("rSchoolName").value || "ياسر عمرو الثانوية للبنات").trim();
-    var em = (g("rEmail").value || "").trim();
-    var pw = g("rPw").value || "";
-    if (!em || pw.length < 6) return setMsg("⚠️ أدخلي البريد الإلكتروني وكلمة سر من 6 أحرف أو أرقام على الأقل");
-    clearCredentialInputs();
-    enterSchool(sid, em, "user_" + sid, sn);
-    setMsg("✅ تم إنشاء الحساب وحفظ بيانات المدرسة رقم " + sid);
-  }
+    el("tenderTb").innerHTML = tenderRows.length ? tenderRows.map(function(r,i){
+      return "<tr><td>"+(i+1)+"</td><td>"+esc(r.desc)+"</td><td>"+esc(r.vendor)+"</td><td>"+f2(r.qty)+"</td><td>"+f2(r.price)+"</td><td><b>"+f2(r.qty*r.price)+"</b></td><td class='np'><button type='button' class='btn warn sm' data-del-t='"+i+"'>حذف</button></td></tr>";
+    }).join("") : "<tr><td colspan='7'>لا توجد بنود</td></tr>";
 
-  function doLogout() {
-    storeKey = ""; curUid = ""; curEmail = "";
-    clearCredentialInputs();
-    g("appShell").style.display = "none";
-    g("loginBox").style.display = "block";
-    setMsg("تم قفل السجل المالي وتسجيل الخروج");
-  }
+    var tSum = tenderRows.reduce(function(a,b){ return a + (b.qty*b.price); }, 0);
+    el("awardBox").innerHTML = "<p><b>المناقصة:</b> "+esc(el("tTitle").value)+" | <b>الرقم:</b> "+esc(el("tNo").value)+" | <b>الإجمالي:</b> "+f2(tSum)+" شيكل</p>";
 
-  function enterSchool(sid, em, uid, sn) {
-    sid = String(sid || "26111148").trim();
-    storeKey = "school_fin_2627_" + sid;
-    curEmail = em || "";
-    curUid = uid || "user_" + sid;
-    try { var sm = JSON.parse(localStorage.getItem(storeKey + "_meta") || "null"); if (sm) meta = Object.assign({}, meta, sm); } catch (e) {}
-    meta.sid = sid;
-    if (sn) meta.sn = sn;
-    try { expenses = JSON.parse(localStorage.getItem(storeKey + "_exp") || "[]"); } catch (e) { expenses = []; }
-    try { closedAdvances = JSON.parse(localStorage.getItem(storeKey + "_closed") || "[]"); } catch (e) { closedAdvances = []; }
-    try { revenues = Object.assign({}, DEF_REV, JSON.parse(localStorage.getItem(storeKey + "_rev") || "{}")); } catch (e) { revenues = Object.assign({}, DEF_REV); }
-    try { deductions = Object.assign({}, DEF_DED, JSON.parse(localStorage.getItem(storeKey + "_ded") || "{}")); } catch (e) { deductions = Object.assign({}, DEF_DED); }
-    try { budgets = Object.assign({}, DEF_BUD, JSON.parse(localStorage.getItem(storeKey + "_bud") || "{}")); } catch (e) { budgets = Object.assign({}, DEF_BUD); }
-    try { tenders = JSON.parse(localStorage.getItem(storeKey + "_tenders") || "[]"); } catch (e) { tenders = []; }
-    activeTid = localStorage.getItem(storeKey + "_tid") || (tenders[0] && tenders[0].id) || "";
-    try { sigs = Object.assign({}, sigs, JSON.parse(localStorage.getItem(storeKey + "_sigs") || "{}")); } catch (e) {}
-    if (!tenders.length) { var b = blankTender(1); tenders.push(b); activeTid = b.id; }
+    var vSum = vouchers.reduce(function(a,b){ return a + b.amt; }, 0);
+    el("orderBox").innerHTML = "<p><b>أمر الشراء:</b> "+esc(el("ordNo").value)+" | <b>إذن الصرف:</b> "+esc(el("vouNo").value)+" | <b>إجمالي الأذون:</b> "+f2(vSum)+" شيكل</p>";
 
-    var opts = CATS.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
-    g("expCat").innerHTML = opts;
-    g("tBudgetCat").innerHTML = opts;
-    g("loginBox").style.display = "none";
-    g("appShell").style.display = "block";
-    fillInputs();
-    goFinHome();
-  }
+    var avail = Number(checkAmt||0) + Number(carriedAmt||0);
+    var eSum = expenses.reduce(function(a,b){ return a + b.amt; }, 0);
+    var rem = avail - eSum;
 
-  function getFullPayload() {
-    return {
-      meta: meta, expenses: expenses, closedAdvances: closedAdvances,
-      revenues: revenues, deductions: deductions, budgets: budgets,
-      tenders: tenders, activeTid: activeTid, sigs: sigs
-    };
-  }
+    el("advKpis").innerHTML =
+      "<div class='kpi'>المتاح للسلفة<b>"+f2(avail)+"</b></div>"+
+      "<div class='kpi'>المصروف<b>"+f2(eSum)+"</b></div>"+
+      "<div class='kpi'>الرصيد المتبقي<b>"+f2(rem)+"</b></div>";
 
-  function saveAllData() {
-    if (!storeKey) return;
-    try {
-      localStorage.setItem(storeKey + "_meta", JSON.stringify(meta));
-      localStorage.setItem(storeKey + "_exp", JSON.stringify(expenses));
-      localStorage.setItem(storeKey + "_closed", JSON.stringify(closedAdvances));
-      localStorage.setItem(storeKey + "_rev", JSON.stringify(revenues));
-      localStorage.setItem(storeKey + "_ded", JSON.stringify(deductions));
-      localStorage.setItem(storeKey + "_bud", JSON.stringify(budgets));
-      localStorage.setItem(storeKey + "_tenders", JSON.stringify(tenders));
-      localStorage.setItem(storeKey + "_tid", activeTid);
-      localStorage.setItem(storeKey + "_sigs", JSON.stringify(sigs));
-    } catch (e) {}
-  }
-
-  function fillInputs() {
-    var t = curTender();
-    g("tTitle").value = t.title || ""; g("tNo").value = t.tenderNo || ""; g("tDate").value = t.date || ""; g("tBudgetCat").value = t.budgetCat || CATS[0]; g("tOutNo").value = t.outNo || "";
-    g("vOrderNo").value = t.orderNo || ""; g("vVoucherNo").value = t.voucherNo || "";
-    if (!g("vDocDate").value) g("vDocDate").value = new Date().toISOString().slice(0, 10);
-
-    g("advBatchNo").value = meta.batchNo || 1;
-    g("advBatchTitle").textContent = "📌 كشف السلفة الحالي (#" + (meta.batchNo || 1) + ")";
-    g("advYear").value = meta.year || "2026/2027";
-    g("advDate").value = meta.date || "2026-11-08";
-    g("advCheckAmt").value = meta.checkAmt != null ? meta.checkAmt : 4000;
-    g("advCarriedAmt").value = meta.carriedAmt != null ? meta.carriedAmt : 0;
-    g("advCheckNo").value = meta.checkNo || "";
-    g("advCheckDate").value = meta.checkDate || "";
-    if (!g("expDate").value) g("expDate").value = new Date().toISOString().slice(0, 10);
-    if (!g("expInvNo").value) g("expInvNo").value = String(meta.nextInvNo || (expenses.length + 1));
-
-    g("sigAward1").value = sigs.m1 || ""; g("sigAward2").value = sigs.m2 || ""; g("sigAwardSpec").value = sigs.spec || ""; g("sigAwardPrin").value = sigs.prin || "حنان أبو ارميله";
-    g("snSet").value = meta.sn || ""; g("dirArSet").value = meta.dirAr || "الخليل"; g("emailSet").value = curEmail || "";
-    g("hs").textContent = "💼 " + meta.sn + " (" + (meta.year || "2026/2027") + ")";
-    g("dashSchoolTitle").textContent = "💼 " + meta.sn + " (" + meta.sid + ")";
-    g("dashEmailBadge").textContent = "الحساب: " + (curEmail || "محلي") + " — موازنة " + (meta.year || "2026/2027");
-  }
-
-  function goFinHome() {
-    g("homeDash").style.display = "block"; g("subNav").style.display = "none";
-    for (var i = 1; i <= 5; i++) g("p" + i).style.display = "none";
-    renderAll();
-  }
-  function openFinTab(n) {
-    g("homeDash").style.display = "none"; g("subNav").style.display = "flex";
-    for (var i = 1; i <= 5; i++) { g("p" + i).style.display = (i === n) ? "block" : "none"; g("b" + i).className = (i === n) ? "on" : ""; }
-    renderAll();
-  }
-
-  function createNewTender() { var b = blankTender(tenders.length + 1); tenders.push(b); activeTid = b.id; selVendor = ""; fillInputs(); renderAll(); saveAllData(); setMsg("تم حفظ المناقصة السابقة وفتح مناقصة جديدة"); }
-  function deleteCurrentTender() { if (tenders.length <= 1) return setMsg("لا يمكن حذف المناقصة الوحيدة"); var t = curTender(); tenders = tenders.filter(function (x) { return x.id !== t.id; }); activeTid = tenders[0].id; selVendor = ""; fillInputs(); renderAll(); saveAllData(); setMsg("تم حذف المناقصة"); }
-  function onTenderChange() { activeTid = g("tenderSelect").value; selVendor = ""; fillInputs(); renderAll(); saveAllData(); }
-  function onDocVendorChange() { selVendor = g("docVendorSelect").value; renderAll(); }
-  function saveTenderMeta() { var t = curTender(); t.title = g("tTitle").value.trim() || "مناقصة"; t.tenderNo = g("tNo").value.trim(); t.date = g("tDate").value; t.budgetCat = g("tBudgetCat").value; t.outNo = g("tOutNo").value.trim(); renderAll(); saveAllData(); setMsg("تم حفظ بيانات المناقصة"); }
-  function addVendorToTender() { var name = g("vendorNameInput").value.trim(), tax = g("vendorTaxInput").value.trim(); if (!name) return setMsg("أدخلي اسم المحل أولاً"); var t = curTender(); if (t.vendors.some(function (v) { return v.name === name; })) return setMsg("المحل مضاف مسبقاً"); t.vendors.push({ id: "v_" + Date.now(), name: name, taxNo: tax }); g("vendorNameInput").value = ""; g("vendorTaxInput").value = ""; if (!selVendor) selVendor = name; renderAll(); saveAllData(); setMsg("تمت إضافة المحل: " + name); }
-  function delVendor(name) { var t = curTender(); t.vendors = t.vendors.filter(function (v) { return v.name !== name; }); if (selVendor === name) selVendor = (t.vendors[0] && t.vendors[0].name) || ""; renderAll(); saveAllData(); }
-  function addTenderItem() { var t = curTender(); if (!t.vendors.length) return setMsg("أضيفي محلاً واحداً على الأقل أولاً"); var desc = g("itemDescInput").value.trim(), qty = Number(g("itemQtyInput").value) || 0, unit = g("itemUnitInput").value.trim() || "قطعة"; if (!desc || qty <= 0) return setMsg("أدخلي وصف البند والكمية"); var prices = {}, win = "", minP = Infinity; t.vendors.forEach(function (v, idx) { var inp = g("vp_" + idx); var p = inp ? (Number(inp.value) || 0) : 0; prices[v.name] = p; if (p > 0 && p < minP) { minP = p; win = v.name; } }); if (!win) win = t.vendors[0].name; t.items.push({ id: "it_" + Date.now(), desc: desc, qty: qty, unit: unit, prices: prices, winner: win }); g("itemDescInput").value = ""; g("itemQtyInput").value = "1"; renderAll(); saveAllData(); setMsg("تمت إضافة البند وأسعار المحلات"); }
-  function setWinner(id, val) { var it = curTender().items.find(function (x) { return x.id === id; }); if (it) { it.winner = val; renderAll(); saveAllData(); } }
-  function delTenderItem(id) { var t = curTender(); t.items = t.items.filter(function (x) { return x.id !== id; }); renderAll(); saveAllData(); }
-  function syncSigs() { sigs = { m1: g("sigAward1").value, m2: g("sigAward2").value, spec: g("sigAwardSpec").value, prin: g("sigAwardPrin").value }; renderAll(); saveAllData(); }
-
-  function awardedRows(t) { return (t.items || []).map(function (it, i) { var w = it.winner || (t.vendors[0] && t.vendors[0].name) || ""; var up = Number((it.prices && it.prices[w]) || 0); var q = Number(it.qty) || 0; return { idx: i + 1, desc: it.desc, qty: q, unit: it.unit || "قطعة", winner: w, unitPrice: up, total: q * up }; }); }
-  function tenderSum(t) { return awardedRows(t).reduce(function (s, r) { return s + r.total; }, 0); }
-  function cumPool(t) { var tot = tenderSum(t), off = Number(t.offset) || 0, base = Math.max(0, tot - off), used = (t.vouchers || []).reduce(function (s, v) { return s + (Number(v.amt) || 0); }, 0); return { tot: tot, base: base, used: used, rem: base - used }; }
-
-  function issueVoucher() { var t = curTender(); var vn = g("docVendorSelect").value || selVendor; if (!vn) return setMsg("اختاري المحل أولاً"); var amt = Number(g("vPayAmt").value) || 0; if (amt <= 0) return setMsg("أدخلي مبلغ الصرف"); var p = cumPool(t), rem = p.rem - amt; t.orderNo = g("vOrderNo").value.trim(); t.voucherNo = g("vVoucherNo").value.trim(); t.vouchers.push({ id: "vc_" + Date.now(), voucherNo: t.voucherNo || ("إذن-" + ((t.vouchers.length || 0) + 1)), date: g("vDocDate").value || "", vendor: vn, amt: amt, remAfter: rem }); g("vPayAmt").value = "0"; renderAll(); saveAllData(); setMsg("تم اعتماد إذن الصرف وحفظ الرصيد المتبقي: " + f2(rem)); }
-  function delVoucher(id) { var t = curTender(); t.vouchers = (t.vouchers || []).filter(function (v) { return v.id !== id; }); var r = cumPool(t).base; t.vouchers.forEach(function (v) { r -= (Number(v.amt) || 0); v.remAfter = r; }); renderAll(); saveAllData(); }
-  function resetPool() { var t = curTender(); t.vouchers = []; t.offset = 0; renderAll(); saveAllData(); setMsg("تمت إعادة ضبط الرصيد التراكمي"); }
-
-  function saveAdvanceBase() {
-    meta.batchNo = Number(g("advBatchNo").value) || meta.batchNo || 1;
-    meta.year = g("advYear").value.trim() || "2026/2027";
-    meta.date = g("advDate").value;
-    meta.checkAmt = Number(g("advCheckAmt").value) || 0;
-    meta.carriedAmt = Number(g("advCarriedAmt").value) || 0;
-    meta.checkNo = g("advCheckNo").value.trim();
-    meta.checkDate = g("advCheckDate").value.trim();
-    fillInputs();
-    renderAll();
-    saveAllData();
-    setMsg("تم حفظ بيانات الكشف والشيك بنجاح");
-  }
-
-  function addExpenseItem() {
-    var cat = g("expCat").value || CATS[0];
-    var desc = g("expDesc").value.trim();
-    var amt = Number(g("expAmt").value) || 0;
-    if (amt <= 0) return setMsg("⚠️ أدخلي قيمة المصروف أولاً");
-    var invNo = g("expInvNo").value.trim() || String(meta.nextInvNo || (expenses.length + 1));
-    var parsedNum = parseInt(invNo, 10);
-    if (!isNaN(parsedNum)) meta.nextInvNo = parsedNum + 1;
-
-    expenses.push({
-      id: Date.now() + "_" + Math.floor(Math.random() * 999),
-      batchNo: meta.batchNo || 1,
-      cat: cat,
-      desc: desc || ("صرف: " + cat),
-      invNo: invNo,
-      date: g("expDate").value || "",
-      amt: amt
-    });
-
-    g("expInvNo").value = String(meta.nextInvNo || (expenses.length + 1));
-    g("expDesc").value = "";
-    g("expAmt").value = "0";
-
-    renderAll();
-    saveAllData();
-    setMsg("✅ تمت إضافة الفاتورة (" + invNo + ") بقيمة " + f2(amt) + " وحفظها في الجدول");
-  }
-
-  function delExpense(id) {
-    expenses = expenses.filter(function (e) { return String(e.id) !== String(id); });
-    renderAll();
-    saveAllData();
-    setMsg("تم حذف البند وتحديث الجدول والرصيد");
-  }
-
-  function closeAndStartNewAdvance() {
-    var chk = Number(meta.checkAmt) || 0;
-    var carried = Number(meta.carriedAmt) || 0;
-    var avail = chk + carried;
-    var curExpSum = expenses.reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
-    var remInHand = avail - curExpSum;
-
-    var firstInv = expenses.length ? (expenses[0].invNo || "-") : "-";
-    var lastInv = expenses.length ? (expenses[expenses.length - 1].invNo || "-") : "-";
-    var nextInvStart = meta.nextInvNo || (expenses.length + 1);
-    var lastNum = parseInt(lastInv, 10);
-    if (!isNaN(lastNum)) nextInvStart = lastNum + 1;
-
-    closedAdvances.push({
-      id: "adv_" + Date.now(),
-      batchNo: meta.batchNo || 1,
-      year: meta.year || "2026/2027",
-      date: meta.date || new Date().toISOString().slice(0, 10),
-      checkAmt: chk,
-      carriedAmt: carried,
-      availableTotal: avail,
-      checkNo: meta.checkNo || "",
-      checkDate: meta.checkDate || "",
-      totalSpent: curExpSum,
-      remainingInHand: remInHand,
-      firstInv: firstInv,
-      lastInv: lastInv,
-      items: expenses.slice()
-    });
-
-    meta.batchNo = (Number(meta.batchNo) || 1) + 1;
-    meta.carriedAmt = remInHand;
-    meta.nextInvNo = nextInvStart;
-    expenses = [];
-
-    fillInputs();
-    renderAll();
-    saveAllData();
-    setMsg("✅ تم إغلاق السلفة وحفظها وبدء سلفة جديدة من فاتورة " + nextInvStart);
-  }
-
-  function saveRevenues() { document.querySelectorAll("input[data-rkey]").forEach(function (inp) { revenues[inp.getAttribute("data-rkey")] = Number(inp.value) || 0; }); renderAll(); saveAllData(); setMsg("تم حفظ بنود الإيرادات"); }
-  function saveDeductions() { document.querySelectorAll("input[data-dkey]").forEach(function (inp) { deductions[inp.getAttribute("data-dkey")] = Number(inp.value) || 0; }); renderAll(); saveAllData(); setMsg("تم حفظ الحسميات"); }
-  function saveBudgets() { document.querySelectorAll("input[data-bcat]").forEach(function (inp) { budgets[inp.getAttribute("data-bcat")] = Number(inp.value) || 0; }); renderAll(); saveAllData(); setMsg("تم حفظ موازنات البنود"); }
-  function saveSettings() { meta.sn = g("snSet").value.trim() || meta.sn; meta.dirAr = g("dirArSet").value.trim() || meta.dirAr; fillInputs(); renderAll(); saveAllData(); setMsg("تم حفظ الإعدادات"); }
-
-  function getAllExpensesCombined() {
-    var list = [];
-    closedAdvances.forEach(function (ca) { (ca.items || []).forEach(function (it) { list.push(it); }); });
-    expenses.forEach(function (it) { list.push(it); });
-    return list;
-  }
-
-  function renderAll() {
-    if (!storeKey) return;
-    var t = curTender(), rows = awardedRows(t), tot = tenderSum(t), pool = cumPool(t);
-    g("tenderSelect").innerHTML = tenders.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(x.title) + '</option>'; }).join("");
-    g("vendorsListBar").innerHTML = t.vendors.length ? t.vendors.map(function (v) { return '<span style="background:#e6eef6;color:#1e3a5f;padding:5px 10px;border-radius:8px;font-weight:bold;font-size:12px">' + esc(v.name) + ' <button type="button" data-del-vendor="' + esc(v.name) + '" style="border:none;background:#cbd5e1;border-radius:4px;cursor:pointer;font-weight:bold">×</button></span>'; }).join("") : '<span style="font-size:12px;color:#64748b">لم تُضاف محلات بعد</span>';
-    g("vendorPriceInputs").innerHTML = t.vendors.map(function (v, idx) { return '<label>سعر الوحدة — ' + esc(v.name) + '<input id="vp_' + idx + '" type="number" step="0.01" value="0"></label>'; }).join("");
-
-    var hh = '<th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th>';
-    t.vendors.forEach(function (v) { hh += '<th>' + esc(v.name) + '</th>'; });
-    hh += '<th>المحل المرسى عليه</th><th>الإجمالي</th><th class="np">حذف</th>';
-    g("tenderMatrixHead").innerHTML = '<tr>' + hh + '</tr>';
-    g("tenderMatrixBody").innerHTML = t.items.length ? t.items.map(function (it, i) {
-      var c = '<td>' + (i + 1) + '</td><td style="text-align:right"><b>' + esc(it.desc) + '</b></td><td>' + f2(it.qty) + '</td><td>' + esc(it.unit) + '</td>';
-      t.vendors.forEach(function (v) { var p = Number((it.prices && it.prices[v.name]) || 0); var w = it.winner === v.name; c += '<td style="' + (w ? 'background:#dcfce7;font-weight:bold;color:#15803d' : '') + '">' + f2(p) + '</td>'; });
-      var opts = t.vendors.map(function (v) { return '<option value="' + esc(v.name) + '"' + (it.winner === v.name ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join("");
-      var wp = Number((it.prices && it.prices[it.winner]) || 0);
-      c += '<td><select data-win-id="' + esc(it.id) + '" style="margin:0;padding:4px">' + opts + '</select></td><td><b>' + f2((Number(it.qty) || 0) * wp) + '</b></td><td class="np"><button type="button" class="btn m2 s" data-del-item="' + esc(it.id) + '">حذف</button></td>';
-      return '<tr>' + c + '</tr>';
-    }).join("") : '<tr><td colspan="' + (7 + t.vendors.length) + '">لا توجد بنود</td></tr>';
-
-    g("over4000Alert").style.display = tot > 4000 ? "block" : "none";
-    var rHtml = rows.length ? rows.map(function (r) { return '<tr><td>' + r.idx + '</td><td style="text-align:right"><b>' + esc(r.desc) + '</b></td><td>' + f2(r.qty) + '</td><td>' + esc(r.unit) + '</td><td><b>' + esc(r.winner) + '</b></td><td>' + f2(r.unitPrice) + '</td><td><b>' + f2(r.total) + '</b></td></tr>'; }).join("") : '<tr><td colspan="7">لا توجد بنود</td></tr>';
-    g("awardSheetContainer").innerHTML = '<div class="doc-head"><div><b>قرار إحالة — ' + esc(t.title) + '</b><br>مدرسة: <b>' + esc(meta.sn) + '</b> (' + esc(meta.sid) + ')</div><div>التاريخ: ' + esc(t.date || "") + '</div></div><table><thead><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>المحل</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead><tbody>' + rHtml + '<tr style="background:#e6eef6;font-weight:bold"><td colspan="6">المجموع</td><td>' + f2(tot) + '</td></tr><tr><td colspan="7" style="text-align:right"><b>بالكلمات:</b> ' + esc(toWords(tot)) + '</td></tr></tbody></table>';
-
-    var oHtml = rows.length ? rows.map(function (r) { return '<tr><td>' + r.idx + '</td><td style="text-align:right"><b>' + esc(r.desc) + '</b></td><td>' + f2(r.qty) + '</td><td>' + f2(r.unitPrice) + '</td><td><b>' + f2(r.total) + '</b></td></tr>'; }).join("") : '<tr><td colspan="5">لا توجد بنود</td></tr>';
-    g("opinionSheetContainer").innerHTML = '<div class="doc-head"><div><b>نموذج إبداء الرأي الفني — ' + esc(meta.sn) + '</b><br>الرقم الوطني: <b>' + esc(meta.sid) + '</b> | صادر: <b>' + esc(t.outNo || "...") + '</b></div><div>المديرية: ' + esc(meta.dirAr) + '</div></div><table><thead><tr><th>الرقم</th><th>البيان</th><th>العدد</th><th>سعر الوحدة</th><th>المبلغ</th></tr></thead><tbody>' + oHtml + '<tr style="background:#e6eef6;font-weight:bold"><td colspan="4">المجموع</td><td>' + f2(tot) + '</td></tr><tr><td colspan="5" style="text-align:right"><b>بالكلمات:</b> ' + esc(toWords(tot)) + '</td></tr></tbody></table>';
-
-    var wins = []; rows.forEach(function (r) { if (r.winner && wins.indexOf(r.winner) === -1) wins.push(r.winner); }); t.vendors.forEach(function (v) { if (v.name && wins.indexOf(v.name) === -1) wins.push(v.name); });
-    if (!selVendor && wins.length) selVendor = wins[0];
-    g("docVendorSelect").innerHTML = wins.length ? wins.map(function (w) { return '<option value="' + esc(w) + '"' + (w === selVendor ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join("") : '<option value="">لا يوجد محلات</option>';
-    var actV = g("docVendorSelect").value || selVendor || "";
-    var vRows = rows.filter(function (r) { return r.winner === actV; });
-    var vTot = vRows.reduce(function (s, r) { return s + r.total; }, 0);
-    g("cumulativeBalanceInfo").textContent = "إجمالي المناقصة: " + f2(pool.tot) + " | المصروف بأذون صرف: " + f2(pool.used) + " | الرصيد التراكمي المتبقي: " + f2(pool.rem);
-    g("orderDocSheet").innerHTML = '<div class="doc-head"><div><b>أمر توريد — المحل: ' + esc(actV || "-") + '</b></div><div>رقم الأمر: <b>' + esc(g("vOrderNo").value || t.orderNo || "...") + '</b></div></div><table><thead><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead><tbody>' + (vRows.length ? vRows.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td style="text-align:right">' + esc(r.desc) + '</td><td>' + f2(r.qty) + '</td><td>' + esc(r.unit) + '</td><td>' + f2(r.unitPrice) + '</td><td><b>' + f2(r.total) + '</b></td></tr>'; }).join("") : '<tr><td colspan="6">لا توجد بنود لهذا المحل</td></tr>') + '<tr style="background:#e6eef6;font-weight:bold"><td colspan="5">المجموع</td><td>' + f2(vTot) + '</td></tr></tbody></table>';
-    g("voucherDocSheet").innerHTML = '<div class="doc-head"><div><b>إذن صرف لمستفيد (MOE-002) — ' + esc(meta.sn) + '</b></div><div>رقم الإذن: <b>' + esc(g("vVoucherNo").value || t.voucherNo || "...") + '</b></div></div><table><thead><tr><th>البند</th><th>المستفيد</th><th>مبلغ الأمر</th><th>الرصيد التراكمي المتبقي</th></tr></thead><tbody><tr><td>' + esc(t.budgetCat) + '</td><td><b>' + esc(actV || "-") + '</b></td><td>' + f2(vTot) + '</td><td><b>' + f2(pool.rem) + '</b></td></tr></tbody></table>';
-    g("vouchersHistoryTb").innerHTML = (t.vouchers && t.vouchers.length) ? t.vouchers.map(function (v, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(v.voucherNo) + '</td><td>' + esc(v.date) + '</td><td><b>' + esc(v.vendor) + '</b></td><td>' + f2(v.amt) + '</td><td><b>' + f2(v.remAfter) + '</b></td><td class="np"><button type="button" class="btn m2 s" data-del-voucher="' + esc(v.id) + '">حذف</button></td></tr>'; }).join("") : '<tr><td colspan="7">لا توجد أذون صرف</td></tr>';
-
-    g("revInputsGrid").innerHTML = REV_CATS.map(function (rc) {
-      return '<label>' + esc(rc.label) + '<input type="number" step="0.1" data-rkey="' + esc(rc.key) + '" value="' + (Number(revenues[rc.key]) || 0) + '"></label>';
-    }).join("");
-
-    var origRev = REV_CATS.reduce(function (s, rc) { return s + (Number(revenues[rc.key]) || 0); }, 0);
-    var dedSum = DED_CATS.reduce(function (s, dc) { return s + (Number(deductions[dc.key]) || 0); }, 0);
-    var budSum = CATS.reduce(function (s, c) { return s + (Number(budgets[c]) || 0); }, 0);
-
-    var chk = Number(meta.checkAmt) || 0;
-    var carried = Number(meta.carriedAmt) || 0;
-    var availNow = chk + carried;
-    var curExpSum = expenses.reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
-    var remNow = availNow - curExpSum;
-
-    var allExp = getAllExpensesCombined();
-    var allExpSum = allExp.reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
-
-    g("advRolloverBanner").textContent =
-      "السلفة الحالية (#" + (meta.batchNo || 1) + "): الشيك (" + f2(chk) + ") + المرحّل (" + f2(carried) + ") = المتاح (" + f2(availNow) + ") | المصروف: " + f2(curExpSum) + " | المتبقي: " + f2(remNow);
-
-    g("overBudgetAlert").style.display = (remNow < 0 || (origRev - budSum - dedSum) < 0) ? "block" : "none";
-    g("advKpis").innerHTML =
-      '<div class="kpi inc">إجمالي الإيرادات<b>' + f1(origRev) + '</b></div>' +
-      '<div class="kpi ded">الحسميات (20-23)<b>' + f1(dedSum) + '</b></div>' +
-      '<div class="kpi">المتاح للسلفة الحالية<b>' + f2(availNow) + '</b></div>' +
-      '<div class="kpi exp">مصروف السلفة الحالية<b>' + f2(curExpSum) + '</b></div>' +
-      '<div class="kpi bal">الرصيد المتبقي<b>' + f2(remNow) + '</b></div>' +
-      '<div class="kpi">إجمالي المصروف (كل السلف)<b>' + f2(allExpSum) + '</b></div>';
-
-    g("dashQuickStats").textContent = "الإيرادات: " + f1(origRev) + " | الحسميات: " + f1(dedSum) + " | المتاح للسلفة: " + f2(availNow) + " | الرصيد المتبقي: " + f2(remNow);
-
-    var rh = availNow;
-    g("expTb").innerHTML = expenses.length ? expenses.map(function (e, i) {
-      rh -= Number(e.amt) || 0;
-      return '<tr><td>' + (i + 1) + '</td><td style="text-align:right"><b>' + esc(e.desc) + '</b></td><td><b>' + esc(e.invNo || "-") + '</b></td><td>' + esc(e.date || "-") + '</td><td>' + f2(e.amt) + '</td><td><b>' + f2(rh) + '</b></td><td style="text-align:right">' + esc(e.cat) + '</td><td class="np"><button type="button" class="btn m2 s" data-del-exp="' + esc(e.id) + '">حذف</button></td></tr>';
-    }).join("") : '<tr><td colspan="8">لا توجد بنود مضافة في السلفة الحالية</td></tr>';
-
-    g("closedAdvancesContainer").innerHTML = closedAdvances.length ? closedAdvances.map(function (ca, idx) {
-      var subRh = Number(ca.availableTotal) || 0;
-      var subRows = (ca.items || []).map(function (it, j) {
-        subRh -= Number(it.amt) || 0;
-        return '<tr><td>' + (j + 1) + '</td><td style="text-align:right">' + esc(it.desc) + '</td><td><b>' + esc(it.invNo || "-") + '</b></td><td>' + esc(it.date || "-") + '</td><td>' + f2(it.amt) + '</td><td><b>' + f2(subRh) + '</b></td><td style="text-align:right">' + esc(it.cat) + '</td></tr>';
-      }).join("");
-      return '<div class="doc-sheet" style="margin-bottom:12px"><div class="doc-head"><div><b>كشف سلفة مغلق #' + (ca.batchNo || (idx + 1)) + '</b></div><div>المصروف: <b>' + f2(ca.totalSpent) + '</b> | المتبقي: <b>' + f2(ca.remainingInHand) + '</b></div></div><table><thead><tr><th>رقم متسلسل</th><th>بيان الصرف</th><th>الرقم المتسلسل للفاتورة او الايصال</th><th>تاريخ الفاتورة أو الإيصال</th><th>المبلغ المصروف من الصندوق</th><th>الرصيد المتبقي</th><th>بند الصرف / دفتر C</th></tr></thead><tbody>' + (subRows || '<tr><td colspan="7">لا توجد بنود</td></tr>') + '</tbody></table></div>';
-    }).join("") : '<div style="font-size:12.5px;color:#64748b">لم يتم إغلاق أي سلفة بعد.</div>';
-
-    g("dedTb").innerHTML = DED_CATS.map(function (dc) {
-      var val = Number(deductions[dc.key]) || 0;
-      var pct = origRev > 0 ? ((val / origRev) * 100).toFixed(1) + "%" : "0.0%";
-      return '<tr><td><b>' + dc.no + '</b></td><td style="text-align:right"><b>' + esc(dc.label) + '</b></td><td><input type="number" step="0.1" data-dkey="' + esc(dc.key) + '" value="' + val + '" style="width:120px"></td><td><b>' + pct + '</b></td></tr>';
-    }).join("") + '<tr style="background:#fef3c7;font-weight:bold"><td colspan="2">مجموع الحسميات</td><td>' + f1(dedSum) + '</td><td>' + (origRev > 0 ? ((dedSum / origRev) * 100).toFixed(1) : "0.0") + '%</td></tr>';
-
-    var sp = {}; CATS.forEach(function (c) { sp[c] = 0; });
-    allExp.forEach(function (e) { sp[e.cat] = (sp[e.cat] || 0) + (Number(e.amt) || 0); });
-
-    var sb = 0, ss = 0, sc = 0;
-    g("budTb").innerHTML = CATS.map(function (c, i) {
-      var b = Number(budgets[c] || 0), s = Number(sp[c] || 0), cv = b - s;
-      var pct = origRev > 0 ? ((b / origRev) * 100).toFixed(1) + "%" : "0.0%";
-      sb += b; ss += s; sc += cv;
-      return '<tr><td>' + (i + 1) + '</td><td style="text-align:right"><b>' + esc(c) + '</b></td><td><input type="number" step="0.1" data-bcat="' + esc(c) + '" value="' + b + '" style="width:110px"></td><td>' + pct + '</td><td>' + f2(s) + '</td><td><b>' + f2(cv) + '</b></td></tr>';
-    }).join("") +
-      '<tr style="background:#e6eef6;font-weight:bold"><td colspan="2">مجموع المصروفات (1-19)</td><td>' + f1(sb) + '</td><td>' + (origRev > 0 ? ((sb / origRev) * 100).toFixed(1) : "0.0") + '%</td><td>' + f2(ss) + '</td><td>' + f2(sc) + '</td></tr>' +
-      '<tr style="background:#fef3c7;font-weight:bold"><td colspan="2">مجموع الحسميات (20-23)</td><td>' + f1(dedSum) + '</td><td>' + (origRev > 0 ? ((dedSum / origRev) * 100).toFixed(1) : "0.0") + '%</td><td>-</td><td>-</td></tr>';
-  }
-
-  function dlXls(name, tbl) {
-    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" lang="ar" dir="rtl"><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:6px;text-align:center;font-family:Tahoma,Arial,sans-serif;font-size:12pt}th{background:#d9d9d9;font-weight:bold}</style></head><body>' + tbl + '</body></html>';
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" }));
-    a.download = name;
-    a.click();
-    setMsg("تم تصدير " + name);
-  }
-
-  function exportAdvanceExcel() {
-    var expSum = expenses.reduce(function (s, e) { return s + (Number(e.amt) || 0); }, 0);
-    var avail = (Number(meta.checkAmt) || 0) + (Number(meta.carriedAmt) || 0);
     var rh = avail;
-    var bodyRows = expenses.map(function (e, i) {
-      rh -= Number(e.amt) || 0;
-      return '<tr><td>' + (i + 1) + '</td><td>' + esc(e.desc) + '</td><td>' + esc(e.invNo || "") + '</td><td>' + esc(e.date || "") + '</td><td>' + f2(e.amt) + '</td><td>' + f2(rh) + '</td><td>' + esc(e.cat) + '</td></tr>';
-    }).join("");
-    dlXls("كشف_إغلاق_سلفة_" + meta.sid + "_رقم_" + (meta.batchNo || 1) + ".xls",
-      '<table><thead><tr>' +
-      '<th>رقم متسلسل</th>' +
-      '<th>بيان الصرف</th>' +
-      '<th>الرقم المتسلسل للفاتورة او الايصال</th>' +
-      '<th>تاريخ الفاتورة أو الإيصال</th>' +
-      '<th>المبلغ المصروف من الصندوق</th>' +
-      '<th>الرصيد المتبقي</th>' +
-      '<th>بند الصرف / دفتر C</th>' +
-      '</tr></thead><tbody>' + bodyRows +
-      '<tr><td colspan="4"><b>المجموع</b></td><td><b>' + f2(expSum) + '</b></td><td><b>' + f2(avail - expSum) + '</b></td><td></td></tr>' +
-      '</tbody></table>'
-    );
+    el("expTb").innerHTML = expenses.length ? expenses.map(function(e,i){
+      rh -= e.amt;
+      return "<tr><td>"+(i+1)+"</td><td>"+esc(e.desc)+"</td><td><b>"+esc(e.inv)+"</b></td><td>"+esc(e.date)+"</td><td>"+f2(e.amt)+"</td><td><b>"+f2(rh)+"</b></td><td>"+esc(e.cat)+"</td><td class='np'><button type='button' class='btn warn sm' data-del-e='"+i+"'>حذف</button></td></tr>";
+    }).join("") : "<tr><td colspan='8'>لا توجد بنود مضافة</td></tr>";
   }
 
-  function exportAwardExcel() { var t = curTender(), rows = awardedRows(t); dlXls("قرار_إحالة_" + t.title + ".xls", '<table><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>المحل</th><th>سعر الوحدة</th><th>المجموع</th></tr>' + rows.map(function (r) { return '<tr><td>' + r.idx + '</td><td>' + esc(r.desc) + '</td><td>' + f2(r.qty) + '</td><td>' + esc(r.unit) + '</td><td>' + esc(r.winner) + '</td><td>' + f2(r.unitPrice) + '</td><td>' + f2(r.total) + '</td></tr>'; }).join("") + '</table>'); }
-  function exportOpinionExcel() { var t = curTender(), rows = awardedRows(t); dlXls("إبداء_رأي_" + t.title + ".xls", '<table><tr><th>الرقم</th><th>البيان</th><th>العدد</th><th>سعر الوحدة</th><th>المبلغ</th></tr>' + rows.map(function (r) { return '<tr><td>' + r.idx + '</td><td>' + esc(r.desc) + '</td><td>' + f2(r.qty) + '</td><td>' + f2(r.unitPrice) + '</td><td>' + f2(r.total) + '</td></tr>'; }).join("") + '</table>'); }
-  function exportVendorDocExcel(mode) { var t = curTender(), vn = g("docVendorSelect").value || selVendor, vRows = awardedRows(t).filter(function (r) { return r.winner === vn; }); dlXls((mode === "voucher" ? "إذن_صرف_" : "أمر_توريد_") + vn + ".xls", '<table><tr><th>م</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>المجموع</th></tr>' + vRows.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.desc) + '</td><td>' + f2(r.qty) + '</td><td>' + esc(r.unit) + '</td><td>' + f2(r.unitPrice) + '</td><td>' + f2(r.total) + '</td></tr>'; }).join("") + '</table>'); }
-  function exportJson() { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(getFullPayload(), null, 2)], { type: "application/json" })); a.download = "finance_" + meta.sid + ".json"; a.click(); setMsg("تم تصدير نسخة JSON"); }
+  function exportXls(filename, tableHtml){
+    var docHtml = "<html xmlns:x='urn:schemas-microsoft-com:office:excel' lang='ar' dir='rtl'><head><meta charset='utf-8'><style>table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:6px;text-align:center}th{background:#d9d9d9}</style></head><body>"+tableHtml+"</body></html>";
+    var blob = new Blob(["\uFEFF"+docHtml], {type:"application/vnd.ms-excel;charset=utf-8;"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    msg("تم تصدير " + filename);
+  }
 
-  document.addEventListener("click", function (ev) {
-    var btn = ev.target.closest("[data-act], [data-tab], [data-del-exp], [data-del-vendor], [data-del-item], [data-del-voucher]");
-    if (!btn) return;
-    if (btn.hasAttribute("data-tab")) { openFinTab(Number(btn.getAttribute("data-tab"))); return; }
-    if (btn.hasAttribute("data-del-exp")) { delExpense(btn.getAttribute("data-del-exp")); return; }
-    if (btn.hasAttribute("data-del-vendor")) { delVendor(btn.getAttribute("data-del-vendor")); return; }
-    if (btn.hasAttribute("data-del-item")) { delTenderItem(btn.getAttribute("data-del-item")); return; }
-    if (btn.hasAttribute("data-del-voucher")) { delVoucher(btn.getAttribute("data-del-voucher")); return; }
+  el("btnLogin").onclick = function(){
+    var em = (el("inEmail").value||"").trim();
+    var pw = el("inPass").value||"";
+    if(!em || !pw) return msg("⚠️ أدخلي البريد الإلكتروني وكلمة السر أولاً");
+    sid = (el("inSid").value||"26111148").trim();
+    el("inEmail").value = "";
+    el("inPass").value = "";
+    loadState();
+    el("loginView").style.display = "none";
+    el("mainView").style.display = "block";
+    if(!el("tDate").value) el("tDate").value = new Date().toISOString().slice(0,10);
+    if(!el("eDate").value) el("eDate").value = new Date().toISOString().slice(0,10);
+    render();
+    msg("✅ تم الدخول بنجاح إلى السجل المالي");
+  };
 
-    var act = btn.getAttribute("data-act");
-    if (act === "tabIn") switchAuthTab("in");
-    else if (act === "tabUp") switchAuthTab("up");
-    else if (act === "login") doLogin();
-    else if (act === "register") doRegister();
-    else if (act === "logout") doLogout();
-    else if (act === "home") goFinHome();
-    else if (act === "sync") { saveAllData(); renderAll(); setMsg("تم حفظ البيانات وتحديث العرض"); }
-    else if (act === "newTender") createNewTender();
-    else if (act === "delTender") deleteCurrentTender();
-    else if (act === "saveTenderMeta") saveTenderMeta();
-    else if (act === "addVendor") addVendorToTender();
-    else if (act === "addTenderItem") addTenderItem();
-    else if (act === "expAward") exportAwardExcel();
-    else if (act === "expOpinion") exportOpinionExcel();
-    else if (act === "expOrder") exportVendorDocExcel("order");
-    else if (act === "expVoucher") exportVendorDocExcel("voucher");
-    else if (act === "issueVoucher") issueVoucher();
-    else if (act === "resetPool") resetPool();
-    else if (act === "saveAdvBase") saveAdvanceBase();
-    else if (act === "closeAdvNew") closeAndStartNewAdvance();
-    else if (act === "expAdv") exportAdvanceExcel();
-    else if (act === "addExp") addExpenseItem();
-    else if (act === "saveRev") saveRevenues();
-    else if (act === "saveDed") saveDeductions();
-    else if (act === "saveBud") saveBudgets();
-    else if (act === "saveSettings") saveSettings();
-    else if (act === "exportJson") exportJson();
-    else if (act === "print") window.print();
+  el("btnLogout").onclick = function(){
+    saveState();
+    el("mainView").style.display = "none";
+    el("loginView").style.display = "block";
+    msg("تم الخروج وحفظ البيانات");
+  };
+
+  el("btnSaveAll").onclick = function(){
+    checkAmt = Number(el("chkAmt").value)||0;
+    carriedAmt = Number(el("carAmt").value)||0;
+    saveState();
+    render();
+    msg("✅ تم حفظ جميع البيانات");
+  };
+
+  el("tab1").onclick = function(){ showSec(1); };
+  el("tab2").onclick = function(){ showSec(2); };
+  el("tab3").onclick = function(){ showSec(3); };
+  el("tab4").onclick = function(){ showSec(4); };
+  el("tab5").onclick = function(){ showSec(5); };
+
+  el("btnAddTenderRow").onclick = function(){
+    var desc = (el("iDesc").value||"").trim();
+    var vendor = (el("vName").value||"").trim() || "محل عام";
+    var qty = Number(el("iQty").value)||0;
+    var price = Number(el("iPrice").value)||0;
+    if(!desc || qty<=0) return msg("⚠️ أدخلي وصف البند والكمية");
+    tenderRows.push({desc:desc, vendor:vendor, qty:qty, price:price});
+    el("iDesc").value = "";
+    el("iPrice").value = "0";
+    saveState(); render();
+    msg("✅ تمت إضافة البند إلى المناقصة");
+  };
+
+  el("btnExpTenderXls").onclick = function(){
+    var rowsHtml = tenderRows.map(function(r,i){
+      return "<tr><td>"+(i+1)+"</td><td>"+esc(r.desc)+"</td><td>"+esc(r.vendor)+"</td><td>"+f2(r.qty)+"</td><td>"+f2(r.price)+"</td><td>"+f2(r.qty*r.price)+"</td></tr>";
+    }).join("");
+    exportXls("مناقصة_"+sid+".xls", "<table><tr><th>م</th><th>البيان</th><th>المحل</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>"+rowsHtml+"</table>");
+  };
+
+  el("btnAddVoucher").onclick = function(){
+    var amt = Number(el("vouAmt").value)||0;
+    if(amt<=0) return msg("⚠️ أدخلي مبلغ الصرف");
+    vouchers.push({no:el("vouNo").value, amt:amt});
+    el("vouAmt").value = "0";
+    saveState(); render();
+    msg("✅ تم اعتماد إذن الصرف");
+  };
+
+  el("btnExpAwardXls").onclick = function(){
+    var rowsHtml = tenderRows.map(function(r,i){
+      return "<tr><td>"+(i+1)+"</td><td>"+esc(r.desc)+"</td><td>"+esc(r.vendor)+"</td><td>"+f2(r.qty)+"</td><td>"+f2(r.price)+"</td><td>"+f2(r.qty*r.price)+"</td></tr>";
+    }).join("");
+    exportXls("قرار_إحالة_"+sid+".xls", "<table><tr><th>م</th><th>البيان</th><th>المحل</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr>"+rowsHtml+"</table>");
+  };
+
+  el("btnExpOrderXls").onclick = function(){
+    exportXls("أمر_توريد_"+sid+".xls", "<table><tr><th>رقم الأمر</th><th>رقم الإذن</th><th>إجمالي الأذون</th></tr><tr><td>"+esc(el("ordNo").value)+"</td><td>"+esc(el("vouNo").value)+"</td><td>"+f2(vouchers.reduce(function(a,b){return a+b.amt;},0))+"</td></tr></table>");
+  };
+
+  el("btnAddExp").onclick = function(){
+    checkAmt = Number(el("chkAmt").value)||0;
+    carriedAmt = Number(el("carAmt").value)||0;
+    var amt = Number(el("eAmt").value)||0;
+    if(amt<=0) return msg("⚠️ أدخلي المبلغ المصروف أولاً");
+    var inv = (el("eInv").value||"").trim() || String(nextInv);
+    var parsed = parseInt(inv, 10);
+    if(!isNaN(parsed)) nextInv = parsed + 1;
+    expenses.push({
+      desc: (el("eDesc").value||"").trim() || ("صرف: "+el("eCat").value),
+      inv: inv,
+      date: el("eDate").value || "",
+      amt: amt,
+      cat: el("eCat").value
+    });
+    el("eDesc").value = "";
+    el("eAmt").value = "0";
+    saveState(); render();
+    msg("✅ تمت إضافة الفاتورة رقم " + inv + " وحفظها");
+  };
+
+  el("btnCloseAdv").onclick = function(){
+    checkAmt = Number(el("chkAmt").value)||0;
+    carriedAmt = Number(el("carAmt").value)||0;
+    var avail = checkAmt + carriedAmt;
+    var eSum = expenses.reduce(function(a,b){return a+b.amt;},0);
+    carriedAmt = avail - eSum;
+    batchNo += 1;
+    expenses = [];
+    el("carAmt").value = f2(carriedAmt);
+    saveState(); render();
+    msg("✅ تم إغلاق السلفة وفتح سلفة جديدة رقم " + batchNo);
+  };
+
+  el("btnExpAdvXls").onclick = function(){
+    checkAmt = Number(el("chkAmt").value)||0;
+    carriedAmt = Number(el("carAmt").value)||0;
+    var rh = checkAmt + carriedAmt;
+    var eSum = expenses.reduce(function(a,b){return a+b.amt;},0);
+    var rowsHtml = expenses.map(function(e,i){
+      rh -= e.amt;
+      return "<tr><td>"+(i+1)+"</td><td>"+esc(e.desc)+"</td><td>"+esc(e.inv)+"</td><td>"+esc(e.date)+"</td><td>"+f2(e.amt)+"</td><td>"+f2(rh)+"</td><td>"+esc(e.cat)+"</td></tr>";
+    }).join("");
+    exportXls("كشف_إغلاق_سلفة_"+sid+"_رقم_"+batchNo+".xls",
+      "<table><thead><tr>"+
+      "<th>رقم متسلسل</th>"+
+      "<th>بيان الصرف</th>"+
+      "<th>الرقم المتسلسل للفاتورة او الايصال</th>"+
+      "<th>تاريخ الفاتورة أو الإيصال</th>"+
+      "<th>المبلغ المصروف من الصندوق</th>"+
+      "<th>الرصيد المتبقي</th>"+
+      "<th>بند الصرف / دفتر C</th>"+
+      "</tr></thead><tbody>"+rowsHtml+
+      "<tr><td colspan='4'><b>المجموع</b></td><td><b>"+f2(eSum)+"</b></td><td><b>"+f2((checkAmt+carriedAmt)-eSum)+"</b></td><td></td></tr>"+
+      "</tbody></table>"
+    );
+  };
+
+  el("btnSaveSet").onclick = function(){
+    schoolName = (el("sName").value||"").trim() || schoolName;
+    dirName = (el("sDir").value||"").trim() || dirName;
+    saveState(); render();
+    msg("✅ تم حفظ الإعدادات");
+  };
+
+  el("btnPrint2").onclick = function(){ window.print(); };
+  el("btnPrint3").onclick = function(){ window.print(); };
+  el("btnPrint4").onclick = function(){ window.print(); };
+
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(!t) return;
+    if(t.hasAttribute("data-del-t")){
+      tenderRows.splice(Number(t.getAttribute("data-del-t")), 1);
+      saveState(); render();
+    } else if(t.hasAttribute("data-del-e")){
+      expenses.splice(Number(t.getAttribute("data-del-e")), 1);
+      saveState(); render();
+    }
   });
-
-  document.addEventListener("change", function (ev) {
-    var el = ev.target;
-    if (!el) return;
-    if (el.id === "tenderSelect") onTenderChange();
-    else if (el.id === "docVendorSelect") onDocVendorChange();
-    else if (el.hasAttribute("data-win-id")) setWinner(el.getAttribute("data-win-id"), el.value);
-  });
-
-  document.addEventListener("input", function (ev) {
-    var el = ev.target;
-    if (!el) return;
-    if (el.id === "sigAward1" || el.id === "sigAward2" || el.id === "sigAwardSpec" || el.id === "sigAwardPrin") syncSigs();
-  });
-
-  clearCredentialInputs();
 })();
+</script>
+</body>
+</html>
