@@ -179,6 +179,25 @@
     #moe004FormSheet > div:last-child > div:last-child{flex:0.85!important;min-width:0!important;font-size:8.5pt!important}
     #moe004FormSheet > div:last-child > div:last-child > div:last-child{margin-top:6px!important;line-height:1.45!important}
   }
+
+  .order-landscape-sheet{
+    width:100%;
+    max-width:100%;
+    min-width:980px;
+    overflow-x:auto;
+    background:#fff;
+  }
+  @media print{
+    body.print-only-order #orderDocSheet{
+      width:100%!important;
+      max-width:100%!important;
+      border:1px solid #334155!important;
+      padding:6px 8px!important;
+      page-break-inside:avoid!important;
+      break-inside:avoid!important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -402,7 +421,7 @@
           <button type="button" class="btn s btn-print" style="background:#334155">🖨️ طباعة الاثنين</button>
         </div>
       </div>
-      <div class="alert-info" id="cumulativeBalanceInfo"></div>
+      <div class="alert-info np" id="cumulativeBalanceInfo" style="display:none"></div>
       <div class="g np" style="margin-bottom:10px">
         <label>رقم أمر الشراء<input id="vOrderNo" placeholder="50/2026"></label>
         <label>رقم إذن الصرف (MOE-002)<input id="vVoucherNo" placeholder="18/2026"></label>
@@ -417,7 +436,7 @@
         <button type="button" id="btnIssueVoucher" class="btn g2">✅ اعتماد إذن الصرف وخصمه تراكمياً</button>
         <button type="button" id="btnResetPool" class="btn m2 s">↺ إعادة ضبط الرصيد التراكمي</button>
       </div>
-      <div id="orderDocSheet" class="doc-sheet"></div>
+      <div id="orderDocSheet" class="doc-sheet order-landscape-sheet"></div>
       <div id="voucherDocSheet" class="standalone-a4-page" style="margin-top:16px"></div>
       <div style="margin-top:14px">
         <h4 style="margin:0 0 8px;color:#1e3a5f">📜 سجل أذون الصرف التراكمية</h4>
@@ -479,7 +498,7 @@
     </div>
 
     <div class="box" id="moe004FormSheet">
-      <div class="moe-top-sheet-header">
+      <div class="moe-top-sheet-header" style="margin-top:0">
         <div class="doc-head">
           <div class="doc-head-right">
             <div><b>دولة فلسطين</b></div>
@@ -1581,14 +1600,17 @@
 
     var t = getTotals();
     var paidVouchers = (td.vouchers || []).reduce(function(s, vc){ return s + (Number(vc.amt)||0); }, 0);
-    var cumRem = Math.max(0, t.advPool - paidVouchers);
+    var cumRem = Math.max(0, t.revTotal - paidVouchers);
 
     if(g("cumulativeBalanceInfo")){
+      var vAmtNow = Number(g("vPayAmt") && g("vPayAmt").value) || 0;
+      var smallHint = (vAmtNow > 0 && vAmtNow < 1500) ? "مبلغ المحل أقل من 1500 شيكل (يمكن صرفه من الشيك عند الرغبة، أو بشيك مستقل يُخصم من الإيرادات)" : "كل إذن صرف يتطلب شيكاً خاصاً به ويُخصم من الإيرادات (لا يُخصم من قيمة الشيك)";
       g("cumulativeBalanceInfo").textContent =
         "بند المناقصة الحالي: " + (td.budgetCat || "---") +
-        " | إجمالي رصيد السلفة المتاح: " + f2(t.advPool) + " شيكل" +
-        " | مجموع أذون الصرف المعتمدة: " + f2(paidVouchers) + " شيكل" +
-        " | الرصيد التراكمي المتبقي: " + f2(cumRem) + " شيكل";
+        " | إجمالي الإيرادات: " + f2(t.revTotal) + " شيكل" +
+        " | مجموع أذون الصرف: " + f2(paidVouchers) + " شيكل" +
+        " | المتبقي من الإيرادات: " + f2(cumRem) + " شيكل" +
+        " | " + smallHint;
     }
 
     var activeV = selVendor || "غير محدد";
@@ -1644,6 +1666,10 @@
       var vBankName = (matchedVendorObj && matchedVendorObj.bankName) || "";
       var vBranchNo = (matchedVendorObj && matchedVendorObj.branchNo) || "";
       var vBranchAddr = (matchedVendorObj && matchedVendorObj.branchAddr) || "";
+      var isSmallAmt = effectivePayAmt > 0 && effectivePayAmt < 1500;
+      var chequeFundingRuleNote = isSmallAmt
+        ? "مبلغ المحل أقل من 1500 شيكل (يمكن صرفه من الشيك عند الرغبة، أو بشيك مستقل يُخصم من الإيرادات)"
+        : "يتطلب شيكاً خاصاً به يُخصم من الإيرادات (ولا يُصرف من قيمة شيك السلفة)";
 
       g("orderDocSheet").innerHTML =
         '<div class="moe002-card">' +
@@ -1762,7 +1788,7 @@
     }
 
     if(g("voucherDocSheet")){
-      var fromAcct = vDoc.fromAcct || "البنك";
+      var fromAcct = vDoc.fromAcct || "الإيرادات";
       var notesTxt = vDoc.notes || (td.title || effectiveFromItem || "صرف مستحقات مورد");
 
       var idBoxesHtml = "";
@@ -1777,12 +1803,13 @@
         taxBoxesHtml += '<span class="moe002-id-box" style="width:20px;height:22px">' + esc(ch) + '</span>';
       }
 
+      var revAvailable = Math.max(0, t.revTotal - paidVouchers);
       var bankBefore = Math.max(0, t.netBudget);
       var bankAfter = (fromAcct.indexOf("بنك") !== -1 || fromAcct.indexOf("البنك") !== -1) ? Math.max(0, bankBefore - effectivePayAmt) : bankBefore;
       var cashBefore = Math.max(0, t.advPool);
-      var cashAfter = (fromAcct.indexOf("صندوق") !== -1 || fromAcct.indexOf("الصندوق") !== -1) ? Math.max(0, cashBefore - effectivePayAmt) : cashBefore;
+      var cashAfter = cashBefore;
 
-      // يبدأ إذن الصرف مباشرة بالترويسة دون أي عنصر يسبقها
+      // يبدأ إذن الصرف مباشرة بالترويسة دون أي معلومات فوقها
       g("voucherDocSheet").innerHTML =
         '<div class="moe002-card">' +
           '<div class="doc-head" style="border-bottom:1.5px solid #334155;margin-top:0">' +
@@ -2375,11 +2402,11 @@
       setMsg("📊 تم تصدير نموذج إبداء الرأي الفني إلى ملف");
     });
 
-    if(g("btnPrintOrderOnly")) g("btnPrintOrderOnly").addEventListener("click", function(){
+    if(g("btnPrintOrderOnly")) g("btnPrintOrderOnly").addEventListener("click", function(){ var st = document.getElementById("dynLandscapeStyle"); if(!st){ st = document.createElement("style"); st.id = "dynLandscapeStyle"; document.head.appendChild(st); } st.textContent = "@media print { @page { size: A4 landscape; margin: 6mm; } }";
       document.body.classList.remove("print-only-opinion", "print-only-award", "print-only-voucher");
       document.body.classList.add("print-only-order");
       window.print();
-      setTimeout(function(){ document.body.classList.remove("print-only-order"); }, 500);
+      setTimeout(function(){ document.body.classList.remove("print-only-order"); var st = document.getElementById("dynLandscapeStyle"); if(st) st.textContent = ""; }, 500);
     });
 
     if(g("btnPrintVoucherOnly")) g("btnPrintVoucherOnly").addEventListener("click", function(){
@@ -2421,7 +2448,7 @@
       if(amt <= 0) return setMsg("⚠️ أدخل مبلغ صرف أكبر من صفر");
       var t = getTotals();
       var prevPaid = (td.vouchers||[]).reduce(function(s,x){ return s + (Number(x.amt)||0); }, 0);
-      var remAfter = Math.max(0, t.advPool - prevPaid - amt);
+      var remAfter = Math.max(0, t.revTotal - prevPaid - amt);
       vDoc.orderNo = (g("vOrderNo").value || vDoc.orderNo || "").trim();
       vDoc.voucherNo = (g("vVoucherNo").value || vDoc.voucherNo || "").trim();
       vDoc.docDate = g("vDocDate").value || vDoc.docDate || td.date || meta.date;
