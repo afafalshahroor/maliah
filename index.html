@@ -234,25 +234,25 @@
 <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 <div id="loginBox">
   <h2 style="margin:0 0 6px;color:#1e3a5f;text-align:center">💼 السجل المالي والمناقصات المدرسية</h2>
-  <p style="margin:0 0 12px;font-size:12px;color:#475569;text-align:center">حساب موحّد بالرقم الوطني وكلمة السر مع دعم المزامنة السحابية والملفات (JSON)</p>
+  <p style="margin:0 0 12px;font-size:12px;color:#475569;text-align:center">حساب خاص بكل مدرسة بالرقم الوطني وكلمة سر مستقلة مع دعم المزامنة السحابية والملفات (JSON)</p>
 
   <div class="alert-info" style="margin-bottom:14px;line-height:1.65">
     <b>💡 دليل سريع لأي مستخدم جديد:</b><br>
-    1. عند الفتح لأول مرة، اضغط على <b>«ضبط / إنشاء كلمة السر الموحّدة»</b> وأدخل الرقم الوطني واسم المدرسة وكلمة سر.<br>
+    1. عند الفتح لأول مرة، اضغط على <b>«ضبط / إنشاء كلمة سر المدرسة»</b> وأدخل الرقم الوطني واسم المدرسة وكلمة سر.<br>
     2. بعد الدخول، يمكنك ربط <b>رابط المزامنة السحابية</b> من تبويب «الإعدادات والمزامنة» لمزامنة البيانات بين الأجهزة، أو استخدام <b>تصدير/استيراد JSON</b> لنقل البيانات يدوياً لأي جهاز آخر.
   </div>
 
   <div class="auth-tabs">
     <button type="button" id="tabSignIn" class="active">تسجيل الدخول</button>
-    <button type="button" id="tabSignUp">ضبط / إنشاء كلمة السر الموحّدة</button>
+    <button type="button" id="tabSignUp">ضبط / إنشاء كلمة سر المدرسة</button>
   </div>
 
   <div id="signInForm">
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
       <input id="lSid" inputmode="numeric" value="26111148" autocomplete="off">
     </label>
-    <label style="margin-bottom:14px">كلمة السر الموحّدة
-      <input id="lPw" type="password" autocomplete="new-password" value="" placeholder="أدخل كلمة السر الموحّدة">
+    <label style="margin-bottom:14px">كلمة سر المدرسة
+      <input id="lPw" type="password" autocomplete="new-password" value="" placeholder="أدخل كلمة سر المدرسة">
     </label>
     <button type="button" id="btnDoLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
   </div>
@@ -264,10 +264,10 @@
     <label style="margin-bottom:10px">اسم المدرسة
       <input id="rSchoolName" value="ياسر عمرو الثانوية للبنات" autocomplete="off">
     </label>
-    <label style="margin-bottom:14px">كلمة السر الموحّدة (4 أحرف أو أرقام على الأقل)
-      <input id="rPw" type="password" autocomplete="new-password" value="" placeholder="اختر كلمة سر موحّدة للبيت والمدرسة">
+    <label style="margin-bottom:14px">كلمة سر المدرسة (4 أحرف أو أرقام على الأقل)
+      <input id="rPw" type="password" autocomplete="new-password" value="" placeholder="اختر كلمة سر خاصة بهذه المدرسة">
     </label>
-    <button type="button" id="btnDoRegister" class="btn g2" style="width:100%">حفظ كلمة السر وفتح السجل المالي</button>
+    <button type="button" id="btnDoRegister" class="btn g2" style="width:100%">حفظ كلمة السر وفتح حساب المدرسة</button>
   </div>
 
   <div class="prep-credit">إعداد: عفاف الشحرور</div>
@@ -457,8 +457,14 @@
       <div class="g np" style="margin-bottom:10px">
         <label>نوع إذن الصرف
           <select id="vVoucherType">
-            <option value="beneficiary">إذن صرف لمستفيد / أكثر من مستفيد (MOE-002)</option>
-            <option value="cashbox">سحب من البنك لتغذية الصندوق (MOE-001)</option>
+            <option value="beneficiary">إذن صرف لمستفيد أو أكثر من مستفيد (MOE-002)</option>
+            <option value="cashbox">إذن صرف للصندوق — سحب من البنك لتغذية الصندوق (MOE-001)</option>
+          </select>
+        </label>
+        <label>نطاق المستفيدين في الإذن
+          <select id="vScopeMode">
+            <option value="all_awarded">أكثر من مستفيد (جميع المستفيدين الراسيين معاً)</option>
+            <option value="single">مستفيد واحد محدد فقط</option>
           </select>
         </label>
         <label>رقم أمر الشراء<input id="vOrderNo" placeholder="50/2026"></label>
@@ -472,6 +478,7 @@
       </div>
       <div class="np" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" id="btnIssueVoucher" class="btn g2">✅ اعتماد إذن الصرف وخصمه تراكمياً</button>
+        <button type="button" id="btnIssueAllAwardedVouchers" class="btn b2">🧾 اعتماد إذن صرف لجميع المستفيدين الراسيين (الكل)</button>
         <button type="button" id="btnResetPool" class="btn m2 s">↺ إعادة ضبط الرصيد التراكمي</button>
       </div>
       <div id="orderDocSheet" class="doc-sheet order-landscape-sheet"></div>
@@ -652,7 +659,7 @@
       <div class="g">
         <label>اسم المدرسة<input id="snSet"></label>
         <label>المديرية<input id="dirArSet"></label>
-        <label>الرقم الوطني للحساب الموحّد<input id="sidSet" disabled></label>
+        <label>الرقم الوطني للمدرسة<input id="sidSet" disabled></label>
       </div>
       <div style="margin-top:14px">
         <label>رابط المزامنة السحابية المشتركة (Firebase Realtime Database URL مثال: https://your-project.firebaseio.com)
@@ -669,7 +676,7 @@
     </div>
 
     <div class="box" style="margin-top:14px">
-      <h3 style="margin-top:0;color:#1e3a5f">🔐 تغيير كلمة السر الموحّدة للحساب</h3>
+      <h3 style="margin-top:0;color:#1e3a5f">🔐 تغيير كلمة سر المدرسة للحساب</h3>
       <div class="g">
         <label>كلمة السر الجديدة (4 أحرف أو أرقام على الأقل)
           <input id="newPwInput" type="password" autocomplete="new-password" placeholder="أدخل كلمة السر الجديدة">
@@ -685,7 +692,7 @@
   </div>
 </div>
 
-<div id="msgBar">السجل مقفل — أدخل الرقم الوطني وكلمة السر الموحّدة للدخول</div>
+<div id="msgBar">السجل مقفل — أدخل الرقم الوطني وكلمة سر المدرسة للدخول</div>
 
 <script>
 (function(){
@@ -1064,19 +1071,19 @@
     g("signInForm").style.display = mode==="in"?"block":"none";
     g("signUpForm").style.display = mode==="up"?"block":"none";
     clearCredentialInputs();
-    setMsg(mode==="up"?"ضبط كلمة السر الموحّدة للحساب":"تسجيل الدخول بالرقم الوطني وكلمة السر الموحّدة");
+    setMsg(mode==="up"?"ضبط كلمة سر المدرسة للحساب":"تسجيل الدخول بالرقم الوطني وكلمة سر المدرسة");
   }
 
   function doLogin(){
     var sid = (g("lSid").value||"26111148").trim();
     var pw = g("lPw").value || "";
     if(!sid) return setMsg("⚠️ يرجى إدخال الرقم الوطني للمدرسة");
-    if(!pw) return setMsg("⚠️ يرجى إدخال كلمة السر الموحّدة للدخول");
+    if(!pw) return setMsg("⚠️ يرجى إدخال كلمة سر المدرسة للدخول");
     var pwKey = "school_pw_2627_" + sid;
     var savedHash = localStorage.getItem(pwKey);
     var enteredHash = simpleHash(sid + "::" + pw);
     if(savedHash && savedHash !== enteredHash){
-      return setMsg("⛔ كلمة السر الموحّدة غير صحيحة لهذا الرقم الوطني");
+      return setMsg("⛔ كلمة سر المدرسة غير صحيحة لهذا الرقم الوطني");
     }
     if(!savedHash){
       localStorage.setItem(pwKey, enteredHash);
@@ -1098,7 +1105,7 @@
     clearCredentialInputs();
     enterSchool(sid, sn, "");
     saveLocal();
-    setMsg("✅ تم حفظ كلمة السر الموحّدة وفتح الحساب المالي للمدرسة رقم " + sid);
+    setMsg("✅ تم حفظ كلمة سر المدرسة وفتح الحساب المالي للمدرسة رقم " + sid);
   }
 
   function doLogout(){
@@ -1106,7 +1113,7 @@
     clearCredentialInputs();
     g("appShell").style.display = "none";
     g("loginBox").style.display = "block";
-    setMsg("السجل مقفل — أدخل الرقم الوطني وكلمة السر الموحّدة للدخول");
+    setMsg("السجل مقفل — أدخل الرقم الوطني وكلمة سر المدرسة للدخول");
   }
 
   function enterSchool(sid, sn, newCloudUrl){
@@ -1115,6 +1122,7 @@
     authKey = sid;
     meta.sid = sid;
     if(sn && sn.trim()) meta.sn = sn.trim();
+    else meta.sn = "مدرسة رقم " + sid;
 
     try{
       var raw = localStorage.getItem(storeKey);
@@ -1181,7 +1189,7 @@
     var t = getTotals();
     if(g("hs")) g("hs").textContent = "💼 " + (meta.sn || "السجل المالي") + " (" + meta.sid + ")";
     if(g("dashSchoolTitle")) g("dashSchoolTitle").textContent = (meta.sn || "المدرسة") + " — العام الدراسي " + (meta.year || "2026/2027");
-    if(g("dashEmailBadge")) g("dashEmailBadge").textContent = "الحساب الموحّد | الرقم الوطني: " + meta.sid + (cloudUrl ? " | مزامنة سحابية مفعّلة" : " | تخزين محلي + JSON");
+    if(g("dashEmailBadge")) g("dashEmailBadge").textContent = "حساب المدرسة المستقل | الرقم الوطني: " + meta.sid + (cloudUrl ? " | مزامنة سحابية مفعّلة" : " | تخزين محلي + JSON");
     if(g("dashQuickStats")) g("dashQuickStats").textContent = "متبقي السلفة: " + f2(t.remAdv) + " شيكل | صافي الموازنة: " + f2(t.netBudget) + " شيكل";
   }
 
@@ -1834,6 +1842,27 @@
 
     if(g("voucherDocSheet")){
       var vType = (g("vVoucherType") && g("vVoucherType").value) || vDoc.voucherType || "beneficiary";
+      if(g("vVoucherType") && g("vVoucherType").value !== vType) g("vVoucherType").value = vType;
+      var scopeMode = (g("vScopeMode") && g("vScopeMode").value) || vDoc.scopeMode || "all_awarded";
+      if(g("vScopeMode") && g("vScopeMode").value !== scopeMode) g("vScopeMode").value = scopeMode;
+
+      var allAwardedTotal = 0;
+      awardedVendors.forEach(function(vn){
+        allAwardedTotal += getVendorAwardedItems(td, vn).reduce(function(s, it){ return s + it.tot; }, 0);
+      });
+
+      var cashboxAmt = (vDoc.payAmt !== null && vDoc.payAmt !== undefined && Number(vDoc.payAmt) > 0)
+        ? Number(vDoc.payAmt)
+        : (Number(meta.checkAmt) > 0 ? Number(meta.checkAmt) : (allAwardedTotal > 0 ? allAwardedTotal : effectivePayAmt));
+
+      var activeVoucherAmt = (vType === "cashbox")
+        ? cashboxAmt
+        : (scopeMode === "all_awarded" && awardedVendors.length > 0 ? allAwardedTotal : effectivePayAmt);
+
+      if(g("vPayAmt") && document.activeElement !== g("vPayAmt")){
+        g("vPayAmt").value = f2(activeVoucherAmt);
+      }
+
       var fromAcct = vDoc.fromAcct || (vType === "cashbox" ? "البنك" : "الإيرادات");
       var notesTxt = vDoc.notes || (td.title || effectiveFromItem || "");
 
@@ -1845,9 +1874,9 @@
       idBoxesHtml += '<span class="moe002-id-box dark"></span>';
 
       var bankBefore = Math.max(0, t.netBudget);
-      var bankAfter = Math.max(0, bankBefore - effectivePayAmt);
+      var bankAfter = Math.max(0, bankBefore - activeVoucherAmt);
       var cashBefore = Math.max(0, t.advPool);
-      var cashAfter = (vType === "cashbox") ? (cashBefore + effectivePayAmt) : cashBefore;
+      var cashAfter = (vType === "cashbox") ? (cashBefore + activeVoucherAmt) : cashBefore;
 
       if(vType === "cashbox"){
         g("voucherDocSheet").innerHTML =
@@ -1898,12 +1927,12 @@
                   '<th style="width:15%">إلى حساب</th>' +
                   '<th style="width:27%">الصندوق (اليد)</th>' +
                   '<th style="width:12%">المبلغ</th>' +
-                  '<th style="width:14%">' + (effectivePayAmt > 0 ? f2(effectivePayAmt) : '0.00') + '</th>' +
+                  '<th style="width:14%">' + (cashboxAmt > 0 ? f2(cashboxAmt) : '0.00') + '</th>' +
                 '</tr>' +
               '</thead>' +
             '</table>' +
             '<div class="moe002-words-bar">' +
-              'المبلغ كتابةً : <span style="font-weight:normal">' + esc(toWords(effectivePayAmt)) + '</span>' +
+              'المبلغ كتابةً : <span style="font-weight:normal">' + esc(toWords(cashboxAmt)) + '</span>' +
             '</div>' +
             '<div class="moe002-mid-grid" style="justify-content:flex-end">' +
               '<table class="moe002-bal-tbl">' +
@@ -1934,18 +1963,17 @@
           '</div>';
       } else {
         var benRows = [];
-        if(awardedVendors.length > 1){
+        if(scopeMode === "all_awarded" && awardedVendors.length > 0){
           awardedVendors.forEach(function(vn){
             var vObj = (td.vendors || []).find(function(x){ return x.name === vn; });
             var vTax = (vObj && vObj.tax) || "";
             var vItemsList = getVendorAwardedItems(td, vn);
             var vAmt = vItemsList.reduce(function(s, it){ return s + it.tot; }, 0);
-            var vNote = vItemsList.map(function(it){ return it.desc + (it.qty ? (" (" + f2(it.qty) + ")") : ""); }).join("، ");
             benRows.push({
               name: vn,
               tax: vTax,
               amt: vAmt,
-              note: vNote
+              note: ""
             });
           });
         } else {
@@ -2021,7 +2049,7 @@
             '</div>' +
             '<div class="moe002-sub-title">' +
               '<div>إذن صرف من إيرادات المدرسة</div>' +
-              '<div>صرف لمستفيد</div>' +
+              '<div>' + (scopeMode === "all_awarded" && benRows.length > 1 ? 'صرف لأكثر من مستفيد' : 'صرف لمستفيد') + '</div>' +
             '</div>' +
             '<div class="moe002-letter">' +
               '<div style="font-weight:bold">حضرة السيد مدير عام التربية و التعليم المحترم</div>' +
@@ -2456,7 +2484,7 @@
     ["sigAward1","sigAward2","sigAwardSpec","sigAwardPrin"].forEach(function(id, pos){
       var el = g(id);
       if(!el) return;
-      el.addEventListener("input", function(){
+      ["input","change"].forEach(function(evName){ el.addEventListener(evName, function(){
         if(pos===0) sigs.m1 = el.value;
         if(pos===1) sigs.m2 = el.value;
         if(pos===2) sigs.spec = el.value;
@@ -2580,7 +2608,7 @@
       renderOrderAndVoucherTab();
     });
 
-    ["vPayAmt","vFromAcct","vFromItem","vNotes","vTaxNo","vOrderNo","vVoucherNo","vDocDate","vVoucherType"].forEach(function(id){
+    ["vPayAmt","vFromAcct","vFromItem","vNotes","vTaxNo","vOrderNo","vVoucherNo","vDocDate","vVoucherType","vScopeMode"].forEach(function(id){
       var el = g(id);
       if(!el) return;
       el.addEventListener("input", function(){
@@ -2595,8 +2623,10 @@
         if(id === "vOrderNo") vDoc.orderNo = el.value;
         if(id === "vVoucherNo") vDoc.voucherNo = el.value;
         if(id === "vDocDate") vDoc.docDate = el.value;
-        if(id === "vVoucherType") vDoc.voucherType = el.value;
+        if(id === "vVoucherType"){ vDoc.voucherType = el.value; if(el.value === "cashbox" && !vDoc.fromAcct) vDoc.fromAcct = "البنك"; }
+        if(id === "vScopeMode") vDoc.scopeMode = el.value;
         renderOrderAndVoucherTab();
+      });
       });
     });
 
@@ -2632,7 +2662,54 @@
       setMsg("✅ تم اعتماد إذن الصرف الخاص بالمحل (" + vName + ") وخصمه تراكمياً");
     });
 
-    if(g("btnResetPool")) g("btnResetPool").addEventListener("click", function(){
+    if(g("btnIssueAllAwardedVouchers")) g("btnIssueAllAwardedVouchers").addEventListener("click", function(){
+      var td = curTender();
+      var awardedList = [];
+      (td.vendors || []).forEach(function(v){
+        if(getVendorAwardedItems(td, v.name).length > 0 && awardedList.indexOf(v.name) === -1){
+          awardedList.push(v.name);
+        }
+      });
+      if(!awardedList.length){
+        return setMsg("⚠️ لا توجد محلات راسية في المناقصة الحالية لإصدار إذن صرف جماعي لها");
+      }
+      var t = getTotals();
+      var prevPaid = (td.vouchers||[]).reduce(function(s,x){ return s + (Number(x.amt)||0); }, 0);
+      var baseNo = (g("vVoucherNo") && g("vVoucherNo").value || "").trim();
+      var docDt = (g("vDocDate") && g("vDocDate").value) || td.date || meta.date;
+      if(!Array.isArray(td.vouchers)) td.vouchers = [];
+      var issuedTotal = 0;
+
+      awardedList.forEach(function(vn, i){
+        var vItemsL = getVendorAwardedItems(td, vn);
+        var vAmtL = vItemsL.reduce(function(s, it){ return s + it.tot; }, 0);
+        if(vAmtL <= 0) return;
+        issuedTotal += vAmtL;
+        var remAfterL = Math.max(0, t.revTotal - prevPaid - issuedTotal);
+        var vDocL = ensureVendorDocState(td, vn);
+        vDocL.voucherType = "beneficiary";
+        vDocL.scopeMode = "all_awarded";
+        vDocL.payAmt = vAmtL;
+        vDocL.docDate = docDt;
+        if(baseNo) vDocL.voucherNo = awardedList.length > 1 ? (baseNo + "-" + (i+1)) : baseNo;
+        td.vouchers.push({
+          _uid: "vc_" + Date.now() + "_" + i + "_" + Math.floor(Math.random()*9999),
+          no: vDocL.voucherNo,
+          date: docDt,
+          vendor: vn,
+          amt: vAmtL,
+          remAfter: remAfterL
+        });
+      });
+
+      if(g("vVoucherType")) g("vVoucherType").value = "beneficiary";
+      if(g("vScopeMode")) g("vScopeMode").value = "all_awarded";
+      saveLocal();
+      renderAll();
+      setMsg("✅ تم اعتماد وإصدار إذن الصرف لجميع المستفيدين الراسيين (" + awardedList.length + " مستفيدين) بإجمالي " + f2(issuedTotal) + " شيكل");
+    });
+
+        if(g("btnResetPool")) g("btnResetPool").addEventListener("click", function(){
       curTender().vouchers = [];
       saveLocal();
       renderAll();
@@ -3002,7 +3079,7 @@
         localStorage.setItem("school_pw_2627_" + sid, simpleHash(sid + "::" + p1));
         if(g("newPwInput")) g("newPwInput").value = "";
         if(g("confirmPwInput")) g("confirmPwInput").value = "";
-        setMsg("🔑 تم تحديث كلمة السر الموحّدة للحساب رقم " + sid + " بنجاح");
+        setMsg("🔑 تم تحديث كلمة سر المدرسة للحساب رقم " + sid + " بنجاح");
       });
     }
 
@@ -3016,6 +3093,10 @@
       }
     });
   };
+
+  window.addEventListener("error", function(e){
+    setMsg("⚠️ حدث خطأ برمجي: " + (e && e.message ? e.message : "غير معروف"));
+  });
 
   function initApp(){
     bindAllEvents();
