@@ -1,311 +1,36 @@
-import openpyxl
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-from openpyxl.utils import get_column_letter
-from docx import Document
-from docx.shared import Inches, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.oxml import OxmlElement, parse_xml
-from docx.oxml.ns import nsdecls, qn
+<div id="auth-screen">
+  <h2>دخول حساب المدرسة</h2>
+  <label>الرقم الوطني للمدرسة</label>
+  <input id="national-id" type="text" placeholder="أدخل الرقم الوطني للمدرسة" />
 
+  <div id="email-step">
+    <label>البريد الإلكتروني (لإرسال كود التأكيد)</label>
+    <input id="school-email" type="email" placeholder="school@example.com" />
+    <button type="button" onclick="sendVerificationCode()">إرسال كود التأكيد</button>
+  </div>
 
-def export_vouchers_to_excel_and_word(items, date_str="2026/12/10", xlsx_path="اذن_الصرف_وامر_الشراء.xlsx", docx_path="اذن_الصرف_وامر_الشراء.docx"):
-    # ---------------- 1. EXCEL (.xlsx) ----------------
-    wb = openpyxl.Workbook()
+  <div id="verify-step" style="display:none;">
+    <label>رمز التأكيد المرسل للبريد</label>
+    <input id="otp-code" type="text" placeholder="أدخل رمز التأكيد" />
+    <label>إنشاء كلمة مرور جديدة للمدرسة</label>
+    <input id="new-password" type="password" placeholder="كلمة المرور" />
+    <button type="button" onclick="completeFirstTimeSetup()">تأكيد وحفظ كلمة المرور</button>
+  </div>
 
-    navy_fill = PatternFill(start_color="1E3A5F", end_color="1E3A5F", fill_type="solid")
-    sub_fill = PatternFill(start_color="E8EEF5", end_color="E8EEF5", fill_type="solid")
-    zebra_fill = PatternFill(start_color="FAFBFD", end_color="FAFBFD", fill_type="solid")
-    total_fill = PatternFill(start_color="DCE6F2", end_color="DCE6F2", fill_type="solid")
+  <div id="login-step">
+    <label>كلمة المرور</label>
+    <input id="login-password" type="password" placeholder="كلمة المرور" />
+    <button type="button" onclick="loginSchool()">دخول ومزامنة البيانات</button>
+  </div>
+</div>
 
-    font_title = Font(name="Arial", size=14, bold=True, color="1E3A5F")
-    font_header = Font(name="Arial", size=11, bold=True, color="FFFFFF")
-    font_body = Font(name="Arial", size=11, bold=False, color="1F2937")
-    font_total = Font(name="Arial", size=11, bold=True, color="1E3A5F")
-
-    thin_side = Side(style="thin", color="CBD5E1")
-    med_navy = Side(style="medium", color="1E3A5F")
-    double_bottom = Side(style="double", color="1E3A5F")
-
-    grid_border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
-    total_border = Border(left=thin_side, right=thin_side, top=med_navy, bottom=double_bottom)
-
-    def build_excel_sheet(ws, doc_title, doc_code, party_label):
-        ws.views.sheetView[0].rightToLeft = True
-        ws.views.sheetView[0].showGridLines = True
-
-        # العنوان الرئيسي مباشرة في الصف الأول (بدون سطر علوي إضافي)
-        ws.merge_cells("A1:F1")
-        ws["A1"] = f"{doc_title} ({doc_code})"
-        ws["A1"].font = font_title
-        ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
-        ws.row_dimensions[1].height = 28
-
-        # بيانات النموذج
-        ws["A2"] = "الرقم التسلسلي:"
-        ws["B2"] = ""
-        ws["C2"] = "التاريخ:"
-        ws["D2"] = date_str
-        ws["E2"] = "رقم الشيك / المستند:"
-        ws["F2"] = ""
-
-        ws["A3"] = party_label
-        ws.merge_cells("B3:D3")
-        ws["B3"] = ""
-        ws["E3"] = "البيان / الغرض:"
-        ws["F3"] = ""
-
-        for r in [2, 3]:
-            ws.row_dimensions[r].height = 22
-            for c in range(1, 7):
-                cell = ws.cell(row=r, column=c)
-                cell.border = grid_border
-                cell.alignment = Alignment(horizontal="right", vertical="center")
-                if c in (1, 3, 5):
-                    cell.font = Font(name="Arial", size=10, bold=True, color="1E3A5F")
-                    cell.fill = sub_fill
-                else:
-                    cell.font = font_body
-
-        ws.row_dimensions[4].height = 10
-
-        # رأس جدول الأصناف
-        headers = ["م", "اسم الصنف / البيان", "الوحدة", "الكمية", "سعر الوحدة", "الإجمالي"]
-        ws.row_dimensions[5].height = 26
-        for idx, h in enumerate(headers, start=1):
-            cell = ws.cell(row=5, column=idx, value=h)
-            cell.font = font_header
-            cell.fill = navy_fill
-            cell.border = grid_border
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-
-        # صفوف الأصناف
-        start_row = 6
-        num_rows = max(len(items), 5)
-        for i in range(num_rows):
-            r = start_row + i
-            ws.row_dimensions[r].height = 22
-            fill = zebra_fill if i % 2 == 1 else PatternFill(fill_type=None)
-            if i < len(items):
-                it = items[i]
-                vals = [it["no"], it["desc"], it["unit"], it["qty"], it["price"], f"=D{r}*E{r}"]
-            else:
-                vals = [i + 1, "", "", "", "", f"=IF(AND(ISNUMBER(D{r}),ISNUMBER(E{r})),D{r}*E{r},0)"]
-
-            for c, val in enumerate(vals, start=1):
-                cell = ws.cell(row=r, column=c, value=val)
-                cell.font = font_body
-                cell.border = grid_border
-                if fill.fill_type:
-                    cell.fill = fill
-                if c == 1:
-                    cell.alignment = Alignment(horizontal="center", vertical="center")
-                    cell.number_format = "0"
-                elif c == 2:
-                    cell.alignment = Alignment(horizontal="right", vertical="center")
-                elif c == 3:
-                    cell.alignment = Alignment(horizontal="center", vertical="center")
-                elif c == 4:
-                    cell.alignment = Alignment(horizontal="center", vertical="center")
-                    cell.number_format = "#,##0.##"
-                elif c in (5, 6):
-                    cell.alignment = Alignment(horizontal="right", vertical="center")
-                    cell.number_format = "#,##0.00"
-
-        end_row = start_row + num_rows - 1
-        total_row = end_row + 1
-        ws.row_dimensions[total_row].height = 25
-
-        ws.merge_cells(start_row=total_row, start_column=1, end_row=total_row, end_column=5)
-        ws.cell(row=total_row, column=1, value="المجموع الكلي").font = font_total
-        ws.cell(row=total_row, column=1).alignment = Alignment(horizontal="left", vertical="center")
-
-        tot_cell = ws.cell(row=total_row, column=6, value=f"=SUM(F{start_row}:F{end_row})")
-        tot_cell.font = font_total
-        tot_cell.alignment = Alignment(horizontal="right", vertical="center")
-        tot_cell.number_format = "#,##0.00"
-
-        for c in range(1, 7):
-            cell = ws.cell(row=total_row, column=c)
-            cell.fill = total_fill
-            cell.border = total_border
-
-        # سطر التواقيع كآخر عنصر في النموذج (بدون سطر سفلي إضافي)
-        sig_row = total_row + 2
-        ws.row_dimensions[sig_row].height = 24
-        sigs = ["المعد / المحاسب:", "", "المستلم / المورد:", "", "الاعتماد / الإدارة:", ""]
-        for c, s in enumerate(sigs, start=1):
-            cell = ws.cell(row=sig_row, column=c, value=s)
-            cell.font = Font(name="Arial", size=10, bold=True, color="1F2937")
-            cell.alignment = Alignment(horizontal="right", vertical="center")
-
-        col_widths = {1: 8, 2: 34, 3: 14, 4: 14, 5: 16, 6: 18}
-        for col_idx, width in col_widths.items():
-            ws.column_dimensions[get_column_letter(col_idx)].width = width
-
-        ws.freeze_panes = "A6"
-
-    ws_disb = wb.active
-    ws_disb.title = "إذن الصرف"
-    build_excel_sheet(ws_disb, "إذن صرف", "MOE-002", "المستفيد / الجهة:")
-
-    ws_order = wb.create_sheet(title="أمر الشراء")
-    build_excel_sheet(ws_order, "أمر شراء", "Order", "المورد / المحل التجاري:")
-
-    wb.save(xlsx_path)
-
-    # ---------------- 2. WORD (.docx) ----------------
-    doc = Document()
-    doc.styles["Normal"].font.name = "Arial"
-    doc.styles["Normal"].font.size = Pt(11)
-
-    def set_cell_shading(cell, fill_hex):
-        tcPr = cell._tc.get_or_add_tcPr()
-        tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>'))
-
-    def set_cell_margins(cell, top=80, bottom=80, left=120, right=120):
-        tcPr = cell._tc.get_or_add_tcPr()
-        tcMar = OxmlElement("w:tcMar")
-        for m, val in [("top", top), ("bottom", bottom), ("left", left), ("right", right)]:
-            node = OxmlElement(f"w:{m}")
-            node.set(qn("w:w"), str(val))
-            node.set(qn("w:type"), "dxa")
-            tcMar.append(node)
-        tcPr.append(tcMar)
-
-    def set_table_borders(table, color="CBD5E1", sz="4"):
-        tblPr = table._tbl.tblPr
-        tblPr.append(parse_xml(
-            f'<w:tblBorders {nsdecls("w")}>'
-            f'<w:top w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
-            f'<w:bottom w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
-            f'<w:left w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
-            f'<w:right w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
-            f'<w:insideH w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
-            f'<w:insideV w:val="single" w:sz="{sz}" w:space="0" w:color="{color}"/>'
-            f'</w:tblBorders>'
-        ))
-
-    def add_rtl_paragraph(text, bold=False, size=11, color_rgb=(31, 41, 55), align=WD_ALIGN_PARAGRAPH.RIGHT, space_before=2, space_after=4):
-        p = doc.add_paragraph()
-        p.alignment = align
-        p.paragraph_format.space_before = Pt(space_before)
-        p.paragraph_format.space_after = Pt(space_after)
-        p._p.get_or_add_pPr().append(OxmlElement("w:bidi"))
-        run = p.add_run(text)
-        run.bold = bold
-        run.font.name = "Arial"
-        run.font.size = Pt(size)
-        run.font.color.rgb = RGBColor(*color_rgb)
-        return p
-
-    def add_word_section(title_text, party_label):
-        add_rtl_paragraph(title_text, bold=True, size=14, color_rgb=(30, 58, 95), align=WD_ALIGN_PARAGRAPH.CENTER, space_before=0, space_after=6)
-
-        info_tbl = doc.add_table(rows=2, cols=4)
-        info_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-        info_tbl._tbl.tblPr.append(OxmlElement("w:bidiVisual"))
-        set_table_borders(info_tbl)
-
-        info_data = [
-            [("الرقم التسلسلي:", True), ("", False), (f"التاريخ: {date_str}", True), ("رقم الشيك / المستند:", True)],
-            [(party_label, True), ("", False), ("البيان / الغرض:", True), ("", False)]
-        ]
-        for r_idx, row in enumerate(info_tbl.rows):
-            for c_idx, cell in enumerate(row.cells):
-                set_cell_margins(cell, top=60, bottom=60, left=100, right=100)
-                txt, is_lbl = info_data[r_idx][c_idx]
-                if is_lbl:
-                    set_cell_shading(cell, "E8EEF5")
-                p = cell.paragraphs[0]
-                p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-                p._p.get_or_add_pPr().append(OxmlElement("w:bidi"))
-                run = p.add_run(txt)
-                run.bold = is_lbl
-                run.font.name = "Arial"
-                run.font.size = Pt(10)
-                run.font.color.rgb = RGBColor(30, 58, 95) if is_lbl else RGBColor(31, 41, 55)
-
-        add_rtl_paragraph("", size=4, space_before=0, space_after=2)
-
-        cols = ["م", "اسم الصنف / البيان", "الوحدة", "الكمية", "سعر الوحدة", "الإجمالي"]
-        tbl = doc.add_table(rows=len(items) + 2, cols=6)
-        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-        tbl._tbl.tblPr.append(OxmlElement("w:bidiVisual"))
-        set_table_borders(tbl)
-
-        col_widths_in = [Inches(0.5), Inches(2.5), Inches(0.9), Inches(0.8), Inches(1.0), Inches(1.1)]
-        for idx, text in enumerate(cols):
-            cell = tbl.rows[0].cells[idx]
-            cell.width = col_widths_in[idx]
-            set_cell_shading(cell, "1E3A5F")
-            set_cell_margins(cell, top=80, bottom=80, left=80, right=80)
-            p = cell.paragraphs[0]
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p._p.get_or_add_pPr().append(OxmlElement("w:bidi"))
-            run = p.add_run(text)
-            run.bold = True
-            run.font.name = "Arial"
-            run.font.size = Pt(10.5)
-            run.font.color.rgb = RGBColor(255, 255, 255)
-
-        total_sum = 0.0
-        for i, it in enumerate(items):
-            row_cells = tbl.rows[i + 1].cells
-            line_tot = float(it["qty"]) * float(it["price"])
-            total_sum += line_tot
-            vals = [str(it["no"]), it["desc"], it["unit"], f"{it['qty']:g}", f"{it['price']:,.2f}", f"{line_tot:,.2f}"]
-            bg = "FAFBFD" if i % 2 == 1 else None
-            for c_idx, val in enumerate(vals):
-                cell = row_cells[c_idx]
-                cell.width = col_widths_in[c_idx]
-                if bg:
-                    set_cell_shading(cell, bg)
-                set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
-                p = cell.paragraphs[0]
-                p.alignment = WD_ALIGN_PARAGRAPH.RIGHT if c_idx in (1, 4, 5) else WD_ALIGN_PARAGRAPH.CENTER
-                p._p.get_or_add_pPr().append(OxmlElement("w:bidi"))
-                run = p.add_run(val)
-                run.font.name = "Arial"
-                run.font.size = Pt(10)
-                run.font.color.rgb = RGBColor(31, 41, 55)
-
-        tot_cells = tbl.rows[-1].cells
-        tot_cells[0].merge(tot_cells[4])
-        for c_idx in range(6):
-            set_cell_shading(tot_cells[c_idx], "DCE6F2")
-            set_cell_margins(tot_cells[c_idx], top=70, bottom=70, left=80, right=80)
-
-        p_lbl = tot_cells[0].paragraphs[0]
-        p_lbl.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p_lbl._p.get_or_add_pPr().append(OxmlElement("w:bidi"))
-        r_lbl = p_lbl.add_run("المجموع الكلي")
-        r_lbl.bold = True
-        r_lbl.font.name = "Arial"
-        r_lbl.font.size = Pt(10.5)
-        r_lbl.font.color.rgb = RGBColor(30, 58, 95)
-
-        p_val = tot_cells[5].paragraphs[0]
-        p_val.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        p_val._p.get_or_add_pPr().append(OxmlElement("w:bidi"))
-        r_val = p_val.add_run(f"{total_sum:,.2f}")
-        r_val.bold = True
-        r_val.font.name = "Arial"
-        r_val.font.size = Pt(10.5)
-        r_val.font.color.rgb = RGBColor(30, 58, 95)
-
-        add_rtl_paragraph(
-            "المعد / المحاسب: ______________________     المستلم / المورد: ______________________     الاعتماد / الإدارة: ______________________",
-            bold=True,
-            size=10,
-            color_rgb=(31, 41, 55),
-            align=WD_ALIGN_PARAGRAPH.CENTER,
-            space_before=8,
-            space_after=4
-        )
-
-    add_word_section("إذن صرف (MOE-002)", "المستفيد / الجهة:")
-    doc.add_page_break()
-    add_word_section("أمر شراء (Order)", "المورد / المحل التجاري:")
-
-    doc.save(docx_path)
+<div id="app-screen" style="display:none;">
+  <div id="school-banner"></div>
+  <section id="budget-section">
+    <h3>بيانات المدرسة والموازنة</h3>
+    <input id="school-name" type="text" placeholder="اسم المدرسة" />
+    <input id="directorate" type="text" placeholder="المديرية" />
+    <input id="annual-budget" type="number" step="0.01" placeholder="الموازنة المعتمدة" />
+    <button type="button" onclick="saveSchoolAndBudget()">حفظ ومزامنة الموازنة</button>
+  </section>
+</div>
