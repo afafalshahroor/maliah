@@ -88,7 +88,7 @@
   .moe002-school-strip{display:grid;grid-template-columns:auto 1fr auto;align-items:stretch;border:1px solid #334155;margin:8px 0;font-size:12.5px;font-weight:bold}
   .moe002-school-cell{background:#dbeafe;padding:6px 12px;display:flex;align-items:center;justify-content:center;border-left:1px solid #334155}
   .moe002-school-val{padding:6px 12px;display:flex;align-items:center;justify-content:center;background:#ffffff}
-  .moe002-id-boxes{display:inline-flex;border-right:1px solid #334155}
+  .moe002-id-boxes{display:inline-flex;direction:ltr;border-left:1px solid #334155}
   .moe002-id-box{width:22px;height:28px;border-left:1px solid #334155;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;background:#ffffff}
   .moe002-id-box.dark{background:#0f172a;color:#ffffff}
   .moe002-sub-title{text-align:center;font-weight:bold;font-size:13.5px;line-height:1.65;margin:6px 0 8px}
@@ -198,10 +198,40 @@
     }
   }
 
+
+  /* تحسينات التطوير v2: شريط إشعارات، بطاقات ملخص ذكية، وحماية الشعار */
+  .toast-banner{
+    position:fixed;top:66px;left:18px;max-width:420px;background:#0f172a;color:#fff;
+    padding:10px 16px;border-radius:10px;border-right:4px solid #22c55e;
+    box-shadow:0 10px 25px rgba(15,23,42,.18);font-size:12.5px;font-weight:bold;
+    z-index:4000;opacity:0;transform:translateY(-8px);pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease
+  }
+  .toast-banner.show{opacity:1;transform:translateY(0)}
+  .toast-banner.warn{border-right-color:#f59e0b}
+  .toast-banner.err{border-right-color:#ef4444}
+  .quick-bar{
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    background:#f8fafc;border:1px solid var(--border);border-radius:10px;
+    padding:8px 12px;margin-bottom:12px;font-size:12px
+  }
+  .pill-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:3px 9px;
+    border-radius:999px;font-size:11.5px;font-weight:bold;background:#e2e8f0;color:#1e293b
+  }
+  .pill-ok{background:#dcfce7;color:#166534}
+  .pill-warn{background:#fef3c7;color:#92400e}
+  .dash-card{box-shadow:0 2px 8px rgba(15,23,42,.04)}
+  .dash-card:hover{box-shadow:0 8px 20px rgba(30,58,95,.12)}
+  @media print{
+    .toast-banner,.quick-bar{display:none!important}
+  }
+
 </style>
 </head>
 <body>
 
+<div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 <div id="loginBox">
   <h2 style="margin:0 0 6px;color:#1e3a5f;text-align:center">💼 السجل المالي والمناقصات المدرسية</h2>
   <p style="margin:0 0 12px;font-size:12px;color:#475569;text-align:center">حساب موحّد بالرقم الوطني وكلمة السر مع دعم المزامنة السحابية والملفات (JSON)</p>
@@ -367,6 +397,9 @@
         </div>
       </div>
       <div id="tenderTab1OfficialHeader" class="doc-sheet" style="margin-bottom:12px"></div>
+      
+      <div id="tenderComparisonSummary" class="quick-bar np"></div>
+
       <div style="overflow-x:auto">
         <table>
           <thead id="tenderMatrixHead"></thead>
@@ -391,7 +424,7 @@
         <label>عضو لجنة 1<input id="sigAward1"></label>
         <label>عضو لجنة 2<input id="sigAward2"></label>
         <label>موظف مختص<input id="sigAwardSpec"></label>
-        <label>مدير/ة المدرسة<input id="sigAwardPrin" value="حنان أبو ارميله"></label>
+        <label>مدير/ة المدرسة<input id="sigAwardPrin" value="" placeholder="اسم مدير/ة المدرسة"></label>
       </div>
       <div id="awardSheetContainer" class="doc-sheet"></div>
     </div>
@@ -411,7 +444,6 @@
   <div id="p3" class="pg" style="display:none">
     <div class="box">
       <div class="tbar">
-        <h3 style="margin:0;color:#1e3a5f">📦 أمر شراء وإذن صرف مستقل لكل محل حسب الأصناف الراسية عليه</h3>
         <div class="np" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <select id="docVendorSelect" style="margin:0;min-width:210px"></select>
           <button type="button" id="btnPrintOrderOnly" class="btn b2 s">🖨️ طباعة أمر الشراء للمحل</button>
@@ -423,8 +455,14 @@
       </div>
       <div class="alert-info np" id="cumulativeBalanceInfo" style="display:none"></div>
       <div class="g np" style="margin-bottom:10px">
+        <label>نوع إذن الصرف
+          <select id="vVoucherType">
+            <option value="beneficiary">إذن صرف لمستفيد / أكثر من مستفيد (MOE-002)</option>
+            <option value="cashbox">سحب من البنك لتغذية الصندوق (MOE-001)</option>
+          </select>
+        </label>
         <label>رقم أمر الشراء<input id="vOrderNo" placeholder="50/2026"></label>
-        <label>رقم إذن الصرف (MOE-002)<input id="vVoucherNo" placeholder="18/2026"></label>
+        <label>رقم إذن الصرف<input id="vVoucherNo" placeholder="18/2026"></label>
         <label>التاريخ<input id="vDocDate" type="date"></label>
         <label>مبلغ الصرف المطلوب لهذا المحل (شيكل)<input id="vPayAmt" type="number" step="0.01" value="0"></label>
         <label>من حساب<input id="vFromAcct" value="البنك"></label>
@@ -438,15 +476,6 @@
       </div>
       <div id="orderDocSheet" class="doc-sheet order-landscape-sheet"></div>
       <div id="voucherDocSheet" class="standalone-a4-page" style="margin-top:16px"></div>
-      <div style="margin-top:14px">
-        <h4 style="margin:0 0 8px;color:#1e3a5f">📜 سجل أذون الصرف التراكمية</h4>
-        <div style="overflow-x:auto">
-          <table>
-            <thead><tr><th>م</th><th>رقم الإذن</th><th>التاريخ</th><th>المحل</th><th>المبلغ المصروف</th><th>المتبقي التراكمي</th><th class="np">إجراءات</th></tr></thead>
-            <tbody id="vouchersHistoryTb"></tbody>
-          </table>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -459,6 +488,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" id="btnSaveAdvBaseTop" class="btn g2 s">💾 حفظ الكشف والشيك</button>
           <button type="button" id="btnCloseAdvNew" class="btn b2 s">🔒 إغلاق السلفة وفتح سلفة جديدة (شيك جديد)</button>
+          <button type="button" id="btnOpenCashboxVoucherAfterClose" class="btn g2 s">💵 إصدار إذن صرف للصندوق (MOE-001)</button>
           <button type="button" id="btnClearDemoAdvances" class="btn r2 s">🧹 إلغاء / تصفير كشوفات السلفة التجريبية</button>
         </div>
       </div>
@@ -467,10 +497,10 @@
         <label>رقم كشف السلفة<input id="advBatchNo" value="1"></label>
         <label>العام الدراسي<input id="advYear" value="2026/2027"></label>
         <label>تاريخ الكشف<input id="advDate" type="date"></label>
-        <label>رصيد الصندوق السابق / المرحّل (شيكل)<input id="advCarriedAmt" type="number" step="0.01" value="4"></label>
-        <label>مبلغ الشيك للصندوق فقط (شيكل)<input id="advCheckAmt" type="number" step="0.01" value="3996"></label>
-        <label>رقم الشيك<input id="advCheckNo" value="110333"></label>
-        <label>تاريخ الشيك<input id="advCheckDate" value="8/11/2026"></label>
+        <label>رصيد الصندوق السابق / المرحّل (شيكل)<input id="advCarriedAmt" type="number" step="0.01" value="0" placeholder="0.00"></label>
+        <label>مبلغ الشيك للصندوق فقط (شيكل)<input id="advCheckAmt" type="number" step="0.01" value="0" placeholder="0.00"></label>
+        <label>رقم الشيك<input id="advCheckNo" value="" placeholder="رقم الشيك"></label>
+        <label>تاريخ الشيك<input id="advCheckDate" value="" placeholder="تاريخ الشيك"></label>
       </div>
     </div>
 
@@ -637,6 +667,21 @@
         <button type="button" id="btnResetAllDemo" class="btn r2">🧹 تصفير جميع كشوفات السلفة التجريبية</button>
       </div>
     </div>
+
+    <div class="box" style="margin-top:14px">
+      <h3 style="margin-top:0;color:#1e3a5f">🔐 تغيير كلمة السر الموحّدة للحساب</h3>
+      <div class="g">
+        <label>كلمة السر الجديدة (4 أحرف أو أرقام على الأقل)
+          <input id="newPwInput" type="password" autocomplete="new-password" placeholder="أدخل كلمة السر الجديدة">
+        </label>
+        <label>تأكيد كلمة السر الجديدة
+          <input id="confirmPwInput" type="password" autocomplete="new-password" placeholder="أعد إدخال كلمة السر الجديدة">
+        </label>
+      </div>
+      <div style="margin-top:10px">
+        <button type="button" id="btnUpdatePassword" class="btn g2 s">🔑 تحديث كلمة السر</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -718,7 +763,7 @@
     year:"2026/2027", date:"2026-11-08", checkAmt:0, carriedAmt:0,
     checkNo:"", checkDate:"", batchNo:1, nextInvNo:1
   };
-  var expenses = [], editingExpIdx = -1, closedAdvances = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", selItemIdx = 0, sigs = { m1:"", m2:"", spec:"", prin:"حنان أبو ارميله" };
+  var expenses = [], editingExpIdx = -1, closedAdvances = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", selItemIdx = 0, sigs = { m1:"", m2:"", spec:"", prin:"" };
 
   function g(id){ return document.getElementById(id); }
   function esc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -1327,7 +1372,7 @@
     if(g("sigAward1")) g("sigAward1").value = sigs.m1 || "";
     if(g("sigAward2")) g("sigAward2").value = sigs.m2 || "";
     if(g("sigAwardSpec")) g("sigAwardSpec").value = sigs.spec || "";
-    if(g("sigAwardPrin")) g("sigAwardPrin").value = sigs.prin || "حنان أبو ارميله";
+    if(g("sigAwardPrin")) g("sigAwardPrin").value = sigs.prin || "";
 
     var maxTotal = 0;
     td.vendors.forEach(function(v){
@@ -1410,7 +1455,7 @@
       var sid = meta.sid || "26111148";
       var docDate = (td && td.date) || meta.date || "";
       var outNo = (td && td.outNo) || "";
-      var prinName = (sigs && sigs.prin) || "حنان أبو ارميله";
+      var prinName = (sigs && sigs.prin) || "";
 
       var opinionItems = [];
       var grandSum = 0;
@@ -1638,7 +1683,7 @@
     var sidStr = String(meta.sid || "26111148");
     var docDate = (vDoc.docDate || td.date || meta.date || "");
     var acadYear = meta.year || "2026/2027";
-    var prinName = (sigs && sigs.prin) || "حنان أبو ارميله";
+    var prinName = (sigs && sigs.prin) || "";
 
     if(g("orderDocSheet")){
       var orderRowsHtml = "";
@@ -1770,9 +1815,9 @@
             '</div>' +
             '<div style="border:1px solid #475569;padding:8px;line-height:1.8">' +
               '<div style="font-weight:bold;text-align:center;background:#dbeafe;padding:3px;margin-bottom:4px">المصادقة والتوقيع</div>' +
-              '<div>عضو لجنة مالية : <b>فداء سدر</b></div>' +
-              '<div>عضو لجنة مالية : <b>أسماء سلهب</b></div>' +
-              '<div>موظف مختص : <b>عفاف اليدوي</b></div>' +
+              '<div>عضو لجنة مالية : ....................................</div>' +
+              '<div>عضو لجنة مالية : ....................................</div>' +
+              '<div>موظف مختص : ........................................</div>' +
               '<div style="margin-top:4px"><b>ختم وتوقيع مدير المدرسة :</b> <b>' + esc(prinName) + '</b></div>' +
             '</div>' +
             '<div style="border:1px solid #475569;padding:8px;line-height:1.65;font-size:10.5px">' +
@@ -1788,147 +1833,261 @@
     }
 
     if(g("voucherDocSheet")){
-      var fromAcct = vDoc.fromAcct || "الإيرادات";
-      var notesTxt = vDoc.notes || (td.title || effectiveFromItem || "صرف مستحقات مورد");
+      var vType = (g("vVoucherType") && g("vVoucherType").value) || vDoc.voucherType || "beneficiary";
+      var fromAcct = vDoc.fromAcct || (vType === "cashbox" ? "البنك" : "الإيرادات");
+      var notesTxt = vDoc.notes || (td.title || effectiveFromItem || "");
 
       var idBoxesHtml = "";
-      for(var b=0; b<sidStr.length; b++){
-        idBoxesHtml += '<span class="moe002-id-box">' + esc(sidStr.charAt(b)) + '</span>';
+      var sidReversed = sidStr.split("").reverse().join("");
+      for(var b=0; b<sidReversed.length; b++){
+        idBoxesHtml += '<span class="moe002-id-box">' + esc(sidReversed.charAt(b)) + '</span>';
       }
       idBoxesHtml += '<span class="moe002-id-box dark"></span>';
 
-      var taxBoxesHtml = "";
-      for(var tx=0; tx<8; tx++){
-        var ch = effectiveTaxNo.charAt(tx) || "";
-        taxBoxesHtml += '<span class="moe002-id-box" style="width:20px;height:22px">' + esc(ch) + '</span>';
-      }
-
-      var revAvailable = Math.max(0, t.revTotal - paidVouchers);
       var bankBefore = Math.max(0, t.netBudget);
-      var bankAfter = (fromAcct.indexOf("بنك") !== -1 || fromAcct.indexOf("البنك") !== -1) ? Math.max(0, bankBefore - effectivePayAmt) : bankBefore;
+      var bankAfter = Math.max(0, bankBefore - effectivePayAmt);
       var cashBefore = Math.max(0, t.advPool);
-      var cashAfter = cashBefore;
+      var cashAfter = (vType === "cashbox") ? (cashBefore + effectivePayAmt) : cashBefore;
 
-      // يبدأ إذن الصرف مباشرة بالترويسة دون أي معلومات فوقها
-      g("voucherDocSheet").innerHTML =
-        '<div class="moe002-card">' +
-          '<div class="doc-head" style="border-bottom:1.5px solid #334155;margin-top:0">' +
-            '<div class="doc-head-right">' +
-              '<div><b>دولة فلسطين</b></div>' +
-              '<div><b>وزارة التربية والتعليم العالي</b></div>' +
-              '<div>مديرية التربية والتعليم / <b>' + esc(dirAr) + '</b></div>' +
+      if(vType === "cashbox"){
+        g("voucherDocSheet").innerHTML =
+          '<div class="moe002-card">' +
+            '<div class="doc-head" style="border-bottom:1.5px solid #334155;margin-top:0">' +
+              '<div class="doc-head-right">' +
+                '<div><b>دولة فلسطين</b></div>' +
+                '<div><b>وزارة التربية والتعليم العالي</b></div>' +
+                '<div>مديرية التربية والتعليم / <b>' + esc(dirAr) + '</b></div>' +
+              '</div>' +
+              '<div class="doc-head-center">' +
+                '<div class="eagle-emblem" style="width:68px;height:56px">' + PAL_EAGLE_IMG + '</div>' +
+                '<div style="font-size:9.5px;font-weight:bold;color:#334155">وزارة التربية والتعليم العالي</div>' +
+              '</div>' +
+              '<div class="doc-head-left">' +
+                '<div>State of Palestine</div>' +
+                '<div>Ministry of Education &amp; Higher Education</div>' +
+                '<div>Directorate of Education / <b>' + esc(dirEn) + '</b></div>' +
+              '</div>' +
             '</div>' +
-            '<div class="doc-head-center">' +
-              '<div class="eagle-emblem" style="width:68px;height:56px">' + PAL_EAGLE_IMG + '</div>' +
-              '<div style="font-size:9.5px;font-weight:bold;color:#334155">وزارة التربية والتعليم العالي</div>' +
+            '<div class="moe002-top-bar">' +
+              '<div>التاريخ : <span style="color:#1d4ed8">' + esc(docDate) + '</span>' + (vDoc.voucherNo ? (' | رقم الإذن : <span style="color:#1d4ed8">' + esc(vDoc.voucherNo) + '</span>') : '') + '</div>' +
+              '<div style="color:#1d4ed8;font-size:13.5px">MOE-001</div>' +
+              '<div>العام الدراسي : <span style="color:#1d4ed8">' + esc(acadYear) + '</span></div>' +
             '</div>' +
-            '<div class="doc-head-left">' +
-              '<div>State of Palestine</div>' +
-              '<div>Ministry of Education &amp; Higher Education</div>' +
-              '<div>Directorate of Education / <b>' + esc(dirEn) + '</b></div>' +
+            '<div class="moe002-school-strip">' +
+              '<div class="moe002-school-cell">مدرسة</div>' +
+              '<div class="moe002-school-val">' + esc(sn) + '</div>' +
+              '<div style="display:flex;align-items:center">' +
+                '<div class="moe002-school-cell">الرقم الوطني</div>' +
+                '<div class="moe002-id-boxes">' + idBoxesHtml + '</div>' +
+              '</div>' +
             '</div>' +
-          '</div>' +
-          '<div class="moe002-top-bar">' +
-            '<div>التاريخ : <span style="color:#1d4ed8">' + esc(docDate) + ' م</span>' + (vDoc.voucherNo ? (' | رقم الإذن : <span style="color:#1d4ed8">' + esc(vDoc.voucherNo) + '</span>') : '') + '</div>' +
-            '<div style="color:#1d4ed8;font-size:13.5px">MOE-002</div>' +
-            '<div>العام الدراسي : <span style="color:#1d4ed8">' + esc(acadYear) + '</span></div>' +
-          '</div>' +
-          '<div class="moe002-school-strip">' +
-            '<div class="moe002-school-cell">مدرسة</div>' +
-            '<div class="moe002-school-val">' + esc(sn) + '</div>' +
-            '<div style="display:flex;align-items:center">' +
-              '<div class="moe002-school-cell">الرقم الوطني</div>' +
-              '<div class="moe002-id-boxes">' + idBoxesHtml + '</div>' +
+            '<div class="moe002-sub-title">' +
+              '<div>إذن صرف من إيرادات المدرسة</div>' +
+              '<div>سحب من البنك لتغذية الصندوق</div>' +
             '</div>' +
-          '</div>' +
-          '<div class="moe002-sub-title">' +
-            '<div>إذن صرف من إيرادات المدرسة</div>' +
-            '<div>صرف لمستفيد</div>' +
-          '</div>' +
-          '<div class="moe002-letter">' +
-            '<div style="font-weight:bold">حضرة السيد مدير عام التربية و التعليم المحترم</div>' +
-            '<div style="font-weight:bold">تحية طيبة و بعد ,,</div>' +
-            '<div>ارجو حضرتكم التكرم بالايعاز لمن يلزم بصرف المبلغ المشار اليه أدناه من حساب المدرسة وفقاً للتفصيل المبين :</div>' +
-          '</div>' +
-          '<table class="moe002-acct-tbl">' +
-            '<thead>' +
-              '<tr>' +
-                '<th style="width:14%">من حساب</th>' +
-                '<th style="width:18%">' + esc(fromAcct) + '</th>' +
-                '<th style="width:13%">من بند</th>' +
-                '<th style="width:35%">' + esc(effectiveFromItem) + '</th>' +
-                '<th style="width:10%">المبلغ</th>' +
-                '<th style="width:10%">' + (effectivePayAmt > 0 ? f2(effectivePayAmt) : '0.00') + '</th>' +
-              '</tr>' +
-            '</thead>' +
-          '</table>' +
-          '<div class="moe002-words-bar">' +
-            'المبلغ كتابةً : <span style="font-weight:normal">' + esc(toWords(effectivePayAmt)) + '</span>' +
-          '</div>' +
-          '<table class="moe002-ben-tbl">' +
-            '<thead>' +
-              '<tr>' +
-                '<th colspan="2" style="width:52%">بيانات المستفيد</th>' +
-                '<th style="width:18%">المبلغ</th>' +
-                '<th style="width:30%">ملاحظات قسم المالية</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' +
-              '<tr>' +
-                '<td style="width:16%;font-weight:bold">إسم المستفيد</td>' +
-                '<td style="width:36%;font-weight:bold">' + esc(activeV) + '</td>' +
-                '<td style="text-align:center;font-weight:bold">' + (effectivePayAmt > 0 ? (f2(effectivePayAmt) + ' شيكل') : '') + '</td>' +
-                '<td style="font-weight:bold">' + esc(notesTxt) + '</td>' +
-              '</tr>' +
-              '<tr>' +
-                '<td style="font-weight:bold">رقم المشتغل المرخص</td>' +
-                '<td style="text-align:center">' + taxBoxesHtml + '</td>' +
-                '<td></td>' +
-                '<td></td>' +
-              '</tr>' +
-            '</tbody>' +
-          '</table>' +
-          '<div class="moe002-mid-grid">' +
-            '<div class="moe002-stamp-circle">ختم المدرسة</div>' +
-            '<table class="moe002-bal-tbl">' +
+            '<div class="moe002-letter">' +
+              '<div style="font-weight:bold">حضرة السيد مدير عام التربية و التعليم المحترم</div>' +
+              '<div style="font-weight:bold">تحية طيبة و بعد ,,</div>' +
+              '<div>ارجو حضرتكم التكرم بالايعاز لمن يلزم بصرف المبلغ المشار اليه أدناه من حساب المدرسة وفقاً للتفصيل المبين :</div>' +
+            '</div>' +
+            '<table class="moe002-acct-tbl">' +
               '<thead>' +
-                '<tr><th>الارصدة</th><th>قبل الصرف</th><th>بعد الصرف</th></tr>' +
+                '<tr>' +
+                  '<th style="width:14%">سحب من</th>' +
+                  '<th style="width:18%">' + esc(fromAcct) + '</th>' +
+                  '<th style="width:15%">إلى حساب</th>' +
+                  '<th style="width:27%">الصندوق (اليد)</th>' +
+                  '<th style="width:12%">المبلغ</th>' +
+                  '<th style="width:14%">' + (effectivePayAmt > 0 ? f2(effectivePayAmt) : '0.00') + '</th>' +
+                '</tr>' +
+              '</thead>' +
+            '</table>' +
+            '<div class="moe002-words-bar">' +
+              'المبلغ كتابةً : <span style="font-weight:normal">' + esc(toWords(effectivePayAmt)) + '</span>' +
+            '</div>' +
+            '<div class="moe002-mid-grid" style="justify-content:flex-end">' +
+              '<table class="moe002-bal-tbl">' +
+                '<thead>' +
+                  '<tr><th>الأرصدة</th><th>قبل الصرف</th><th>بعد الصرف</th></tr>' +
+                '</thead>' +
+                '<tbody>' +
+                  '<tr><td>البنك</td><td>' + f2(bankBefore) + '</td><td>' + f2(bankAfter) + '</td></tr>' +
+                  '<tr><td>الصندوق</td><td>' + f2(cashBefore) + '</td><td>' + f2(cashAfter) + '</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+            '<div class="moe002-school-strip" style="margin:10px 0">' +
+              '<div class="moe002-school-cell">اسم مدير المدرسة</div>' +
+              '<div class="moe002-school-val">' + esc(prinName) + '</div>' +
+              '<div style="display:flex;align-items:center">' +
+                '<div class="moe002-school-cell">رقم الهوية</div>' +
+                '<div class="moe002-id-boxes">' +
+                  '<span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="moe002-dir-hdr">استعمال مديرية التربية و التعليم</div>' +
+            '<div style="font-weight:bold;font-size:12px;margin:8px 0 4px">إجراءات قسم الشؤون المالية</div>' +
+            '<div style="border-bottom:1px dotted #475569;height:22px"></div>' +
+            '<div style="border-bottom:1px dotted #475569;height:22px"></div>' +
+            '<div style="font-weight:bold;font-size:12px;margin-top:26px">اعتماد مديرعام التربية و التعليم</div>' +
+          '</div>';
+      } else {
+        var benRows = [];
+        if(awardedVendors.length > 1){
+          awardedVendors.forEach(function(vn){
+            var vObj = (td.vendors || []).find(function(x){ return x.name === vn; });
+            var vTax = (vObj && vObj.tax) || "";
+            var vItemsList = getVendorAwardedItems(td, vn);
+            var vAmt = vItemsList.reduce(function(s, it){ return s + it.tot; }, 0);
+            var vNote = vItemsList.map(function(it){ return it.desc + (it.qty ? (" (" + f2(it.qty) + ")") : ""); }).join("، ");
+            benRows.push({
+              name: vn,
+              tax: vTax,
+              amt: vAmt,
+              note: vNote
+            });
+          });
+        } else {
+          benRows.push({
+            name: activeV,
+            tax: effectiveTaxNo,
+            amt: effectivePayAmt,
+            note: notesTxt
+          });
+        }
+
+        var benTotalAmt = benRows.reduce(function(s, r){ return s + (Number(r.amt)||0); }, 0);
+        var benTableBodyHtml = "";
+        benRows.forEach(function(br){
+          var rTaxBoxes = "";
+          var tStr = String(br.tax || "");
+          for(var tx=0; tx<8; tx++){
+            var ch = tStr.charAt(tx) || "";
+            rTaxBoxes += '<span class="moe002-id-box" style="width:20px;height:22px">' + esc(ch) + '</span>';
+          }
+          benTableBodyHtml +=
+            '<tr>' +
+              '<td style="width:16%;font-weight:bold">إسم المستفيد</td>' +
+              '<td style="width:36%;font-weight:bold">' + esc(br.name) + '</td>' +
+              '<td rowspan="2" style="text-align:center;font-weight:bold;vertical-align:middle">' + (br.amt > 0 ? (f2(br.amt) + ' شيكل') : '') + '</td>' +
+              '<td rowspan="2" style="font-weight:bold;vertical-align:middle">' + esc(br.note) + '</td>' +
+            '</tr>' +
+            '<tr>' +
+              '<td style="font-weight:bold">رقم المشتغل المرخص</td>' +
+              '<td style="text-align:center">' + rTaxBoxes + '</td>' +
+            '</tr>';
+        });
+
+        benTableBodyHtml +=
+          '<tr class="total-row">' +
+            '<td colspan="2" style="text-align:right;font-weight:bold;background:#f8fafc">المجموع</td>' +
+            '<td style="text-align:center;font-weight:bold">' + (benTotalAmt > 0 ? (f2(benTotalAmt) + ' شيكل') : '') + '</td>' +
+            '<td></td>' +
+          '</tr>';
+
+        var displayHeaderAmt = benTotalAmt > 0 ? benTotalAmt : effectivePayAmt;
+
+        g("voucherDocSheet").innerHTML =
+          '<div class="moe002-card">' +
+            '<div class="doc-head" style="border-bottom:1.5px solid #334155;margin-top:0">' +
+              '<div class="doc-head-right">' +
+                '<div><b>دولة فلسطين</b></div>' +
+                '<div><b>وزارة التربية والتعليم العالي</b></div>' +
+                '<div>مديرية التربية والتعليم / <b>' + esc(dirAr) + '</b></div>' +
+              '</div>' +
+              '<div class="doc-head-center">' +
+                '<div class="eagle-emblem" style="width:68px;height:56px">' + PAL_EAGLE_IMG + '</div>' +
+                '<div style="font-size:9.5px;font-weight:bold;color:#334155">وزارة التربية والتعليم العالي</div>' +
+              '</div>' +
+              '<div class="doc-head-left">' +
+                '<div>State of Palestine</div>' +
+                '<div>Ministry of Education &amp; Higher Education</div>' +
+                '<div>Directorate of Education / <b>' + esc(dirEn) + '</b></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="moe002-top-bar">' +
+              '<div>التاريخ : <span style="color:#1d4ed8">' + esc(docDate) + ' م</span>' + (vDoc.voucherNo ? (' | رقم الإذن : <span style="color:#1d4ed8">' + esc(vDoc.voucherNo) + '</span>') : '') + '</div>' +
+              '<div style="color:#1d4ed8;font-size:13.5px">MOE-002</div>' +
+              '<div>العام الدراسي : <span style="color:#1d4ed8">' + esc(acadYear) + '</span></div>' +
+            '</div>' +
+            '<div class="moe002-school-strip">' +
+              '<div class="moe002-school-cell">مدرسة</div>' +
+              '<div class="moe002-school-val">' + esc(sn) + '</div>' +
+              '<div style="display:flex;align-items:center">' +
+                '<div class="moe002-school-cell">الرقم الوطني</div>' +
+                '<div class="moe002-id-boxes">' + idBoxesHtml + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="moe002-sub-title">' +
+              '<div>إذن صرف من إيرادات المدرسة</div>' +
+              '<div>صرف لمستفيد</div>' +
+            '</div>' +
+            '<div class="moe002-letter">' +
+              '<div style="font-weight:bold">حضرة السيد مدير عام التربية و التعليم المحترم</div>' +
+              '<div style="font-weight:bold">تحية طيبة و بعد ,,</div>' +
+              '<div>ارجو حضرتكم التكرم بالايعاز لمن يلزم بصرف المبلغ المشار اليه أدناه من حساب المدرسة وفقاً للتفصيل المبين :</div>' +
+            '</div>' +
+            '<table class="moe002-acct-tbl">' +
+              '<thead>' +
+                '<tr>' +
+                  '<th style="width:14%">من حساب</th>' +
+                  '<th style="width:18%">' + esc(fromAcct) + '</th>' +
+                  '<th style="width:13%">من بند</th>' +
+                  '<th style="width:35%">' + esc(effectiveFromItem) + '</th>' +
+                  '<th style="width:10%">المبلغ</th>' +
+                  '<th style="width:10%">' + (displayHeaderAmt > 0 ? f2(displayHeaderAmt) : '0.00') + '</th>' +
+                '</tr>' +
+              '</thead>' +
+            '</table>' +
+            '<div class="moe002-words-bar">' +
+              'المبلغ كتابةً : <span style="font-weight:normal">' + esc(toWords(displayHeaderAmt)) + '</span>' +
+            '</div>' +
+            '<table class="moe002-ben-tbl">' +
+              '<thead>' +
+                '<tr>' +
+                  '<th colspan="2" style="width:52%">بيانات المستفيد</th>' +
+                  '<th style="width:18%">المبلغ</th>' +
+                  '<th style="width:30%">ملاحظات قسم المالية</th>' +
+                '</tr>' +
               '</thead>' +
               '<tbody>' +
-                '<tr><td>البنك</td><td>' + f2(bankBefore) + '</td><td>' + f2(bankAfter) + '</td></tr>' +
-                '<tr><td>الصندوق</td><td>' + f2(cashBefore) + '</td><td>' + f2(cashAfter) + '</td></tr>' +
+                benTableBodyHtml +
               '</tbody>' +
             '</table>' +
-          '</div>' +
-          '<div class="moe002-sig-line">' +
-            '<div>اسم و توقيع مدير المدرسة : <span style="background:#cbd5e1;padding:2px 14px;margin-right:8px">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div>' +
-            '<div>' + esc(prinName) + ' : ........................................</div>' +
-          '</div>' +
-          '<div class="moe002-dir-hdr">لاستعمال مديرية التربية و التعليم</div>' +
-          '<table class="moe002-dir-tbl">' +
-            '<tr>' +
-              '<td colspan="2" style="text-align:center">اجراءات قسم الشؤون المالية</td>' +
-            '</tr>' +
-            '<tr>' +
-              '<td rowspan="4" style="width:46%;vertical-align:middle;text-align:center">إعتماد مديرعام التربية و التعليم</td>' +
-              '<td class="solid-right">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</td>' +
-            '</tr>' +
-            '<tr><td class="solid-right">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</td></tr>' +
-            '<tr><td class="solid-right">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</td></tr>' +
-            '<tr><td class="solid-right">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</td></tr>' +
-          '</table>' +
-        '</div>';
+            '<div class="moe002-mid-grid">' +
+              '<div class="moe002-stamp-circle">ختم المدرسة</div>' +
+              '<table class="moe002-bal-tbl">' +
+                '<thead>' +
+                  '<tr><th>الارصدة</th><th>قبل الصرف</th><th>بعد الصرف</th></tr>' +
+                '</thead>' +
+                '<tbody>' +
+                  '<tr><td>البنك</td><td>' + f2(bankBefore) + '</td><td>' + f2(bankAfter) + '</td></tr>' +
+                  '<tr><td>الصندوق</td><td>' + f2(cashBefore) + '</td><td>' + f2(cashAfter) + '</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+            '<div class="moe002-sig-line">' +
+              '<div>اسم و توقيع مدير المدرسة : <span style="background:#cbd5e1;padding:2px 14px;margin-right:8px">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div>' +
+              '<div>' + esc(prinName) + ' : ........................................</div>' +
+            '</div>' +
+            '<div class="moe002-dir-hdr">لاستعمال مديرية التربية و التعليم</div>' +
+            '<table class="moe002-dir-tbl">' +
+              '<tr>' +
+                '<td colspan="2" style="text-align:center">اجراءات قسم الشؤون المالية</td>' +
+              '</tr>' +
+              '<tr>' +
+                '<td rowspan="4" style="width:46%;vertical-align:middle;text-align:center">إعتماد مديرعام التربية و التعليم</td>' +
+                '<td class="solid-right">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</td>' +
+              '</tr>' +
+              '<tr><td class="solid-right">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</td></tr>' +
+              '<tr><td class="solid-right">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</td></tr>' +
+              '<tr><td class="solid-right">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</td></tr>' +
+            '</table>' +
+          '</div>';
+      }
     }
 
-    var hTb = g("vouchersHistoryTb");
-    if(hTb){
-      var list = (td.vouchers || []).filter(function(vc){
-        return !selVendor || vc.vendor === selVendor;
-      });
-      hTb.innerHTML = list.map(function(vc, i){
-        return '<tr><td>'+(i+1)+'</td><td>'+esc(vc.no||"-")+'</td><td>'+esc(vc.date||"-")+'</td><td>'+esc(vc.vendor||"-")+'</td><td>'+f2(vc.amt)+'</td><td><b>'+f2(vc.remAfter)+'</b></td><td class="np"><button type="button" class="btn r2 s" data-del-voucher="'+esc(vc._uid || i)+'">✕</button></td></tr>';
-      }).join("") || '<tr><td colspan="7">لا توجد أذون صرف مسجلة لهذا المحل.</td></tr>';
-    }
   }
 
   function renderAdvanceTab(){
@@ -1971,7 +2130,7 @@
     if(g("moeSchoolId")) g("moeSchoolId").textContent = meta.sid || "";
     if(g("moeDocDate")) g("moeDocDate").textContent = meta.date || "";
     if(g("moeAcademicYear")) g("moeAcademicYear").textContent = meta.year || "";
-    if(g("moePrincipalName")) g("moePrincipalName").textContent = (sigs && sigs.prin) ? sigs.prin : "حنان أبو ارميله";
+    if(g("moePrincipalName")) g("moePrincipalName").textContent = (sigs && sigs.prin) || "";
     if(g("moeAdvanceMetaLines")){
       g("moeAdvanceMetaLines").innerHTML =
         'رقم كشف السلفة: <b>#'+esc(meta.batchNo||1)+'</b> | رقم الشيك: <b>'+esc(meta.checkNo||"-")+'</b> | تاريخ الشيك: <b>'+esc(meta.checkDate||"-")+'</b><br>'+
@@ -2421,7 +2580,7 @@
       renderOrderAndVoucherTab();
     });
 
-    ["vPayAmt","vFromAcct","vFromItem","vNotes","vTaxNo","vOrderNo","vVoucherNo","vDocDate"].forEach(function(id){
+    ["vPayAmt","vFromAcct","vFromItem","vNotes","vTaxNo","vOrderNo","vVoucherNo","vDocDate","vVoucherType"].forEach(function(id){
       var el = g(id);
       if(!el) return;
       el.addEventListener("input", function(){
@@ -2436,6 +2595,7 @@
         if(id === "vOrderNo") vDoc.orderNo = el.value;
         if(id === "vVoucherNo") vDoc.voucherNo = el.value;
         if(id === "vDocDate") vDoc.docDate = el.value;
+        if(id === "vVoucherType") vDoc.voucherType = el.value;
         renderOrderAndVoucherTab();
       });
     });
@@ -2479,18 +2639,6 @@
       setMsg("↺ تم إعادة ضبط الرصيد التراكمي للمناقصة الحالية");
     });
 
-    if(g("vouchersHistoryTb")) g("vouchersHistoryTb").addEventListener("click", function(e){
-      var btn = e.target.closest("[data-del-voucher]");
-      if(!btn) return;
-      var uid = btn.getAttribute("data-del-voucher");
-      var td = curTender();
-      var idx = (td.vouchers || []).findIndex(function(vc, i){ return String(vc._uid || i) === String(uid); });
-      if(idx >= 0){
-        td.vouchers.splice(idx, 1);
-        saveLocal();
-        renderAll();
-      }
-    });
 
     if(g("btnExpOrderXls")) g("btnExpOrderXls").addEventListener("click", function(){
       var td = curTender();
@@ -2599,7 +2747,18 @@
       renderAll();
     });
 
-    if(g("btnCloseAdvNew")) g("btnCloseAdvNew").addEventListener("click", function(){
+    if(g("btnOpenCashboxVoucherAfterClose")) g("btnOpenCashboxVoucherAfterClose").addEventListener("click", function(){
+      var td = curTender();
+      var vDoc = ensureVendorDocState(td, selVendor || (td.vendors[0] && td.vendors[0].name) || "غير محدد");
+      vDoc.voucherType = "cashbox";
+      vDoc.fromAcct = "البنك";
+      if(g("vVoucherType")) g("vVoucherType").value = "cashbox";
+      saveLocal();
+      openTab(3);
+      setMsg("💵 تم فتح نموذج إذن الصرف للصندوق (سحب من البنك لتغذية الصندوق — MOE-001)");
+    });
+
+        if(g("btnCloseAdvNew")) g("btnCloseAdvNew").addEventListener("click", function(){
       var t = getTotals();
       closedAdvances.push({
         batchNo: meta.batchNo || 1,
@@ -2613,14 +2772,22 @@
         remAdv: t.remAdv,
         expensesSnapshot: JSON.parse(JSON.stringify(expenses))
       });
+      var closedBatchNum = closedAdvances[closedAdvances.length - 1].batchNo;
       meta.batchNo = (Number(meta.batchNo)||1) + 1;
       meta.carriedAmt = Math.max(0, t.remAdv);
       meta.checkAmt = 0;
       meta.checkNo = "";
       expenses = [];
+      var tdNow = curTender();
+      if(tdNow){
+        var vDocNow = ensureVendorDocState(tdNow, selVendor || (tdNow.vendors[0] && tdNow.vendors[0].name) || "غير محدد");
+        vDocNow.voucherType = "cashbox";
+        vDocNow.fromAcct = "البنك";
+        vDocNow.notes = "تغذية الصندوق بعد إغلاق السلفة رقم #" + closedBatchNum;
+      }
       saveLocal();
       renderAll();
-      setMsg("🔒 تم إغلاق السلفة وحفظ كامل بنودها في السجل، وفُتح كشف سلفة جديد برصيد مرحّل " + f2(meta.carriedAmt) + " شيكل");
+      setMsg("🔒 تم إغلاق السلفة #" + closedBatchNum + " وحفظها في السجل، وجهّزنا إذن الصرف للصندوق (MOE-001) والرصيد المرحّل " + f2(meta.carriedAmt) + " شيكل");
     });
 
     if(g("btnSaveRev")) g("btnSaveRev").addEventListener("click", function(){
@@ -2759,6 +2926,96 @@
       setMsg("⬇️ تم تصدير نسخة JSON الاحتياطية");
     });
   }
+
+
+  function showToast(text, kind){
+    var el = g("toastBanner");
+    if(!el) return;
+    el.textContent = text;
+    el.className = "toast-banner show" + (kind === "warn" ? " warn" : kind === "err" ? " err" : "");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){
+      el.className = "toast-banner";
+    }, 3200);
+  }
+
+  var _origSetMsg = setMsg;
+  setMsg = function(m){
+    _origSetMsg(m);
+    if(m && m.indexOf("السجل مقفل") !== 0){
+      var k = (m.indexOf("⚠️") !== -1 || m.indexOf("⛔") !== -1) ? "warn" : "";
+      showToast(m, k);
+    }
+  };
+
+  function renderTenderComparisonSummary(){
+    var box = g("tenderComparisonSummary");
+    var td = curTender();
+    if(!box || !td) return;
+    var items = td.items || [];
+    var vendors = td.vendors || [];
+    var awardedCount = 0;
+    var totalAwardedAmount = 0;
+    var perVendorSum = {};
+    vendors.forEach(function(v){ perVendorSum[v.name] = 0; });
+
+    items.forEach(function(it){
+      var win = getItemWinner(it, vendors);
+      if(win.winner){
+        awardedCount += 1;
+        totalAwardedAmount += win.total;
+        perVendorSum[win.winner] = (perVendorSum[win.winner] || 0) + win.total;
+      }
+    });
+
+    var vendorPills = vendors.map(function(v){
+      return '<span class="pill-badge">🏪 ' + esc(v.name) + ': <b>' + f2(perVendorSum[v.name] || 0) + '</b> شيكل</span>';
+    }).join(" ");
+
+    box.innerHTML =
+      '<span class="pill-badge pill-ok">📦 الأصناف الراسية: ' + awardedCount + ' / ' + items.length + '</span>' +
+      '<span class="pill-badge pill-warn">💰 إجمالي الترسية الحالي: ' + f2(totalAwardedAmount) + ' شيكل</span>' +
+      vendorPills;
+  }
+
+  var _origRenderTenderTab = renderTenderTab;
+  renderTenderTab = function(){
+    _origRenderTenderTab();
+    renderTenderComparisonSummary();
+  };
+
+  var _origBindAllEvents = bindAllEvents;
+  bindAllEvents = function(){
+    _origBindAllEvents();
+
+    if(g("btnUpdatePassword")){
+      g("btnUpdatePassword").addEventListener("click", function(){
+        var p1 = (g("newPwInput") && g("newPwInput").value) || "";
+        var p2 = (g("confirmPwInput") && g("confirmPwInput").value) || "";
+        if(p1.length < 4){
+          return setMsg("⚠️ يجب أن تكون كلمة السر الجديدة 4 أحرف أو أرقام على الأقل");
+        }
+        if(p1 !== p2){
+          return setMsg("⚠️ كلمة السر الجديدة وتأكيدها غير متطابقين");
+        }
+        var sid = meta.sid || "26111148";
+        localStorage.setItem("school_pw_2627_" + sid, simpleHash(sid + "::" + p1));
+        if(g("newPwInput")) g("newPwInput").value = "";
+        if(g("confirmPwInput")) g("confirmPwInput").value = "";
+        setMsg("🔑 تم تحديث كلمة السر الموحّدة للحساب رقم " + sid + " بنجاح");
+      });
+    }
+
+    document.addEventListener("keydown", function(ev){
+      if((ev.ctrlKey || ev.metaKey) && ev.key && ev.key.toLowerCase() === "s"){
+        if(storeKey){
+          ev.preventDefault();
+          saveLocal();
+          setMsg("💾 تم حفظ جميع التعديلات فوراً (Ctrl+S)");
+        }
+      }
+    });
+  };
 
   function initApp(){
     bindAllEvents();
