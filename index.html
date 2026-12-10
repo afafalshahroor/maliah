@@ -9,7 +9,7 @@
 <style>
   :root{--bg:#f4f7fa;--surface:#ffffff;--primary:#1e3a5f;--primary-dark:#142842;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
   *{box-sizing:border-box}
-  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:44px}
+  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:46px}
   header{background:linear-gradient(135deg,#1e3a5f,#2b547e);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
   .home-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;cursor:pointer}
   .dash-wrap{max-width:1180px;margin:18px auto;padding:0 16px}
@@ -59,8 +59,8 @@
   <p style="margin:0 0 14px;font-size:12px;color:#475569;text-align:center">حماية مالية: يتطلب إدخال البريد وكلمة السر يدوياً في كل مرة</p>
 
   <div class="auth-tabs">
-    <button type="button" id="tabSignIn" class="active" onclick="switchAuthTab('in')">تسجيل الدخول</button>
-    <button type="button" id="tabSignUp" onclick="switchAuthTab('up')">إنشاء حساب مالي مشترك</button>
+    <button type="button" id="tabSignIn" class="active">تسجيل الدخول</button>
+    <button type="button" id="tabSignUp">إنشاء حساب مالي مشترك</button>
   </div>
 
   <div id="signInForm">
@@ -73,7 +73,7 @@
     <label style="margin-bottom:14px">كلمة السر
       <input id="lPw" type="password" autocomplete="new-password" value="" placeholder="أدخلي كلمة السر">
     </label>
-    <button type="button" class="btn" style="width:100%" onclick="doLogin()">دخول إلى السجل المالي</button>
+    <button type="button" id="btnDoLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
   </div>
 
   <div id="signUpForm" style="display:none">
@@ -89,7 +89,7 @@
     <label style="margin-bottom:14px">كلمة السر المشتركة (6 أحرف أو أرقام على الأقل)
       <input id="rPw" type="password" autocomplete="new-password" value="" placeholder="أدخلي كلمة سر قوية">
     </label>
-    <button type="button" class="btn g2" style="width:100%" onclick="doRegister()">إنشاء الحساب المالي المشترك</button>
+    <button type="button" id="btnDoRegister" class="btn g2" style="width:100%">إنشاء الحساب المالي المشترك</button>
   </div>
 
   <div class="prep-credit">إعداد: عفاف الشحرور</div>
@@ -98,13 +98,13 @@
 <div id="appShell" style="display:none">
   <header class="np">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button type="button" class="home-btn" onclick="goFinHome()">🏠 الرئيسية</button>
+      <button type="button" id="btnGoHomeTop" class="home-btn">🏠 الرئيسية</button>
       <span id="hs" style="font-weight:bold;font-size:14px">💼 السجل المالي</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <span id="syncStatus" style="background:#fff;color:#15803d;padding:5px 10px;border-radius:14px;font-size:11.5px;font-weight:bold">☁️ ربط سحابي</span>
-      <button type="button" class="home-btn" onclick="syncNow()">🔄 مزامنة</button>
-      <button type="button" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer" onclick="doLogout()">🔒 قفل وخروج</button>
+      <button type="button" id="btnSyncNow" class="home-btn">🔄 مزامنة</button>
+      <button type="button" id="btnDoLogout" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer">🔒 قفل وخروج</button>
     </div>
   </header>
 
@@ -117,21 +117,21 @@
       <div id="dashQuickStats" style="font-size:12.5px;font-weight:bold;color:#15803d"></div>
     </div>
     <div class="dash-grid">
-      <div class="dash-card" onclick="openFinTab(1)"><div class="dash-icon">📋</div><div class="dash-title">المناقصات والأسعار</div><div class="dash-desc">حفظ المناقصات وإدخال المحلات والبنود والأسعار</div></div>
-      <div class="dash-card" onclick="openFinTab(2)"><div class="dash-icon">⚖️</div><div class="dash-title">قرار الإحالة وإبداء الرأي</div><div class="dash-desc">قرار الإحالة وإبداء الرأي (فوق 4000)</div></div>
-      <div class="dash-card" onclick="openFinTab(3)"><div class="dash-icon">📦</div><div class="dash-title">أمر توريد وإذن صرف</div><div class="dash-desc">لكل محل مع حفظ الرصيد التراكمي</div></div>
-      <div class="dash-card" onclick="openFinTab(4)"><div class="dash-icon">🧾</div><div class="dash-title">إغلاق السلفة والموازنة 2026/2027</div><div class="dash-desc">كشوف سلف متسلسلة بشيكات جديدة وحسميات</div></div>
-      <div class="dash-card" onclick="openFinTab(5)"><div class="dash-icon">⚙️</div><div class="dash-title">الإعدادات والنسخ الاحتياطي</div><div class="dash-desc">بيانات المدرسة وتصدير نسخة JSON</div></div>
+      <div class="dash-card" data-tab="1"><div class="dash-icon">📋</div><div class="dash-title">المناقصات والأسعار</div><div class="dash-desc">حفظ المناقصات وإدخال المحلات والبنود والأسعار</div></div>
+      <div class="dash-card" data-tab="2"><div class="dash-icon">⚖️</div><div class="dash-title">قرار الإحالة وإبداء الرأي</div><div class="dash-desc">قرار الإحالة وإبداء الرأي (فوق 4000)</div></div>
+      <div class="dash-card" data-tab="3"><div class="dash-icon">📦</div><div class="dash-title">أمر توريد وإذن صرف</div><div class="dash-desc">لكل محل مع حفظ الرصيد التراكمي</div></div>
+      <div class="dash-card" data-tab="4"><div class="dash-icon">🧾</div><div class="dash-title">إغلاق السلفة والموازنة 2026/2027</div><div class="dash-desc">كشوف سلف متسلسلة بشيكات جديدة وحسميات</div></div>
+      <div class="dash-card" data-tab="5"><div class="dash-icon">⚙️</div><div class="dash-title">الإعدادات والنسخ الاحتياطي</div><div class="dash-desc">بيانات المدرسة وتصدير نسخة JSON</div></div>
     </div>
   </div>
 
   <nav id="subNav" class="np" style="display:none">
-    <button type="button" onclick="goFinHome()">🏠 البطاقات</button>
-    <button type="button" id="b1" onclick="openFinTab(1)">1. المناقصات والأسعار</button>
-    <button type="button" id="b2" onclick="openFinTab(2)">2. قرار الإحالة وإبداء الرأي</button>
-    <button type="button" id="b3" onclick="openFinTab(3)">3. أمر توريد وإذن صرف</button>
-    <button type="button" id="b4" onclick="openFinTab(4)">4. إغلاق السلفة والموازنة</button>
-    <button type="button" id="b5" onclick="openFinTab(5)">5. الإعدادات</button>
+    <button type="button" id="btnGoHomeNav">🏠 البطاقات</button>
+    <button type="button" id="b1" data-tab="1">1. المناقصات والأسعار</button>
+    <button type="button" id="b2" data-tab="2">2. قرار الإحالة وإبداء الرأي</button>
+    <button type="button" id="b3" data-tab="3">3. أمر توريد وإذن صرف</button>
+    <button type="button" id="b4" data-tab="4">4. إغلاق السلفة والموازنة</button>
+    <button type="button" id="b5" data-tab="5">5. الإعدادات</button>
   </nav>
 
   <div id="p1" class="pg" style="display:none">
@@ -139,9 +139,9 @@
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">📋 إدارة المناقصات المحفوظة وفتح مناقصة جديدة</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <select id="tenderSelect" onchange="onTenderChange()" style="margin:0;min-width:200px"></select>
-          <button type="button" class="btn g2 s" onclick="createNewTender()">➕ مناقصة جديدة</button>
-          <button type="button" class="btn m2 s" onclick="deleteCurrentTender()">🗑️ حذف</button>
+          <select id="tenderSelect" style="margin:0;min-width:200px"></select>
+          <button type="button" id="btnNewTender" class="btn g2 s">➕ مناقصة جديدة</button>
+          <button type="button" id="btnDelTender" class="btn m2 s">🗑️ حذف</button>
         </div>
       </div>
       <div class="g">
@@ -152,7 +152,7 @@
         <label>رقم الصادر<input id="tOutNo" placeholder="210/2026"></label>
       </div>
       <div style="margin-top:10px">
-        <button type="button" class="btn s" onclick="saveTenderMeta()">💾 حفظ بيانات المناقصة</button>
+        <button type="button" id="btnSaveTenderMeta" class="btn s">💾 حفظ بيانات المناقصة</button>
       </div>
     </div>
 
@@ -162,7 +162,7 @@
         <div class="np" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
           <label style="margin:0">اسم المحل<input id="vendorNameInput" placeholder="اسم المحل"></label>
           <label style="margin:0">رقم المشتغل / هاتف<input id="vendorTaxInput" placeholder="اختياري"></label>
-          <button type="button" class="btn g2 s" onclick="addVendorToTender()">➕ إضافة محل</button>
+          <button type="button" id="btnAddVendor" class="btn g2 s">➕ إضافة محل</button>
         </div>
       </div>
       <div id="vendorsListBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
@@ -177,7 +177,7 @@
       </div>
       <div id="vendorPriceInputs" class="g np" style="margin-bottom:12px"></div>
       <div class="np" style="margin-bottom:12px">
-        <button type="button" class="btn" onclick="addTenderItem()">➕ إضافة البند وأسعار المحلات</button>
+        <button type="button" id="btnAddTenderItem" class="btn">➕ إضافة البند وأسعار المحلات</button>
       </div>
       <div style="overflow-x:auto">
         <table>
@@ -195,15 +195,15 @@
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">⚖️ قرار الإحالة</h3>
         <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn g2 s" onclick="exportAwardExcel()">📊 تصدير قرار الإحالة (Excel)</button>
-          <button type="button" class="btn b2 s" onclick="window.print()">🖨️ طباعة</button>
+          <button type="button" id="btnExpAwardXls" class="btn g2 s">📊 تصدير قرار الإحالة (Excel)</button>
+          <button type="button" class="btn b2 s btn-print">🖨️ طباعة</button>
         </div>
       </div>
       <div class="g np" style="margin-bottom:10px">
-        <label>عضو لجنة 1<input id="sigAward1" oninput="syncSigs()"></label>
-        <label>عضو لجنة 2<input id="sigAward2" oninput="syncSigs()"></label>
-        <label>موظف مختص<input id="sigAwardSpec" oninput="syncSigs()"></label>
-        <label>مدير/ة المدرسة<input id="sigAwardPrin" value="حنان أبو ارميله" oninput="syncSigs()"></label>
+        <label>عضو لجنة 1<input id="sigAward1"></label>
+        <label>عضو لجنة 2<input id="sigAward2"></label>
+        <label>موظف مختص<input id="sigAwardSpec"></label>
+        <label>مدير/ة المدرسة<input id="sigAwardPrin" value="حنان أبو ارميله"></label>
       </div>
       <div id="awardSheetContainer" class="doc-sheet"></div>
     </div>
@@ -212,8 +212,8 @@
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">📄 نموذج إبداء الرأي الفني (مُرحّل تلقائياً)</h3>
         <div class="np" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn g2 s" onclick="exportOpinionExcel()">📊 تصدير إبداء الرأي (Excel)</button>
-          <button type="button" class="btn b2 s" onclick="window.print()">🖨️ طباعة</button>
+          <button type="button" id="btnExpOpinionXls" class="btn g2 s">📊 تصدير إبداء الرأي (Excel)</button>
+          <button type="button" class="btn b2 s btn-print">🖨️ طباعة</button>
         </div>
       </div>
       <div id="opinionSheetContainer" class="doc-sheet"></div>
@@ -225,10 +225,10 @@
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">📦 أمر توريد وإذن صرف لكل محل (رصيد تراكمي محفوظ)</h3>
         <div class="np" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <select id="docVendorSelect" onchange="onDocVendorChange()" style="margin:0;min-width:200px"></select>
-          <button type="button" class="btn g2 s" onclick="exportVendorDocExcel('order')">📊 أمر التوريد (Excel)</button>
-          <button type="button" class="btn s" style="background:#0f766e" onclick="exportVendorDocExcel('voucher')">📊 إذن الصرف (Excel)</button>
-          <button type="button" class="btn b2 s" onclick="window.print()">🖨️ طباعة</button>
+          <select id="docVendorSelect" style="margin:0;min-width:200px"></select>
+          <button type="button" id="btnExpOrderXls" class="btn g2 s">📊 أمر التوريد (Excel)</button>
+          <button type="button" id="btnExpVoucherXls" class="btn s" style="background:#0f766e">📊 إذن الصرف (Excel)</button>
+          <button type="button" class="btn b2 s btn-print">🖨️ طباعة</button>
         </div>
       </div>
       <div class="alert-info" id="cumulativeBalanceInfo"></div>
@@ -239,8 +239,8 @@
         <label>مبلغ الصرف المطلوب لهذا المحل (شيكل)<input id="vPayAmt" type="number" step="0.01" value="0"></label>
       </div>
       <div class="np" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn g2" onclick="issueVoucher()">✅ اعتماد إذن الصرف وخصمه تراكمياً</button>
-        <button type="button" class="btn m2 s" onclick="resetPool()">↺ إعادة ضبط الرصيد التراكمي</button>
+        <button type="button" id="btnIssueVoucher" class="btn g2">✅ اعتماد إذن الصرف وخصمه تراكمياً</button>
+        <button type="button" id="btnResetPool" class="btn m2 s">↺ إعادة ضبط الرصيد التراكمي</button>
       </div>
       <div id="orderDocSheet" class="doc-sheet"></div>
       <div id="voucherDocSheet" class="doc-sheet"></div>
@@ -263,8 +263,8 @@
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f" id="advBatchTitle">📌 كشف السلفة الحالي (#1)</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn g2 s" onclick="saveAdvanceBase()">💾 حفظ الكشف والشيك</button>
-          <button type="button" class="btn b2 s" onclick="closeAndStartNewAdvance()">🔒 إغلاق السلفة وفتح سلفة جديدة (شيك جديد)</button>
+          <button type="button" id="btnSaveAdvBaseTop" class="btn g2 s">💾 حفظ الكشف والشيك</button>
+          <button type="button" id="btnCloseAdvNew" class="btn b2 s">🔒 إغلاق السلفة وفتح سلفة جديدة (شيك جديد)</button>
         </div>
       </div>
       <div class="alert-info" id="advRolloverBanner"></div>
@@ -284,8 +284,8 @@
       <div class="tbar np">
         <h3 style="margin:0;color:#1e3a5f">➖ إدخال بنود إغلاق السلفة الحالية</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn g2 s" onclick="exportAdvanceExcel()">📊 تصدير كشف السلفة (Excel)</button>
-          <button type="button" class="btn b2 s" onclick="window.print()">🖨️ طباعة</button>
+          <button type="button" id="btnExpAdvXls" class="btn g2 s">📊 تصدير كشف السلفة (Excel)</button>
+          <button type="button" class="btn b2 s btn-print">🖨️ طباعة</button>
         </div>
       </div>
       <div class="g np" style="margin-bottom:12px">
@@ -296,8 +296,8 @@
         <label>بند الصرف / دفتر C<select id="expCat"></select></label>
       </div>
       <div class="np" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn g2" onclick="addExpenseItem()">➕ إضافة البند وحفظه فوراً في الجدول</button>
-        <button type="button" class="btn" onclick="saveAdvanceBase()">💾 حفظ الكشف</button>
+        <button type="button" id="btnAddExpItem" class="btn g2">➕ إضافة البند وحفظه فوراً في الجدول</button>
+        <button type="button" id="btnSaveAdvBaseMid" class="btn">💾 حفظ الكشف</button>
       </div>
       <div style="overflow-x:auto">
         <table>
@@ -328,7 +328,7 @@
     <div class="box">
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">💰 مصادر الإيرادات (الإجمالي الأصلي محفوظ حتى مع الحسميات)</h3>
-        <button type="button" class="btn g2 s" onclick="saveRevenues()">💾 حفظ الإيرادات</button>
+        <button type="button" id="btnSaveRev" class="btn g2 s">💾 حفظ الإيرادات</button>
       </div>
       <div class="g" id="revInputsGrid"></div>
     </div>
@@ -336,7 +336,7 @@
     <div class="box">
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">📉 الحسميات (البنود 20 إلى 23 — تُخصم تلقائياً ضمن الموازنة)</h3>
-        <button type="button" class="btn g2 s" onclick="saveDeductions()">💾 حفظ الحسميات</button>
+        <button type="button" id="btnSaveDed" class="btn g2 s">💾 حفظ الحسميات</button>
       </div>
       <div style="overflow-x:auto">
         <table>
@@ -349,7 +349,7 @@
     <div class="box">
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">📊 بنود الموازنة وخصم المصروفات (دفتر C — إجمالي كل السلف)</h3>
-        <button type="button" class="btn g2 s" onclick="saveBudgets()">💾 حفظ موازنات البنود</button>
+        <button type="button" id="btnSaveBud" class="btn g2 s">💾 حفظ موازنات البنود</button>
       </div>
       <div style="overflow-x:auto">
         <table>
@@ -369,8 +369,8 @@
         <label>البريد الإلكتروني الحالي<input id="emailSet" disabled></label>
       </div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn" onclick="saveSettings()">💾 حفظ البيانات</button>
-        <button type="button" class="btn g2" onclick="exportJson()">⬇️ تصدير نسخة JSON</button>
+        <button type="button" id="btnSaveSettings" class="btn">💾 حفظ البيانات</button>
+        <button type="button" id="btnExportJson" class="btn g2">⬇️ تصدير نسخة JSON</button>
       </div>
     </div>
   </div>
@@ -379,209 +379,12 @@
 <div id="msgBar">السجل مقفل — أدخلي البريد الإلكتروني وكلمة السر للدخول</div>
 
 <script>
-var firebaseConfig = {
-  apiKey: "AIzaSyCUGIIjNBQbE4nA5MJ_scPzCBZmgBj-1eA",
-  authDomain: "afaf-athath-edf93.firebaseapp.com",
-  projectId: "afaf-athath-edf93",
-  storageBucket: "afaf-athath-edf93.firebasestorage.app",
-  messagingSenderId: "15869799836",
-  appId: "1:15869799836:web:70d996ac6b1ac653e02c5"
-};
-
-var REV_CATS = [
-  { key: "carryover", label: "1. الرصيد المدور من العام السابق", def: 4.0 },
-  { key: "donations", label: "2. التبرعات المدرسية", def: 21260.0 },
-  { key: "canteen", label: "3. إيرادات المقصف", def: 14000.0 },
-  { key: "directorate", label: "4. المحول للمدرسة من المديرية أو الوزارة", def: 0.0 },
-  { key: "garden", label: "5. إيرادات الحديقة", def: 0.0 },
-  { key: "community", label: "6. تبرعات المجتمع المحلي", def: 0.0 },
-  { key: "other_rev", label: "7. إيرادات أخرى", def: 0.0 }
-];
-
-var DEF_REV = {
-  carryover: 4.0, donations: 21260.0, canteen: 14000.0,
-  directorate: 0.0, garden: 0.0, community: 0.0, other_rev: 0.0
-};
-
-var DED_CATS = [
-  { no: 20, key: "basic_10", label: "حسميات المرحلة الأساسية 10 شيكل", def: 3700.0 },
-  { no: 21, key: "dir_20", label: "حصة المديرية من التبرعات المدرسية 20%", def: 2712.0 },
-  { no: 22, key: "min_10", label: "حصة الوزارة من التبرعات المدرسية 10%", def: 1356.0 },
-  { no: 23, key: "carry_5", label: "المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)", def: 0.0 }
-];
-
-var DEF_DED = { basic_10: 3700.0, dir_20: 2712.0, min_10: 1356.0, carry_5: 0.0 };
-
-var CATS = [
-  "القرطاسية والمطبوعات واللوازم المكتبية",
-  "الأثاث المدرسي والمكتب",
-  "الرياضة - ادوات ونشاطات",
-  "المكتبات / كتب ، مراجع ، دوريات متخصصة",
-  "الصيانة والاصلاحات العامة للابنية والاجهزة واللوازم",
-  "وسائل التعليمية والعاب",
-  "الدورات / القرطاسية ، اجور السفر ، الضيافة ، اللوازم",
-  "اجهزة والات ومعدات",
-  "المختبرات - ادوات ومواد",
-  "النشاط الكشفي",
-  "النشاط المهني",
-  "نفقات اخرى",
-  "صيانة المقاصف المدرسية والمرافق الصحية",
-  "مكالمات الجوال",
-  "نشاطات ترفيهية وتعليمية للصفوف التمهيدية",
-  "أدوات وأجهزة تعليمية للصفوف التمهيدية",
-  "نفقات التعليم المساني",
-  "اجور العاملين في المقاصف المدارة ذاتياً",
-  "اعفاءات المقاصف"
-];
-
-var DEF_BUD = {
-  "القرطاسية والمطبوعات واللوازم المكتبية": 6800.0,
-  "الأثاث المدرسي والمكتب": 400.0,
-  "الرياضة - ادوات ونشاطات": 48.0,
-  "المكتبات / كتب ، مراجع ، دوريات متخصصة": 100.0,
-  "الصيانة والاصلاحات العامة للابنية والاجهزة واللوازم": 6700.0,
-  "وسائل التعليمية والعاب": 100.0,
-  "الدورات / القرطاسية ، اجور السفر ، الضيافة ، اللوازم": 100.0,
-  "اجهزة والات ومعدات": 9000.0,
-  "المختبرات - ادوات ومواد": 100.0,
-  "النشاط الكشفي": 100.0,
-  "النشاط المهني": 1000.0,
-  "نفقات اخرى": 1000.0,
-  "صيانة المقاصف المدرسية والمرافق الصحية": 1400.0,
-  "مكالمات الجوال": 648.0,
-  "نشاطات ترفيهية وتعليمية للصفوف التمهيدية": 0.0,
-  "أدوات وأجهزة تعليمية للصفوف التمهيدية": 0.0,
-  "نفقات التعليم المساني": 0.0,
-  "اجور العاملين في المقاصف المدارة ذاتياً": 0.0,
-  "اعفاءات المقاصف": 0.0
-};
-
-var storeKey = "", curEmail = "", curUid = "", lastTs = 0;
-var meta = {
-  sid:"26111148", sn:"ياسر عمرو الثانوية للبنات", dirAr:"الخليل",
-  year:"2026/2027", date:"2026-11-08", checkAmt:4000, carriedAmt:0,
-  checkNo:"110333", checkDate:"8/11/2026", batchNo:1, nextInvNo:1
-};
-var expenses = [], closedAdvances = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", sigs = { m1:"", m2:"", spec:"", prin:"حنان أبو ارميله" };
-
-function g(id){ return document.getElementById(id); }
-function esc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function f2(n){ return (Number(n)||0).toFixed(2); }
-function f1(n){ return (Number(n)||0).toFixed(1); }
-function setMsg(m){ if(g("msgBar")) g("msgBar").textContent = m; }
-
-function clearCredentialInputs(){
-  if(g("lEmail")) g("lEmail").value = "";
-  if(g("lPw")) g("lPw").value = "";
-  if(g("rEmail")) g("rEmail").value = "";
-  if(g("rPw")) g("rPw").value = "";
-}
-
-window.addEventListener("load", function(){
-  clearCredentialInputs();
-  setTimeout(clearCredentialInputs, 150);
-});
-window.addEventListener("beforeunload", function(){ clearCredentialInputs(); });
-
-function blankTender(i){
-  return { id:"t_"+Date.now()+"_"+Math.floor(Math.random()*999), title:"مناقصة رقم "+(i||1), tenderNo:"", date:new Date().toISOString().slice(0,10), budgetCat:CATS[0], outNo:"", orderNo:"", voucherNo:"", vendors:[], items:[], vouchers:[], offset:0 };
-}
-function curTender(){
-  if(!tenders.length){ var b=blankTender(1); tenders.push(b); activeTid=b.id; }
-  var f = tenders.find(function(x){ return x.id===activeTid; }) || tenders[0];
-  activeTid = f.id;
-  return f;
-}
-
-function toWords(num){
-  var v = Math.round((Number(num)||0)*100)/100;
-  if(v<=0) return "صفر شيكل فقط لا غير";
-  var u=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"], t=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"], h=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
-  function d3(n){ n=Math.floor(n); if(!n) return ""; var o=[], hd=Math.floor(n/100), rm=n%100; if(hd) o.push(h[hd]); if(rm){ if(rm<10) o.push(u[rm]); else if(rm===10) o.push("عشرة"); else if(rm<20) o.push(u[rm%10]+" عشر"); else { var un=rm%10, tn=Math.floor(rm/10); o.push(un?(u[un]+" و"+t[tn]):t[tn]); } } return o.join(" و"); }
-  var w=Math.floor(v), fr=Math.round((v-w)*100), p=[];
-  var th=Math.floor(w/1000), on=w%1000;
-  if(th) p.push(th===1?"ألف":th===2?"ألفان":(d3(th)+(th<=10?" آلاف":" ألف")));
-  if(on) p.push(d3(on));
-  var s=(p.length?p.join(" و"):"صفر")+" شيكل";
-  if(fr) s+=" و"+d3(fr)+(fr<=10?" أغورة":" أغورات");
-  return s+" فقط لا غير";
-}
-
-function switchAuthTab(mode){
-  g("tabSignIn").className = mode==="in"?"active":"";
-  g("tabSignUp").className = mode==="up"?"active":"";
-  g("signInForm").style.display = mode==="in"?"block":"none";
-  g("signUpForm").style.display = mode==="up"?"block":"none";
-  clearCredentialInputs();
-  setMsg(mode==="up"?"وضع إنشاء حساب مالي مشترك":"وضع تسجيل الدخول");
-}
-
-function doLogin(){
-  var sid = (g("lSid").value||"26111148").trim();
-  var em = (g("lEmail").value||"").trim();
-  var pw = g("lPw").value || "";
-  if(!em || !pw) return setMsg("⚠️ يجب إدخال البريد الإلكتروني وكلمة السر للدخول");
-  clearCredentialInputs();
-  setMsg("⏳ جاري التحقق من كلمة السر والاتصال بالسحابة...");
-  if(typeof window.__fbLogin === "function") window.__fbLogin(sid, em, pw);
-  else { enterSchool(sid, em, "local_user", ""); setMsg("تم الدخول محلياً إلى السجل المالي للمدرسة رقم " + sid); }
-}
-
-function doRegister(){
-  var sid = (g("rSid").value||"26111148").trim();
-  var sn = (g("rSchoolName").value||"ياسر عمرو الثانوية للبنات").trim();
-  var em = (g("rEmail").value||"").trim();
-  var pw = g("rPw").value || "";
-  if(!em || pw.length < 6) return setMsg("⚠️ أدخلي البريد الإلكتروني وكلمة سر من 6 أحرف أو أرقام على الأقل");
-  clearCredentialInputs();
-  setMsg("⏳ جاري إنشاء الحساب السحابي المشترك...");
-  if(typeof window.__fbRegister === "function") window.__fbRegister(sid, sn, em, pw);
-  else { enterSchool(sid, em, "local_user", sn); setMsg("تم إنشاء الحساب محلياً للمدرسة رقم " + sid); }
-}
-
-function doLogout(){
-  if(typeof window.__fbLogout === "function") window.__fbLogout();
-  storeKey = ""; curUid = ""; curEmail = "";
-  clearCredentialInputs();
-  g("appShell").style.display = "none";
-  g("loginBox").style.display = "block";
-  setMsg("تم قفل السجل المالي وتسجيل الخروج");
-}
-
-function enterSchool(sid, em, uid, sn){
-  sid = String(sid||"26111148").trim();
-  storeKey = "school_fin_2627_" + sid;
-  curEmail = em || "";
-  curUid = uid || "local_user";
-  try { var sm=JSON.parse(localStorage.getItem(storeKey+"_meta")||"null"); if(sm) meta=Object.assign({},meta,sm); } catch(e){}
-  meta.sid = sid;
-  if(sn) meta.sn = sn;
-  try { expenses=JSON.parse(localStorage.getItem(storeKey+"_exp")||"[]"); } catch(e){ expenses=[]; }
-  try { closedAdvances=JSON.parse(localStorage.getItem(storeKey+"_closed")||"[]"); } catch(e){ closedAdvances=[]; }
-  try { revenues=Object.assign({},DEF_REV,JSON.parse(localStorage.getItem(storeKey+"_rev")||"{}")); } catch(e){ revenues=Object.assign({},DEF_REV); }
-  try { deductions=Object.assign({},DEF_DED,JSON.parse(localStorage.getItem(storeKey+"_ded")||"{}")); } catch(e){ deductions=Object.assign({},DEF_DED); }
-  try { budgets=Object.assign({},DEF_BUD,JSON.parse(localStorage.getItem(storeKey+"_bud")||"{}")); } catch(e){ budgets=Object.assign({},DEF_BUD); }
-  try { tenders=JSON.parse(localStorage.getItem(storeKey+"_tenders")||"[]"); } catch(e){ tenders=[]; }
-  activeTid = localStorage.getItem(storeKey+"_tid") || (tenders[0]&&tenders[0].id) || "";
-  try { sigs=Object.assign({},sigs,JSON.parse(localStorage.getItem(storeKey+"_sigs")||"{}")); } catch(e){}
-  lastTs = Number(localStorage.getItem(storeKey+"_ts")||0);
-  if(!tenders.length){ var b=blankTender(1); tenders.push(b); activeTid=b.id; }
-
-  var opts = CATS.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join("");
-  g("expCat").innerHTML = opts;
-  g("tBudgetCat").innerHTML = opts;
-  g("loginBox").style.display = "none";
-  g("appShell").style.display = "block";
-  fillInputs();
-  goFinHome();
-
-  if(typeof window.__fbConnect === "function" && curUid !== "local_user"){
-    window.__fbConnect(sid, getFullPayload(), lastTs, curUid);
-  }
-}
-
-function getFullPayload(){
-  return {
-    meta: meta, expenses: expenses, closedAdvances: closedAdvances,
-    revenues: revenues, deductions: deductions, budgets: budgets,
-    tenders: tenders, active
+(function(){
+  var REV_CATS = [
+    { key: "carryover", label: "1. الرصيد المدور من العام السابق", def: 4.0 },
+    { key: "donations", label: "2. التبرعات المدرسية", def: 21260.0 },
+    { key: "canteen", label: "3. إيرادات المقصف", def: 14000.0 },
+    { key: "directorate", label: "4. المحول للمدرسة من المديرية أو الوزارة", def: 0.0 },
+    { key: "garden", label: "5. إيرادات الحديقة", def: 0.0 },
+    { key: "community", label: "6. تبرعات المجتمع المحلي", def: 0.0 },
+    { key:
