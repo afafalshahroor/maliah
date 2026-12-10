@@ -289,13 +289,11 @@
         </div>
       </div>
       <div class="g np" style="margin-bottom:12px">
-        <label>رقم الفاتورة / الإيصال<input id="expInvNo" placeholder="مثال: 6"></label>
-        <label>بند الصرف<select id="expCat"></select></label>
-        <label>المبلغ المصروف (شيكل)<input id="expAmt" type="number" step="0.01" value="0"></label>
         <label>بيان الصرف<input id="expDesc" placeholder="بيان الصرف"></label>
-        <label>التاريخ<input id="expDate" type="date"></label>
-        <label>الجهة المستفيدة<input id="expVendor" placeholder="الجهة"></label>
-        <label>ملاحظات<input id="expNote" placeholder="اختياري"></label>
+        <label>الرقم المتسلسل للفاتورة او الايصال<input id="expInvNo" placeholder="مثال: 1"></label>
+        <label>تاريخ الفاتورة أو الإيصال<input id="expDate" type="date"></label>
+        <label>المبلغ المصروف من الصندوق (شيكل)<input id="expAmt" type="number" step="0.01" value="0"></label>
+        <label>بند الصرف / دفتر C<select id="expCat"></select></label>
       </div>
       <div class="np" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn g2" onclick="addExpenseItem()">➕ إضافة البند وحفظه فوراً في الجدول</button>
@@ -303,7 +301,18 @@
       </div>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>م</th><th>رقم الفاتورة</th><th>بند الصرف</th><th>البيان</th><th>التاريخ</th><th>المصروف</th><th>المتبقي في السلفة</th><th>الجهة</th><th>ملاحظات</th><th class="np">حذف</th></tr></thead>
+          <thead>
+            <tr>
+              <th>رقم متسلسل</th>
+              <th>بيان الصرف</th>
+              <th>الرقم المتسلسل للفاتورة او الايصال</th>
+              <th>تاريخ الفاتورة أو الإيصال</th>
+              <th>المبلغ المصروف من الصندوق</th>
+              <th>الرصيد المتبقي</th>
+              <th>بند الصرف / دفتر C</th>
+              <th class="np">حذف</th>
+            </tr>
+          </thead>
           <tbody id="expTb"></tbody>
         </table>
       </div>
@@ -649,114 +658,4 @@ function onDocVendorChange(){ selVendor=g("docVendorSelect").value; renderAll();
 function saveTenderMeta(){ var t=curTender(); t.title=g("tTitle").value.trim()||"مناقصة"; t.tenderNo=g("tNo").value.trim(); t.date=g("tDate").value; t.budgetCat=g("tBudgetCat").value; t.outNo=g("tOutNo").value.trim(); renderAll(); saveAllData(); setMsg("تم حفظ بيانات المناقصة"); }
 function addVendorToTender(){ var name=g("vendorNameInput").value.trim(), tax=g("vendorTaxInput").value.trim(); if(!name) return setMsg("أدخلي اسم المحل أولاً"); var t=curTender(); if(t.vendors.some(function(v){return v.name===name;})) return setMsg("المحل مضاف مسبقاً"); t.vendors.push({id:"v_"+Date.now(),name:name,taxNo:tax}); g("vendorNameInput").value=""; g("vendorTaxInput").value=""; if(!selVendor) selVendor=name; renderAll(); saveAllData(); setMsg("تمت إضافة المحل: "+name); }
 function delVendor(name){ var t=curTender(); t.vendors=t.vendors.filter(function(v){return v.name!==name;}); if(selVendor===name) selVendor=(t.vendors[0]&&t.vendors[0].name)||""; renderAll(); saveAllData(); }
-function addTenderItem(){ var t=curTender(); if(!t.vendors.length) return setMsg("أضيفي محلاً واحداً على الأقل أولاً"); var desc=g("itemDescInput").value.trim(), qty=Number(g("itemQtyInput").value)||0, unit=g("itemUnitInput").value.trim()||"قطعة"; if(!desc||qty<=0) return setMsg("أدخلي وصف البند والكمية"); var prices={}, win="", minP=Infinity; t.vendors.forEach(function(v,idx){ var inp=g("vp_"+idx); var p=inp?(Number(inp.value)||0):0; prices[v.name]=p; if(p>0&&p<minP){minP=p;win=v.name;} }); if(!win) win=t.vendors[0].name; t.items.push({id:"it_"+Date.now(),desc:desc,qty:qty,unit:unit,prices:prices,winner:win}); g("itemDescInput").value=""; g("itemQtyInput").value="1"; renderAll(); saveAllData(); setMsg("تمت إضافة البند وأسعار المحلات"); }
-function setWinner(id,val){ var it=curTender().items.find(function(x){return x.id===id;}); if(it){ it.winner=val; renderAll(); saveAllData(); } }
-function delTenderItem(id){ var t=curTender(); t.items=t.items.filter(function(x){return x.id!==id;}); renderAll(); saveAllData(); }
-function syncSigs(){ sigs={m1:g("sigAward1").value,m2:g("sigAward2").value,spec:g("sigAwardSpec").value,prin:g("sigAwardPrin").value}; renderAll(); saveAllData(); }
-
-function awardedRows(t){ return (t.items||[]).map(function(it,i){ var w=it.winner||(t.vendors[0]&&t.vendors[0].name)||""; var up=Number((it.prices&&it.prices[w])||0); var q=Number(it.qty)||0; return {idx:i+1,desc:it.desc,qty:q,unit:it.unit||"قطعة",winner:w,unitPrice:up,total:q*up}; }); }
-function tenderSum(t){ return awardedRows(t).reduce(function(s,r){return s+r.total;},0); }
-function cumPool(t){ var tot=tenderSum(t), off=Number(t.offset)||0, base=Math.max(0,tot-off), used=(t.vouchers||[]).reduce(function(s,v){return s+(Number(v.amt)||0);},0); return {tot:tot,base:base,used:used,rem:base-used}; }
-
-function issueVoucher(){ var t=curTender(); var vn=g("docVendorSelect").value||selVendor; if(!vn) return setMsg("اختاري المحل أولاً"); var amt=Number(g("vPayAmt").value)||0; if(amt<=0) return setMsg("أدخلي مبلغ الصرف"); var p=cumPool(t), rem=p.rem-amt; t.orderNo=g("vOrderNo").value.trim(); t.voucherNo=g("vVoucherNo").value.trim(); t.vouchers.push({id:"vc_"+Date.now(),voucherNo:t.voucherNo||("إذن-"+((t.vouchers.length||0)+1)),date:g("vDocDate").value||"",vendor:vn,amt:amt,remAfter:rem}); g("vPayAmt").value="0"; renderAll(); saveAllData(); setMsg("تم اعتماد إذن الصرف وحفظ الرصيد المتبقي: "+f2(rem)); }
-function delVoucher(id){ var t=curTender(); t.vouchers=(t.vouchers||[]).filter(function(v){return v.id!==id;}); var r=cumPool(t).base; t.vouchers.forEach(function(v){r-=(Number(v.amt)||0);v.remAfter=r;}); renderAll(); saveAllData(); }
-function resetPool(){ var t=curTender(); t.vouchers=[]; t.offset=0; renderAll(); saveAllData(); setMsg("تمت إعادة ضبط الرصيد التراكمي"); }
-
-function saveAdvanceBase(){
-  meta.batchNo = Number(g("advBatchNo").value) || meta.batchNo || 1;
-  meta.year = g("advYear").value.trim() || "2026/2027";
-  meta.date = g("advDate").value;
-  meta.checkAmt = Number(g("advCheckAmt").value) || 0;
-  meta.carriedAmt = Number(g("advCarriedAmt").value) || 0;
-  meta.checkNo = g("advCheckNo").value.trim();
-  meta.checkDate = g("advCheckDate").value.trim();
-  fillInputs();
-  renderAll();
-  saveAllData();
-  setMsg("تم حفظ بيانات الكشف والشيك بنجاح");
-}
-
-function addExpenseItem(){
-  var cat = g("expCat").value || CATS[0];
-  var desc = g("expDesc").value.trim();
-  var amt = Number(g("expAmt").value) || 0;
-  if(amt <= 0) return setMsg("⚠️ أدخلي قيمة المصروف أولاً");
-  var invNo = g("expInvNo").value.trim() || String(meta.nextInvNo || (expenses.length + 1));
-  var parsedNum = parseInt(invNo, 10);
-  if(!isNaN(parsedNum)) meta.nextInvNo = parsedNum + 1;
-
-  expenses.push({
-    id: Date.now() + "_" + Math.floor(Math.random()*999),
-    batchNo: meta.batchNo || 1,
-    cat: cat,
-    desc: desc || ("صرف: " + cat),
-    invNo: invNo,
-    date: g("expDate").value || "",
-    amt: amt,
-    vendor: g("expVendor").value.trim(),
-    note: g("expNote").value.trim()
-  });
-
-  g("expInvNo").value = String(meta.nextInvNo || (expenses.length + 1));
-  g("expDesc").value = "";
-  g("expAmt").value = "0";
-  g("expVendor").value = "";
-  g("expNote").value = "";
-
-  renderAll();
-  saveAllData();
-  setMsg("✅ تمت إضافة الفاتورة (" + invNo + ") بقيمة " + f2(amt) + " وحفظها في الجدول");
-}
-
-function delExpense(id){
-  expenses = expenses.filter(function(e){ return String(e.id) !== String(id); });
-  renderAll();
-  saveAllData();
-  setMsg("تم حذف البند وتحديث الجدول والرصيد");
-}
-
-function closeAndStartNewAdvance(){
-  var chk = Number(meta.checkAmt) || 0;
-  var carried = Number(meta.carriedAmt) || 0;
-  var avail = chk + carried;
-  var curExpSum = expenses.reduce(function(s,e){ return s + (Number(e.amt)||0); }, 0);
-  var remInHand = avail - curExpSum;
-
-  var firstInv = expenses.length ? (expenses[0].invNo || "-") : "-";
-  var lastInv = expenses.length ? (expenses[expenses.length - 1].invNo || "-") : "-";
-  var nextInvStart = meta.nextInvNo || (expenses.length + 1);
-  var lastNum = parseInt(lastInv, 10);
-  if(!isNaN(lastNum)) nextInvStart = lastNum + 1;
-
-  closedAdvances.push({
-    id: "adv_" + Date.now(),
-    batchNo: meta.batchNo || 1,
-    year: meta.year || "2026/2027",
-    date: meta.date || new Date().toISOString().slice(0,10),
-    checkAmt: chk,
-    carriedAmt: carried,
-    availableTotal: avail,
-    checkNo: meta.checkNo || "",
-    checkDate: meta.checkDate || "",
-    totalSpent: curExpSum,
-    remainingInHand: remInHand,
-    firstInv: firstInv,
-    lastInv: lastInv,
-    items: expenses.slice()
-  });
-
-  meta.batchNo = (Number(meta.batchNo) || 1) + 1;
-  meta.carriedAmt = remInHand;
-  meta.nextInvNo = nextInvStart;
-  expenses = [];
-
-  fillInputs();
-  renderAll();
-  saveAllData();
-  setMsg("✅ تم إغلاق السلفة وحفظها (فواتير " + firstInv + " إلى " + lastInv + ") وبدء سلفة جديدة من فاتورة " + nextInvStart + " بمتاح " + f2(remInHand + chk));
-}
-
-function saveRevenues(){ document.querySelectorAll("input[data-rkey]").forEach(function(inp){ revenues[inp.getAttribute("data-rkey")]=Number(inp.value)||0; }); renderAll(); saveAllData(); setMsg("تم حفظ بنود الإيرادات وبقي إجمالي الإيرادات محفوظاً"); }
-function saveDeductions(){ document.querySelectorAll("input[data-dkey]").forEach(function(inp){ deductions[inp.getAttribute("data-dkey")]=Number(inp.value)||0; }); renderAll(); saveAllData(); setMsg("تم حفظ الحسميات وخصمها تلقائياً من الموازنة"); }
-function saveBudgets(){ document.querySelectorAll("input[data-bcat]").forEach(function(inp){ budgets[inp.getAttribute("data-bcat")]=Number(inp.value)||0; }); renderAll(); saveAllData(); setMsg("تم حفظ موازنات البنود"); }
-function saveSettings(){ meta.sn=g("snSet").value.trim()||meta.sn; meta.dirAr=g("dirArSet").value.trim()||meta.dirAr; fillInputs(); renderAll(); saveAllData(); setMsg("تم حفظ الإ
+function addTenderItem(){ var t=curTender(); if(!t.vendors.length) return setMsg("أضيفي محلاً واحداً على الأقل أولاً"); var desc=g("itemDescInput").value.trim(), qty=Number(g("itemQtyInput").value)||0, unit=g("item
