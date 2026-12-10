@@ -8,7 +8,7 @@
 <title>السجل المالي والمناقصات المدرسية — 2026/2027</title>
 <style>
   :root{--bg:#f4f7fa;--surface:#ffffff;--primary:#1e3a5f;--primary-dark:#142842;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:48px}
   header{background:linear-gradient(135deg,#1e3a5f,#2b547e);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
   .home-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;cursor:pointer}
@@ -65,21 +65,21 @@
   .vendor-chip{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
   #msgBar{position:fixed;bottom:0;left:0;right:0;background:#1e3a5f;color:#fff;padding:8px 14px;font-size:12.5px;font-weight:bold;text-align:center;z-index:3000}
 
-  /* تنسيق نموذج إبداء الرأي الفني المطابق للنموذج الرسمي */
-  .tech-opinion-card{border:1px solid #64748b;background:#fff;padding:12px 16px;color:#0f172a}
-  .tech-opinion-banner-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border:1.5px solid #475569;padding:8px 12px;background:#fff}
+  /* تنسيق نموذج إبداء الرأي الفني مع الحفاظ الكامل على ألوانه الرسمية */
+  .tech-opinion-card{border:1px solid #64748b;background:#ffffff;padding:12px 16px;color:#0f172a}
+  .tech-opinion-banner-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border:1.5px solid #475569;padding:8px 12px;background:#ffffff}
   .tech-opinion-gold-bar{height:8px;background:#f4c430;margin:8px 0 10px}
   .tech-opinion-title{text-align:center;font-weight:bold;font-size:14px;margin-bottom:10px;color:#0f172a}
-  .tech-opinion-info-tbl{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:12px}
-  .tech-opinion-info-tbl td{border:1px dotted #475569;padding:5px 8px;text-align:right}
-  .tech-opinion-tbl{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:11.5px}
+  .tech-opinion-info-tbl{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:12px;background:#ffffff}
+  .tech-opinion-info-tbl td{border:1px dotted #475569;padding:5px 8px;text-align:right;background:#ffffff}
+  .tech-opinion-tbl{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:11.5px;background:#ffffff}
   .tech-opinion-tbl th{background:#f6e2a6;color:#0f172a;border:1px solid #334155;padding:5px 6px;font-weight:bold}
-  .tech-opinion-tbl td{border:1px solid #334155;padding:4px 6px;height:22px}
+  .tech-opinion-tbl td{border:1px solid #334155;padding:4px 6px;height:22px;background:#ffffff}
   .tech-opinion-tbl tr.total-row td{background:#cbd5e1;font-weight:bold}
-  .tech-opinion-sig-box{border:1px dotted #475569;padding:8px 10px;margin:10px 0;font-size:12px;line-height:1.85}
-  .tech-opinion-dir-hdr{background:#e2e8f0;border:1px solid #475569;text-align:center;font-weight:bold;padding:5px 8px;font-size:12.5px;margin:10px 0 8px}
+  .tech-opinion-sig-box{border:1px dotted #475569;padding:8px 10px;margin:10px 0;font-size:12px;line-height:1.85;background:#ffffff}
+  .tech-opinion-dir-hdr{background:#e2e8f0;border:1px solid #475569;text-align:center;font-weight:bold;padding:5px 8px;font-size:12.5px;margin:10px 0 8px;color:#0f172a}
   .tech-opinion-dir-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px}
-  .tech-opinion-out-box{border:1.5px solid #334155;padding:8px 12px;min-width:210px;line-height:1.9;text-align:right}
+  .tech-opinion-out-box{border:1.5px solid #334155;padding:8px 12px;min-width:210px;line-height:1.9;text-align:right;background:#ffffff}
 
   @media print{
     @page{size:A4 portrait;margin:6mm}
@@ -110,16 +110,18 @@
       page-break-inside:avoid!important;
       break-inside:avoid!important;
     }
-    .tech-opinion-card{border:1px solid #475569!important;padding:6px 10px!important;min-height:274mm!important}
-    .tech-opinion-banner-head{padding:5px 8px!important}
-    .tech-opinion-gold-bar{height:5px!important;margin:4px 0 6px!important}
+    .tech-opinion-card{border:1px solid #475569!important;background:#ffffff!important;padding:6px 10px!important;min-height:274mm!important}
+    .tech-opinion-banner-head{padding:5px 8px!important;background:#ffffff!important}
+    .tech-opinion-gold-bar{height:6px!important;background:#f4c430!important;margin:4px 0 6px!important}
     .tech-opinion-title{font-size:11.5pt!important;margin-bottom:5px!important}
     .tech-opinion-info-tbl{font-size:9pt!important;margin-bottom:6px!important}
     .tech-opinion-info-tbl td{padding:3px 6px!important}
     .tech-opinion-tbl{font-size:8.5pt!important;margin:4px 0 6px!important}
-    .tech-opinion-tbl th,.tech-opinion-tbl td{padding:2.5px 4px!important;height:18px!important}
+    .tech-opinion-tbl th{background:#f6e2a6!important;color:#0f172a!important;padding:2.5px 4px!important;height:18px!important}
+    .tech-opinion-tbl td{padding:2.5px 4px!important;height:18px!important}
+    .tech-opinion-tbl tr.total-row td{background:#cbd5e1!important;font-weight:bold!important}
     .tech-opinion-sig-box{padding:5px 8px!important;margin:5px 0!important;font-size:9pt!important;line-height:1.45!important}
-    .tech-opinion-dir-hdr{padding:3px 6px!important;font-size:9.5pt!important;margin:5px 0 4px!important}
+    .tech-opinion-dir-hdr{background:#e2e8f0!important;color:#0f172a!important;padding:3px 6px!important;font-size:9.5pt!important;margin:5px 0 4px!important}
     .tech-opinion-dir-foot{font-size:9pt!important;margin-top:6px!important}
     body.print-only-opinion #awardBoxWrap{display:none!important}
     body.print-only-opinion #opinionBoxWrap{
