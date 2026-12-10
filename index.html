@@ -12,6 +12,11 @@
   body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:48px}
   header{background:linear-gradient(135deg,#1e3a5f,#2b547e);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
   .home-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;cursor:pointer}
+  .guide-banner{max-width:1180px;margin:14px auto 0;padding:0 16px}
+  .guide-card{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:14px 18px;color:#0f172a}
+  .guide-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+  .guide-step{background:#fff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:12.5px}
+  .guide-step b{display:block;color:#1e3a5f;margin-bottom:3px}
   .dash-wrap{max-width:1180px;margin:18px auto;padding:0 16px}
   .dash-welcome{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
   .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
@@ -41,7 +46,7 @@
   .kpi.inc b{color:#15803d}.kpi.exp b{color:#b91c1c}.kpi.bal b{color:#1e3a5f}.kpi.ded b{color:#b45309}
   .alert-warn{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:bold;margin-bottom:12px;display:none}
   .alert-info{background:#eff6ff;border:1px solid #60a5fa;color:#1e3a8a;padding:10px 14px;border-radius:9px;font-size:12.5px;font-weight:bold;margin-bottom:12px}
-  #loginBox{max-width:460px;margin:28px auto;background:#fff;border:2px solid var(--border);border-radius:16px;padding:24px}
+  #loginBox{max-width:520px;margin:24px auto;background:#fff;border:2px solid var(--border);border-radius:16px;padding:24px}
   .auth-tabs{display:flex;gap:6px;margin-bottom:16px;background:#e6eef6;padding:5px;border-radius:10px}
   .auth-tabs button{flex:1;border:none;padding:8px;border-radius:8px;font-weight:bold;cursor:pointer;background:transparent;color:#1e3a5f}
   .auth-tabs button.active{background:var(--primary);color:#fff}
@@ -60,7 +65,7 @@
   #msgBar{position:fixed;bottom:0;left:0;right:0;background:#1e3a5f;color:#fff;padding:8px 14px;font-size:12.5px;font-weight:bold;text-align:center;z-index:3000}
   @media print{
     @page{size:A4 portrait;margin:6mm}
-    .np,nav,header,#msgBar,.dash-wrap{display:none!important}
+    .np,nav,header,#msgBar,.dash-wrap,.guide-banner{display:none!important}
     html,body{background:#fff!important;margin:0!important;padding:0!important;width:100%!important;font-size:9.5pt!important;line-height:1.25!important}
     .pg{padding:0!important;margin:0!important;max-width:100%!important}
     .box{border:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
@@ -86,7 +91,13 @@
 
 <div id="loginBox">
   <h2 style="margin:0 0 6px;color:#1e3a5f;text-align:center">💼 السجل المالي والمناقصات المدرسية</h2>
-  <p style="margin:0 0 14px;font-size:12px;color:#475569;text-align:center">حساب موحّد بالرقم الوطني وكلمة السر (من جهاز البيت أو المدرسة بأي إيميل)</p>
+  <p style="margin:0 0 12px;font-size:12px;color:#475569;text-align:center">حساب موحّد بالرقم الوطني وكلمة السر مع دعم المزامنة السحابية والملفات (JSON)</p>
+
+  <div class="alert-info" style="margin-bottom:14px;line-height:1.65">
+    <b>💡 دليل سريع لأي مستخدم جديد:</b><br>
+    1. عند الفتح لأول مرة، اضغط على <b>«ضبط / إنشاء كلمة السر الموحّدة»</b> وأدخل الرقم الوطني واسم المدرسة وكلمة سر.<br>
+    2. بعد الدخول، يمكنك ربط <b>رابط المزامنة السحابية</b> من تبويب «الإعدادات والمزامنة» لمزامنة البيانات بين الأجهزة، أو استخدام <b>تصدير/استيراد JSON</b> لنقل البيانات يدوياً لأي جهاز آخر.
+  </div>
 
   <div class="auth-tabs">
     <button type="button" id="tabSignIn" class="active">تسجيل الدخول</button>
@@ -123,14 +134,42 @@
   <header class="np">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <button type="button" id="btnGoHomeTop" class="home-btn">🏠 الرئيسية</button>
+      <button type="button" id="btnToggleGuide" class="home-btn">📖 شرح الاستخدام والمزامنة</button>
       <span id="hs" style="font-weight:bold;font-size:14px">💼 السجل المالي</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <span id="syncStatus" style="background:#fff;color:#15803d;padding:5px 10px;border-radius:14px;font-size:11.5px;font-weight:bold">💾 مزامنة جاهزة</span>
-      <button type="button" id="btnSyncNow" class="home-btn">🔄 مزامنة</button>
+      <button type="button" id="btnSyncNow" class="home-btn">🔄 مزامنة الآن</button>
       <button type="button" id="btnDoLogout" style="background:#fff;color:#1e3a5f;border:none;padding:6px 11px;border-radius:8px;font-weight:bold;cursor:pointer">🔒 قفل وخروج</button>
     </div>
   </header>
+
+  <div id="guidePanel" class="guide-banner np" style="display:none">
+    <div class="guide-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <b style="font-size:14px;color:#1e3a5f">📖 شرح مبسط لكيفية عمل التطبيق والمزامنة لأي مستخدم</b>
+        <button type="button" id="btnCloseGuide" class="btn s">إخفاء الشرح</button>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <b>1. المناقصات والأسعار</b>
+          أضف المناقصة والبنود والأسعار لكل محل، وسيحسب النظام تلقائياً الإجماليات وأقل سعر مرشح للترسية.
+        </div>
+        <div class="guide-step">
+          <b>2. الإحالة والتوريد والصرف</b>
+          تنتقل البيانات تلقائياً إلى قرار الإحالة وإبداء الرأي، ثم يمكنك إصدار أمر التوريد وإذن الصرف بخصم تراكمي.
+        </div>
+        <div class="guide-step">
+          <b>3. إغلاق السلفة (MOE-004)</b>
+          سجّل المصروفات والإيرادات والحسميات، واطبع النموذج أو صدّره إلى Excel مع إمكانية إغلاق السلفة وفتح سلفة جديدة.
+        </div>
+        <div class="guide-step">
+          <b>4. المزامنة السحابية وملف JSON</b>
+          أدخل رابط المزامنة السحابية في تبويب «الإعدادات والمزامنة» لمزامنة البيانات، أو استخدم «تصدير/استيراد JSON» لمشاركتها يدوياً.
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="homeDash" class="dash-wrap np">
     <div class="dash-welcome">
@@ -464,8 +503,10 @@
       </div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" id="btnSaveSettings" class="btn">💾 حفظ البيانات والمزامنة</button>
-        <button type="button" id="btnResetAllDemo" class="btn r2">🧹 تصفير جميع كشوفات السلفة التجريبية</button>
+        <button type="button" id="btnImportJsonTrigger" class="btn b2">⬆️ استيراد نسخة JSON</button>
+        <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none">
         <button type="button" id="btnExportJson" class="btn g2">⬇️ تصدير نسخة JSON</button>
+        <button type="button" id="btnResetAllDemo" class="btn r2">🧹 تصفير جميع كشوفات السلفة التجريبية</button>
       </div>
     </div>
   </div>
@@ -951,7 +992,7 @@
     var t = getTotals();
     if(g("hs")) g("hs").textContent = "💼 " + (meta.sn || "السجل المالي") + " (" + meta.sid + ")";
     if(g("dashSchoolTitle")) g("dashSchoolTitle").textContent = (meta.sn || "المدرسة") + " — العام الدراسي " + (meta.year || "2026/2027");
-    if(g("dashEmailBadge")) g("dashEmailBadge").textContent = "الحساب الموحّد | الرقم الوطني: " + meta.sid;
+    if(g("dashEmailBadge")) g("dashEmailBadge").textContent = "الحساب الموحّد | الرقم الوطني: " + meta.sid + (cloudUrl ? " | مزامنة سحابية مفعّلة" : " | تخزين محلي + JSON");
     if(g("dashQuickStats")) g("dashQuickStats").textContent = "متبقي السلفة: " + f2(t.remAdv) + " شيكل | صافي الموازنة: " + f2(t.netBudget) + " شيكل";
   }
 
@@ -1281,6 +1322,14 @@
 
     if(g("btnGoHomeTop")) g("btnGoHomeTop").addEventListener("click", showHome);
     if(g("btnGoHomeNav")) g("btnGoHomeNav").addEventListener("click", showHome);
+    if(g("btnToggleGuide")) g("btnToggleGuide").addEventListener("click", function(){
+      var gp = g("guidePanel");
+      if(gp) gp.style.display = (gp.style.display === "none") ? "block" : "none";
+    });
+    if(g("btnCloseGuide")) g("btnCloseGuide").addEventListener("click", function(){
+      if(g("guidePanel")) g("guidePanel").style.display = "none";
+    });
+
     if(g("btnSyncNow")) g("btnSyncNow").addEventListener("click", function(){
       saveLocal();
       pullCloud(meta.sid).then(function(remoteData){
@@ -1690,6 +1739,30 @@
       renderAll();
       setMsg("⚙️ تم حفظ بيانات المدرسة وإعدادات المزامنة");
     });
+
+    if(g("btnImportJsonTrigger") && g("importJsonFile")){
+      g("btnImportJsonTrigger").addEventListener("click", function(){
+        g("importJsonFile").click();
+      });
+      g("importJsonFile").addEventListener("change", function(e){
+        var f = e.target.files && e.target.files[0];
+        if(!f) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          try{
+            var data = JSON.parse(String(reader.result || "{}"));
+            applyPayload(data);
+            saveLocal();
+            renderAll();
+            setMsg("⬆️ تم استيراد بيانات النسخة الاحتياطية بنجاح");
+          }catch(err){
+            setMsg("⚠️ تعذر قراءة ملف JSON المحدد");
+          }
+        };
+        reader.readAsText(f);
+        e.target.value = "";
+      });
+    }
 
     if(g("btnResetAllDemo")) g("btnResetAllDemo").addEventListener("click", function(){
       if(confirm("هل أنت متأكد من تصفير جميع كشوفات السلفة التجريبية؟")){
