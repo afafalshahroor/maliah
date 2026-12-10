@@ -339,14 +339,12 @@
         </table>
       </div>
 
-      <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:16px;align-items:start">
-        <div>
-          <h4 style="margin:0 0 8px;color:#1e3a5f">المصروفات الفعلية وموازنة البنود (دفتر C)</h4>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;align-items:flex-start">
+        <div style="flex:1.35;min-width:340px">
           <div style="overflow-x:auto">
             <table>
               <thead>
                 <tr>
-                  <th>م</th>
                   <th>المصروفات الفعلية</th>
                   <th>مبلغ الموازنة التقديرية</th>
                   <th>المبلغ الاجمالي كما في دفتر C</th>
@@ -357,24 +355,22 @@
           </div>
         </div>
 
-        <div>
-          <h4 style="margin:0 0 8px;color:#1e3a5f">خلاصة الميزانية والتواقيع</h4>
+        <div style="flex:0.9;min-width:280px">
           <div style="overflow-x:auto">
             <table>
               <thead>
                 <tr>
-                  <th colspan="2">خلاصة الميزانية</th>
+                  <th colspan="2" id="moeSummaryHdr">خلاصة ميزانية 2026/2027</th>
                 </tr>
               </thead>
               <tbody id="moeSummaryTb"></tbody>
             </table>
           </div>
-          <div class="doc-sheet" style="margin-top:12px">
-            <div style="font-weight:bold;color:#1e3a5f;margin-bottom:8px">توقيع اللجنة المالية في المدرسة:</div>
-            <div style="margin-bottom:6px">عضو: _______________________</div>
-            <div style="margin-bottom:6px">عضو: _______________________</div>
-            <div style="margin-bottom:12px">عضو: _______________________</div>
-            <div style="font-weight:bold;color:#1e3a5f">ختم وتوقيع مدير المدرسة: _______________________</div>
+          <div style="margin-top:16px;font-weight:bold;color:#0f172a;line-height:2.1">
+            <div>توقيع اللجنة المالية في المدرسة :</div>
+            <div>عضو &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _______________________</div>
+            <div>عضو &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _______________________</div>
+            <div>عضو &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _______________________</div>
           </div>
         </div>
       </div>
@@ -605,6 +601,99 @@
     }catch(e){
       console.warn("تعذر حفظ البيانات محلياً:", e);
     }
+  }
+
+  
+  function buildMoe004SpreadsheetHtml(){
+    var t = getTotals();
+    var expRowsHtml = expenses.map(function(ex, idx){
+      var amt = Number(ex.amt)||0;
+      var remBefore = t.advPool - expenses.slice(0, idx).reduce(function(s,x){ return s + (Number(x.amt)||0); }, 0);
+      var remAfter = remBefore - amt;
+      return '<tr>' +
+        '<td>' + (idx+1) + '</td>' +
+        '<td class="txt-r">' + esc(ex.desc) + '</td>' +
+        '<td>' + esc(ex.invNo||"") + '</td>' +
+        '<td>' + esc(ex.date||"") + '</td>' +
+        '<td class="num">' + f2(amt) + '</td>' +
+        '<td class="num"><b>' + f2(remAfter) + '</b></td>' +
+        '<td class="txt-r">' + esc(ex.cat||"") + '</td>' +
+      '</tr>';
+    }).join("");
+
+    var emptyRowsNeeded = Math.max(0, 6 - expenses.length);
+    for(var e=0; e<emptyRowsNeeded; e++){
+      expRowsHtml += '<tr><td>' + (expenses.length + e + 1) + '</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+    }
+
+    var budRowsHtml = CATS.map(function(c, i){
+      var actual = expenses.filter(function(e){ return e.cat === c; }).reduce(function(s,e){ return s + (Number(e.amt)||0); }, 0);
+      var est = Number(budgets[c]||0);
+      return '<tr>' +
+        '<td class="txt-r">' + esc(c) + '</td>' +
+        '<td class="num">' + f2(est) + '</td>' +
+        '<td class="num">' + f2(actual) + '</td>' +
+      '</tr>';
+    }).join("");
+
+    var bankBal = Math.max(0, t.netBudget - t.advPool);
+    var cashBoxBal = Math.max(0, t.remAdv);
+
+    return '<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">' +
+      '<style>' +
+      'body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#0f172a}' +
+      'table{border-collapse:collapse;width:100%;font-size:11pt}' +
+      'th,td{border:1px solid #334155;padding:6px 8px;text-align:center;vertical-align:middle}' +
+      '.hdr{background:#d9e2ec;font-weight:bold;color:#102a43}' +
+      '.tot{background:#cbd5e1;font-weight:bold;text-decoration:underline}' +
+      '.txt-r{text-align:right}' +
+      '.num{mso-number-format:"0.00";font-weight:bold}' +
+      '.layout-grid{width:100%;border:none;margin-top:16px}' +
+      '.layout-grid td{border:none;vertical-align:top;padding:0 6px}' +
+      '</style></head><body>' +
+      '<table>' +
+      '<tr><th class="hdr">رقم متسلسل</th><th class="hdr">بيان الصرف</th><th class="hdr">الرقم المتسلسل للفاتورة او الايصال</th><th class="hdr">تاريخ الفاتورة أو الإيصال</th><th class="hdr">المبلغ المصروف من الصندوق</th><th class="hdr">الرصيد المتبقي</th><th class="hdr">بند الصرف / دفتر C</th></tr>' +
+      expRowsHtml +
+      '<tr class="tot"><td colspan="4" class="txt-r">المجموع</td><td class="num">' + f2(t.expTotal) + '</td><td class="num">' + f2(t.remAdv) + '</td><td></td></tr>' +
+      '</table>' +
+      '<table class="layout-grid"><tr>' +
+      '<td style="width:58%">' +
+      '<table>' +
+      '<tr><th class="hdr">المصروفات الفعلية</th><th class="hdr">مبلغ الموازنة التقديرية</th><th class="hdr">المبلغ الاجمالي كما في دفتر C</th></tr>' +
+      budRowsHtml +
+      '</table>' +
+      '</td>' +
+      '<td style="width:42%">' +
+      '<table>' +
+      '<tr><th colspan="2" class="hdr">خلاصة ميزانية ' + esc(meta.year||"2026/2027") + '</th></tr>' +
+      '<tr><td class="txt-r">مجموع الايرادات</td><td class="num">' + f2(t.revTotal) + '</td></tr>' +
+      '<tr><td class="txt-r">مجموع النفقات</td><td class="num">' + f2(t.expTotal) + '</td></tr>' +
+      '<tr><td class="txt-r">الرصيد</td><td class="num">' + f2(t.revTotal - t.expTotal) + '</td></tr>' +
+      '<tr><td class="txt-r">رصيد البنك</td><td class="num">' + f2(bankBal) + '</td></tr>' +
+      '<tr><td class="txt-r">رصيد الصندوق</td><td class="num">' + f2(cashBoxBal) + '</td></tr>' +
+      '</table>' +
+      '<div style="margin-top:18px;font-weight:bold;text-align:right;line-height:2.1">' +
+      '<div>توقيع اللجنة المالية في المدرسة :</div>' +
+      '<div>عضو &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _______________________</div>' +
+      '<div>عضو &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _______________________</div>' +
+      '<div>عضو &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _______________________</div>' +
+      '</div>' +
+      '</td>' +
+      '</tr></table>' +
+      '</body></html>';
+  }
+
+  function downloadMoe004Xls(){
+    var htmlDoc = buildMoe004SpreadsheetHtml();
+    var blob = new Blob(["﻿" + htmlDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "كشف-اغلاق-سلفة-صندوق-المدرسة-MOE-004.xls";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
   }
 
   function exportCsv(filename, rows){
@@ -1002,23 +1091,26 @@
       }).join("") || '<tr><td colspan="8">لا توجد بنود صرف مسجلة في هذا الكشف.</td></tr>';
     }
 
+    if(g("moeSummaryHdr")) g("moeSummaryHdr").textContent = "خلاصة ميزانية " + (meta.year || "2026/2027");
     var budTb = g("budTb");
     if(budTb){
-      budTb.innerHTML = CATS.map(function(c, i){
+      budTb.innerHTML = CATS.map(function(c){
         var actual = expenses.filter(function(e){ return e.cat === c; }).reduce(function(s,e){ return s + (Number(e.amt)||0); }, 0);
         var est = Number(budgets[c]||0);
-        return '<tr><td>'+(i+1)+'</td><td>'+f2(actual)+'</td><td>'+f2(est)+'</td><td><b>'+esc(c)+'</b></td></tr>';
+        return '<tr><td style="text-align:right"><b>'+esc(c)+'</b></td><td>'+f2(est)+'</td><td><b>'+f2(actual)+'</b></td></tr>';
       }).join("");
     }
 
     var sumTb = g("moeSummaryTb");
     if(sumTb){
+      var bankBal = Math.max(0, t.netBudget - t.advPool);
+      var cashBoxBal = Math.max(0, t.remAdv);
       sumTb.innerHTML =
-        '<tr><td>إجمالي الإيرادات</td><td><b>'+f2(t.revTotal)+'</b></td></tr>'+
-        '<tr><td>إجمالي الحسميات (20-23)</td><td><b>'+f2(t.dedTotal)+'</b></td></tr>'+
-        '<tr><td>صافي الموازنة المتاحة</td><td><b>'+f2(t.netBudget)+'</b></td></tr>'+
-        '<tr><td>إجمالي المصروفات الفعلية</td><td><b>'+f2(t.expTotal)+'</b></td></tr>'+
-        '<tr><td>الرصيد المتبقي في السلفة</td><td><b>'+f2(t.remAdv)+'</b></td></tr>';
+        '<tr><td style="text-align:right">مجموع الايرادات</td><td><b>'+f2(t.revTotal)+'</b></td></tr>'+
+        '<tr><td style="text-align:right">مجموع النفقات</td><td><b>'+f2(t.expTotal)+'</b></td></tr>'+
+        '<tr><td style="text-align:right">الرصيد</td><td><b>'+f2(t.revTotal - t.expTotal)+'</b></td></tr>'+
+        '<tr><td style="text-align:right">رصيد البنك</td><td><b>'+f2(bankBal)+'</b></td></tr>'+
+        '<tr><td style="text-align:right">رصيد الصندوق</td><td><b>'+f2(cashBoxBal)+'</b></td></tr>';
     }
 
     var revGrid = g("revInputsGrid");
@@ -1339,17 +1431,8 @@
     });
 
     if(g("btnExpAdvXls")) g("btnExpAdvXls").addEventListener("click", function(){
-      var t = getTotals();
-      var rows = [
-        ["المدرسة", meta.sn, "الرقم الوطني", meta.sid, "العام الدراسي", meta.year],
-        ["م","بيان الصرف","رقم الفاتورة/الإيصال","التاريخ","المبلغ المصروف","البند"]
-      ];
-      expenses.forEach(function(ex, i){
-        rows.push([i+1, ex.desc, ex.invNo, ex.date, ex.amt, ex.cat]);
-      });
-      rows.push(["","إجمالي المصروفات","","",t.expTotal,""]);
-      rows.push(["","الرصيد المتبقي","","",t.remAdv,""]);
-      exportCsv("moe-004-solfa.csv", rows);
+      downloadMoe004Xls();
+      setMsg("📊 تم تصدير كشف السلفة (MOE-004) ودفتر C إلى ملف Excel");
     });
 
     if(g("btnSaveSettings")) g("btnSaveSettings").addEventListener("click", function(){
