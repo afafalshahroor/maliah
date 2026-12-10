@@ -9,7 +9,7 @@
 <style>
   :root{--bg:#f4f7fa;--surface:#ffffff;--primary:#1e3a5f;--primary-dark:#142842;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
   *{box-sizing:border-box}
-  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:40px}
+  body{font-family:Tahoma,Arial,sans-serif;background:var(--bg);margin:0;color:var(--text);line-height:1.55;padding-bottom:44px}
   header{background:linear-gradient(135deg,#1e3a5f,#2b547e);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
   .home-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12.5px;cursor:pointer}
   .dash-wrap{max-width:1180px;margin:18px auto;padding:0 16px}
@@ -584,78 +584,4 @@ function getFullPayload(){
   return {
     meta: meta, expenses: expenses, closedAdvances: closedAdvances,
     revenues: revenues, deductions: deductions, budgets: budgets,
-    tenders: tenders, activeTid: activeTid, sigs: sigs
-  };
-}
-
-function saveAllData(){
-  if(!storeKey) return;
-  lastTs = Date.now();
-  try {
-    localStorage.setItem(storeKey+"_meta", JSON.stringify(meta));
-    localStorage.setItem(storeKey+"_exp", JSON.stringify(expenses));
-    localStorage.setItem(storeKey+"_closed", JSON.stringify(closedAdvances));
-    localStorage.setItem(storeKey+"_rev", JSON.stringify(revenues));
-    localStorage.setItem(storeKey+"_ded", JSON.stringify(deductions));
-    localStorage.setItem(storeKey+"_bud", JSON.stringify(budgets));
-    localStorage.setItem(storeKey+"_tenders", JSON.stringify(tenders));
-    localStorage.setItem(storeKey+"_tid", activeTid);
-    localStorage.setItem(storeKey+"_sigs", JSON.stringify(sigs));
-    localStorage.setItem(storeKey+"_ts", String(lastTs));
-  } catch(e){}
-  if(typeof window.__fbPush === "function" && curUid !== "local_user"){
-    window.__fbPush(meta.sid, getFullPayload(), lastTs, curUid);
-  }
-}
-
-function syncNow(){
-  saveAllData();
-  if(typeof window.__fbConnect === "function" && curUid !== "local_user"){
-    window.__fbConnect(meta.sid, getFullPayload(), lastTs, curUid);
-  }
-  setMsg("تم حفظ ومزامنة البيانات سحابياً");
-}
-
-function fillInputs(){
-  var t = curTender();
-  g("tTitle").value = t.title||""; g("tNo").value = t.tenderNo||""; g("tDate").value = t.date||""; g("tBudgetCat").value = t.budgetCat||CATS[0]; g("tOutNo").value = t.outNo||"";
-  g("vOrderNo").value = t.orderNo||""; g("vVoucherNo").value = t.voucherNo||"";
-  if(!g("vDocDate").value) g("vDocDate").value = new Date().toISOString().slice(0,10);
-
-  g("advBatchNo").value = meta.batchNo || 1;
-  g("advBatchTitle").textContent = "📌 كشف السلفة الحالي (#" + (meta.batchNo || 1) + ")";
-  g("advYear").value = meta.year||"2026/2027";
-  g("advDate").value = meta.date||"2026-11-08";
-  g("advCheckAmt").value = meta.checkAmt!=null?meta.checkAmt:4000;
-  g("advCarriedAmt").value = meta.carriedAmt!=null?meta.carriedAmt:0;
-  g("advCheckNo").value = meta.checkNo||"";
-  g("advCheckDate").value = meta.checkDate||"";
-  if(!g("expDate").value) g("expDate").value = new Date().toISOString().slice(0,10);
-  if(!g("expInvNo").value) g("expInvNo").value = String(meta.nextInvNo || (expenses.length + 1));
-
-  g("sigAward1").value = sigs.m1||""; g("sigAward2").value = sigs.m2||""; g("sigAwardSpec").value = sigs.spec||""; g("sigAwardPrin").value = sigs.prin||"حنان أبو ارميله";
-  g("snSet").value = meta.sn||""; g("dirArSet").value = meta.dirAr||"الخليل"; g("emailSet").value = curEmail||"";
-  g("hs").textContent = "💼 " + meta.sn + " (" + (meta.year||"2026/2027") + ")";
-  g("dashSchoolTitle").textContent = "💼 " + meta.sn + " (" + meta.sid + ")";
-  g("dashEmailBadge").textContent = "الحساب السحابي: " + (curEmail||"مباشر") + " — موازنة " + (meta.year||"2026/2027");
-}
-
-function goFinHome(){
-  g("homeDash").style.display="block"; g("subNav").style.display="none";
-  for(var i=1;i<=5;i++) g("p"+i).style.display="none";
-  renderAll();
-}
-function openFinTab(n){
-  g("homeDash").style.display="none"; g("subNav").style.display="flex";
-  for(var i=1;i<=5;i++){ g("p"+i).style.display=(i===n)?"block":"none"; g("b"+i).className=(i===n)?"on":""; }
-  renderAll();
-}
-
-function createNewTender(){ var b=blankTender(tenders.length+1); tenders.push(b); activeTid=b.id; selVendor=""; fillInputs(); renderAll(); saveAllData(); setMsg("تم حفظ المناقصة السابقة وفتح مناقصة جديدة"); }
-function deleteCurrentTender(){ if(tenders.length<=1) return setMsg("لا يمكن حذف المناقصة الوحيدة"); var t=curTender(); tenders=tenders.filter(function(x){return x.id!==t.id;}); activeTid=tenders[0].id; selVendor=""; fillInputs(); renderAll(); saveAllData(); setMsg("تم حذف المناقصة"); }
-function onTenderChange(){ activeTid=g("tenderSelect").value; selVendor=""; fillInputs(); renderAll(); saveAllData(); }
-function onDocVendorChange(){ selVendor=g("docVendorSelect").value; renderAll(); }
-function saveTenderMeta(){ var t=curTender(); t.title=g("tTitle").value.trim()||"مناقصة"; t.tenderNo=g("tNo").value.trim(); t.date=g("tDate").value; t.budgetCat=g("tBudgetCat").value; t.outNo=g("tOutNo").value.trim(); renderAll(); saveAllData(); setMsg("تم حفظ بيانات المناقصة"); }
-function addVendorToTender(){ var name=g("vendorNameInput").value.trim(), tax=g("vendorTaxInput").value.trim(); if(!name) return setMsg("أدخلي اسم المحل أولاً"); var t=curTender(); if(t.vendors.some(function(v){return v.name===name;})) return setMsg("المحل مضاف مسبقاً"); t.vendors.push({id:"v_"+Date.now(),name:name,taxNo:tax}); g("vendorNameInput").value=""; g("vendorTaxInput").value=""; if(!selVendor) selVendor=name; renderAll(); saveAllData(); setMsg("تمت إضافة المحل: "+name); }
-function delVendor(name){ var t=curTender(); t.vendors=t.vendors.filter(function(v){return v.name!==name;}); if(selVendor===name) selVendor=(t.vendors[0]&&t.vendors[0].name)||""; renderAll(); saveAllData(); }
-function addTenderItem(){ var t=curTender(); if(!t.vendors.length) return setMsg("أضيفي محلاً واحداً على الأقل أولاً"); var desc=g("itemDescInput").value.trim(), qty=Number(g("itemQtyInput").value)||0, unit=g("item
+    tenders: tenders, active
