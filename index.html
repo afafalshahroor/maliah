@@ -5913,5 +5913,57 @@ function processIdFile(file) {
   }
 })();
 </script>
+<script>
+(function () {
+  var EMBLEM_SRC = "شعار السلطه.png"; // أو ضعي هنا رابط Base64 للصورة (data:image/png;base64,...)
+
+  var TARGET_SELECTORS = [
+    "#tenderTab1OfficialHeader",
+    "#awardSheetContainer",
+    "#opinionSheetContainer",
+    "#orderDocSheet",
+    "#voucherDocSheet",
+    "#moe004FormSheet"
+  ];
+
+  function ensureEmblemInTargets() {
+    TARGET_SELECTORS.forEach(function (sel) {
+      var container = document.querySelector(sel);
+      if (!container) return;
+
+      // إذا كان يوجد شعار سابق داخل الحاوية حدّث رابطه فقط
+      var existingImgs = container.querySelectorAll("img");
+      if (existingImgs.length > 0) {
+        existingImgs.forEach(function (img) {
+          if (img.alt && img.alt.indexOf("شعار") !== -1 || img.closest(".eagle-emblem")) {
+            img.src = EMBLEM_SRC;
+          }
+        });
+      }
+
+      // إذا لم يكن هناك حاوية شعار داخل الترويسة، أضفها في أعلى النموذج دون تغيير التصميم
+      var header = container.querySelector(".doc-head, .moe-top-sheet-header, .moe-form-top");
+      if (header && !header.querySelector(".auto-form-emblem")) {
+        var wrap = document.createElement("div");
+        wrap.className = "eagle-emblem auto-form-emblem";
+        wrap.setAttribute("aria-label", "شعار دولة فلسطين");
+        wrap.style.cssText = "width:90px;height:75px;margin:4px auto;display:flex;align-items:center;justify-content:center;";
+
+        var img = document.createElement("img");
+        img.src = EMBLEM_SRC;
+        img.alt = "شعار دولة فلسطين";
+        img.style.cssText = "max-width:100%;max-height:100%;object-fit:contain;display:block;";
+
+        wrap.appendChild(img);
+        header.appendChild(wrap);
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", ensureEmblemInTargets);
+  window.addEventListener("beforeprint", ensureEmblemInTargets);
+  setInterval(ensureEmblemInTargets, 800);
+})();
+</script>
 </body>
 </html>
