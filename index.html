@@ -5004,12 +5004,12 @@ function processIdFile(file) {
             ? "تم استخراج: " + parts.join(" — ") + "."
             : "لم تتضح البيانات من الصورة؛ أدخلي الاسم ورقم الهوية يدوياً.";
         }
-      })
+      }
+    .catch(function () {
       .catch(function () {
-        if (st) st.textContent = "تعذر قراءة الصورة تلقائياً؛ أدخلي البيانات يدوياً.";
-      });
-  });
-}  }  function highlightTabs() {
+
+      if (st) st.textContent = "تعذر قراءة الصورة تلقائياً؛ أدخلي البيانات يدوياً.";
+     function highlightTabs() {
     var map = {
       moe009: "ofTabMoe009",
       claim: "ofTabClaim",
