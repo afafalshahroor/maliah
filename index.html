@@ -473,14 +473,6 @@
 .official-stamp-box{border:1px dashed #64748b;padding:24px 12px;text-align:center;font-weight:bold;color:#475569;margin-top:12px;font-size:13px}
 .official-note-line{margin-top:10px;padding-top:6px;border-top:1px solid #94a3b8;font-size:11.5px;font-weight:bold;color:#1e293b}
 .official-audit-line{text-align:center;font-size:12px;color:#334155;margin-top:8px;font-weight:bold}
-
-/* Password visibility controls */
-.password-wrap{position:relative;display:flex;align-items:center;width:100%}
-.password-wrap input{width:100%;padding-left:46px!important}
-.password-eye{position:absolute;left:7px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#294966;cursor:pointer;padding:6px 8px;border-radius:7px;font-size:17px;line-height:1}
-.password-eye:hover{background:#e8eef5}
-.password-eye:focus-visible{outline:2px solid #c5a45d;outline-offset:2px}
-
 </style>
 <style id="schoolHeaderSpacingFix">
 .doc-head{display:grid!important;grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)!important;align-items:center!important;gap:10px!important;min-width:0!important}
@@ -530,7 +522,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 <div id="loginBox">
   <h2 style="margin:0 0 6px;color:#1e3a5f;text-align:center">💼 السجل المالي والمناقصات المدرسية</h2>
-  <p style="margin:0 0 12px;font-size:12px;color:#475569;text-align:center">حساب مستقل لكل مدرسة باستخدام الرقم الوطني وبريد Outlook الرسمي وكلمة مرور آمنة مع استعادة عبر البريد</p>
+  <p style="margin:0 0 12px;font-size:12px;color:#475569;text-align:center">حساب خاص بكل مدرسة بالرقم الوطني وكلمة سر مستقلة مع دعم المزامنة السحابية والملفات (JSON)</p>
 
   <div class="alert-info" style="margin-bottom:14px;line-height:1.65">
     <b>💡 دليل سريع لأي مستخدم جديد:</b><br>
@@ -547,14 +539,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
       <input id="lSid" inputmode="numeric" value="26111148" autocomplete="off">
     </label>
-    <label style="margin-bottom:10px">بريد Outlook الرسمي للمدرسة
-      <input id="lEmail" type="email" inputmode="email" autocomplete="username" placeholder="school@moe.edu.ps" dir="ltr">
-    </label>
     <label style="margin-bottom:14px">كلمة سر المدرسة
-      <div class="password-wrap"><input id="lPw" type="password" autocomplete="current-password" value="" placeholder="أدخل كلمة سر المدرسة"><button type="button" class="password-eye" data-toggle-password="lPw" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور">👁</button></div>
+      <input id="lPw" type="password" autocomplete="new-password" value="" placeholder="أدخل كلمة سر المدرسة">
     </label>
     <button type="button" id="btnDoLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
-    <button type="button" id="btnForgotPassword" class="btn b2" style="width:100%;margin-top:8px">نسيت كلمة المرور؟ إرسال رابط إلى Outlook</button>
   </div>
 
   <div id="signUpForm" style="display:none">
@@ -564,13 +552,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <label style="margin-bottom:10px">اسم المدرسة
       <input id="rSchoolName" value="ياسر عمرو الثانوية للبنات" autocomplete="off">
     </label>
-    <label style="margin-bottom:10px">بريد Outlook الرسمي للمدرسة
-      <input id="rEmail" type="email" inputmode="email" autocomplete="email" placeholder="school@moe.edu.ps" dir="ltr">
+    <label style="margin-bottom:14px">كلمة سر المدرسة (4 أحرف أو أرقام على الأقل)
+      <input id="rPw" type="password" autocomplete="new-password" value="" placeholder="اختر كلمة سر خاصة بهذه المدرسة">
     </label>
-    <label style="margin-bottom:14px">كلمة سر المدرسة (6 أحرف أو أرقام على الأقل)
-      <div class="password-wrap"><input id="rPw" type="password" autocomplete="new-password" value="" placeholder="اختر كلمة سر خاصة بهذه المدرسة"><button type="button" class="password-eye" data-toggle-password="rPw" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور">👁</button></div>
-    </label>
-    <button type="button" id="btnDoRegister" class="btn g2" style="width:100%">إنشاء حساب المدرسة وتأكيد البريد الإلكتروني</button>
+    <button type="button" id="btnDoRegister" class="btn g2" style="width:100%">حفظ كلمة السر وفتح حساب المدرسة</button>
   </div>
 
   <div class="prep-credit">إعداد: عفاف الشحرور</div>
@@ -1020,10 +1005,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <h3 style="margin-top:0;color:#1e3a5f">🔐 تغيير كلمة سر المدرسة للحساب</h3>
       <div class="g">
         <label>كلمة السر الجديدة (4 أحرف أو أرقام على الأقل)
-          <div class="password-wrap"><input id="newPwInput" type="password" autocomplete="new-password" placeholder="أدخل كلمة السر الجديدة"><button type="button" class="password-eye" data-toggle-password="newPwInput" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور">👁</button></div>
+          <input id="newPwInput" type="password" autocomplete="new-password" placeholder="أدخل كلمة السر الجديدة">
         </label>
         <label>تأكيد كلمة السر الجديدة
-          <div class="password-wrap"><input id="confirmPwInput" type="password" autocomplete="new-password" placeholder="أعد إدخال كلمة السر الجديدة"><button type="button" class="password-eye" data-toggle-password="confirmPwInput" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور">👁</button></div>
+          <input id="confirmPwInput" type="password" autocomplete="new-password" placeholder="أعد إدخال كلمة السر الجديدة">
         </label>
       </div>
       <div style="margin-top:10px">
@@ -1080,24 +1065,6 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
 <div id="msgBar">السجل مقفل — أدخل الرقم الوطني وكلمة سر المدرسة للدخول</div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script>
-  window.schoolFirebaseConfig = {
-    apiKey: "AIzaSyDk3YWldedpwxq0ruycNfmmRyR7e3fhyIg",
-    authDomain: "accounting-a5bb0.firebaseapp.com",
-    databaseURL: "https://accounting-a5bb0-default-rtdb.firebaseio.com",
-    projectId: "accounting-a5bb0",
-    storageBucket: "accounting-a5bb0.firebasestorage.app",
-    messagingSenderId: "344573428172",
-    appId: "1:344573428172:web:aed12b4d180c20fea55d69",
-    measurementId: "G-0CRSJRXR2R"
-  };
-  try {
-    if (window.firebase && !firebase.apps.length) firebase.initializeApp(window.schoolFirebaseConfig);
-    window.schoolFirebaseAuth = window.firebase ? firebase.auth() : null;
-  } catch (e) { console.error("Firebase initialization failed", e); }
-</script>
 <script>
 (function(){
   var REV_CATS = [
@@ -1488,101 +1455,46 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     setMsg(mode==="up"?"ضبط كلمة سر المدرسة للحساب":"تسجيل الدخول بالرقم الوطني وكلمة سر المدرسة");
   }
 
-  function firebaseAuthReady(){
-    if(!window.schoolFirebaseAuth) throw new Error("تعذر الاتصال بخدمة تسجيل الدخول Firebase. تحققي من اتصال الإنترنت وإعدادات المشروع.");
-    return window.schoolFirebaseAuth;
-  }
-
-  function authErrorMessage(err){
-    var code = err && err.code ? err.code : "";
-    var map = {
-      "auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.",
-      "auth/user-not-found":"لا يوجد حساب مسجل بهذا البريد.",
-      "auth/wrong-password":"كلمة المرور غير صحيحة.",
-      "auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-      "auth/email-already-in-use":"هذا البريد مرتبط بحساب موجود. استخدمي تسجيل الدخول أو استعادة كلمة المرور.",
-      "auth/weak-password":"كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
-      "auth/too-many-requests":"تمت محاولات كثيرة. انتظري قليلاً ثم حاولي مجدداً.",
-      "auth/operation-not-allowed":"تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.",
-      "auth/network-request-failed":"تعذر الاتصال بالإنترنت. حاولي مرة أخرى.",
-      "auth/unauthorized-domain":"نطاق الموقع غير معتمد في Firebase Authentication. أضيفي نطاق الموقع ضمن Authorized domains."
-    };
-    return map[code] || (err && err.message ? err.message : "حدث خطأ غير متوقع أثناء المصادقة.");
-  }
-
-  async function doLogin(){
-    var sid = (g("lSid").value||"").trim();
-    var email = (g("lEmail").value||"").trim().toLowerCase();
+  function doLogin(){
+    var sid = (g("lSid").value||"26111148").trim();
     var pw = g("lPw").value || "";
     if(!sid) return setMsg("⚠️ يرجى إدخال الرقم الوطني للمدرسة");
-    if(!email) return setMsg("⚠️ أدخلي بريد Outlook الرسمي للمدرسة");
-    if(!pw) return setMsg("⚠️ أدخلي كلمة المرور");
-    try{
-      setMsg("⏳ جارٍ التحقق من حساب المدرسة...");
-      var auth = firebaseAuthReady();
-      var credential = await auth.signInWithEmailAndPassword(email, pw);
-      var user = credential.user;
-      if(!user.emailVerified){
-        await auth.signOut();
-        return setMsg("📩 البريد غير مؤكّد بعد. افتحي رسالة Firebase في Outlook واضغطي رابط تأكيد البريد، ثم سجّلي الدخول.");
-      }
-      var boundSid = String((user.displayName || "").replace(/^SCHOOL:/, "")).trim();
-      if(boundSid !== sid){
-        await auth.signOut();
-        return setMsg("⛔ هذا البريد غير مرتبط بالرقم الوطني الذي أدخلتِه. تحققي من الرقم والبريد.");
-      }
-      clearCredentialInputs();
-      setMsg("⏳ تم التحقق. جارٍ فتح السجل المالي ومزامنة بيانات المدرسة...");
-      enterSchool(sid, "", "");
-      setMsg("✅ تم تسجيل الدخول بنجاح للمدرسة رقم " + sid);
-    }catch(err){ setMsg("⛔ " + authErrorMessage(err)); }
+    if(!pw) return setMsg("⚠️ يرجى إدخال كلمة سر المدرسة للدخول");
+    var pwKey = "school_pw_2627_" + sid;
+    var savedHash = localStorage.getItem(pwKey);
+    var enteredHash = simpleHash(sid + "::" + pw);
+    if(savedHash && savedHash !== enteredHash){
+      return setMsg("⛔ كلمة سر المدرسة غير صحيحة لهذا الرقم الوطني");
+    }
+    if(!savedHash){
+      localStorage.setItem(pwKey, enteredHash);
+    }
+    clearCredentialInputs();
+    setMsg("⏳ جاري فتح الحساب الموحّد ومزامنة البيانات...");
+    enterSchool(sid, "", "");
+    setMsg("✅ تم الدخول إلى الحساب الموحّد للمدرسة رقم " + sid);
   }
 
-  async function doRegister(){
-    var sid = (g("rSid").value||"").trim();
-    var sn = (g("rSchoolName").value||"").trim();
-    var email = (g("rEmail").value||"").trim().toLowerCase();
+  function doRegister(){
+    var sid = (g("rSid").value||"26111148").trim();
+    var sn = (g("rSchoolName").value||"ياسر عمرو الثانوية للبنات").trim();
     var pw = g("rPw").value || "";
     if(!sid) return setMsg("⚠️ يرجى إدخال الرقم الوطني للمدرسة");
-    if(!sn) return setMsg("⚠️ يرجى إدخال اسم المدرسة");
-    if(!email) return setMsg("⚠️ أدخلي بريد Outlook الرسمي للمدرسة");
-    if(pw.length < 6) return setMsg("⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل");
-    try{
-      setMsg("⏳ جارٍ إنشاء حساب المدرسة وإرسال رسالة تأكيد إلى Outlook...");
-      var auth = firebaseAuthReady();
-      var credential = await auth.createUserWithEmailAndPassword(email, pw);
-      await credential.user.updateProfile({displayName:"SCHOOL:" + sid});
-      await credential.user.sendEmailVerification();
-      await auth.signOut();
-      clearCredentialInputs();
-      g("lSid").value = sid;
-      g("lEmail").value = email;
-      switchAuthTab("in");
-      g("lSid").value = sid;
-      g("lEmail").value = email;
-      setMsg("📩 أرسلنا رسالة تأكيد إلى بريد المدرسة. افتحي Outlook واضغطي رابط التأكيد، ثم عودي لتسجيل الدخول. بعد الدخول سيُحمّل التطبيق بيانات المدرسة المحفوظة سحابياً إن وجدت.");
-    }catch(err){ setMsg("⛔ تعذر إنشاء الحساب: " + authErrorMessage(err)); }
-  }
-
-  async function doForgotPassword(){
-    var sid = (g("lSid").value||"").trim();
-    var email = (g("lEmail").value||"").trim().toLowerCase();
-    if(!sid) return setMsg("⚠️ أدخلي الرقم الوطني للمدرسة أولاً");
-    if(!email) return setMsg("⚠️ أدخلي بريد Outlook المسجل للمدرسة أولاً");
-    try{
-      setMsg("⏳ جارٍ إرسال رابط إعادة تعيين كلمة المرور...");
-      await firebaseAuthReady().sendPasswordResetEmail(email);
-      setMsg("📩 إذا كان البريد مسجلاً في النظام، فسيصلك رابط إعادة تعيين كلمة المرور. افحصي الوارد والرسائل غير المرغوب فيها في Outlook.");
-    }catch(err){ setMsg("⛔ تعذر إرسال رابط الاستعادة: " + authErrorMessage(err)); }
+    if(pw.length < 4) return setMsg("⚠️ أدخل كلمة سر موحّدة من 4 أحرف أو أرقام على الأقل");
+    var pwKey = "school_pw_2627_" + sid;
+    localStorage.setItem(pwKey, simpleHash(sid + "::" + pw));
+    clearCredentialInputs();
+    enterSchool(sid, sn, "");
+    saveLocal();
+    setMsg("✅ تم حفظ كلمة سر المدرسة وفتح الحساب المالي للمدرسة رقم " + sid);
   }
 
   function doLogout(){
     storeKey = ""; authKey = "";
-    if(window.schoolFirebaseAuth) window.schoolFirebaseAuth.signOut().catch(function(){});
     clearCredentialInputs();
     g("appShell").style.display = "none";
     g("loginBox").style.display = "block";
-    setMsg("تم تسجيل الخروج — أدخلي الرقم الوطني والبريد الرسمي وكلمة المرور للدخول");
+    setMsg("السجل مقفل — أدخل الرقم الوطني وكلمة سر المدرسة للدخول");
   }
 
   function enterSchool(sid, sn, newCloudUrl){
@@ -2807,7 +2719,6 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("tabSignUp")) g("tabSignUp").addEventListener("click", function(){ switchAuthTab("up"); });
     if(g("btnDoLogin")) g("btnDoLogin").addEventListener("click", doLogin);
     if(g("btnDoRegister")) g("btnDoRegister").addEventListener("click", doRegister);
-    if(g("btnForgotPassword")) g("btnForgotPassword").addEventListener("click", doForgotPassword);
     if(g("btnDoLogout")) g("btnDoLogout").addEventListener("click", doLogout);
 
     if(g("btnGoHomeTop")) g("btnGoHomeTop").addEventListener("click", showHome);
@@ -3675,18 +3586,6 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var _origBindAllEvents = bindAllEvents;
   bindAllEvents = function(){
     _origBindAllEvents();
-
-    document.querySelectorAll("[data-toggle-password]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var input = g(btn.getAttribute("data-toggle-password"));
-        if(!input) return;
-        var show = input.type === "password";
-        input.type = show ? "text" : "password";
-        btn.textContent = show ? "🙈" : "👁";
-        btn.setAttribute("aria-label", show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
-        btn.title = show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور";
-      });
-    });
 
     if(g("btnUpdatePassword")){
       g("btnUpdatePassword").addEventListener("click", function(){
