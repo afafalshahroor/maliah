@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#1e3a5f">
 <link rel="icon" href="data:,">
-<title>السجل المالي والمناقصات المدرسية — 2026/2027</title>
+<title>السجل المالي والمناقصات المدرسية — 2026/2027 — v60</title>
 <style>
 /* === إضافة النماذج الرسمية الثلاثة وسكان المناقصة والهوية والطباعة === */
 .official-suite-wrap {
@@ -567,6 +567,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <label style="margin-bottom:10px">اسم المدرسة
       <input id="rSchoolName" value="ياسر عمرو الثانوية للبنات" autocomplete="off">
     </label>
+    <label style="margin-bottom:10px">البريد الإلكتروني الرسمي للمدرسة (لاستعادة كلمة المرور لاحقاً)
+      <input id="rEmail" type="email" autocomplete="email" placeholder="school@example.com" dir="ltr">
+    </label>
     <label style="margin-bottom:14px">كلمة سر المدرسة (4 أحرف أو أرقام على الأقل)
       <input id="rPw" type="password" autocomplete="new-password" value="" placeholder="اختر كلمة سر خاصة بهذه المدرسة">
     </label>
@@ -991,7 +994,22 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <div class="g">
         <label>اسم المدرسة<input id="snSet"></label>
         <label>المديرية<input id="dirArSet"></label>
-        <label>الرقم الوطني للمدرسة<input id="sidSet" disabled></label>
+        <label>الرقم الوطني للمدرسة<input id="sidSet" inputmode="numeric" disabled></label>
+        <label>اسم مديرة المدرسة<input id="principalNameSet" placeholder="اسم المديرة كما يظهر في النماذج"></label>
+        <label>رقم هوية المديرة<input id="principalIdSet" inputmode="numeric" maxlength="9" placeholder="رقم الهوية"></label>
+        <label>البريد الإلكتروني الرسمي للمدرسة<input id="schoolEmailSet" type="email" autocomplete="email" placeholder="school@example.com" dir="ltr"></label>
+        <div style="grid-column:1/-1;border-top:1px solid #d6dbe3;padding-top:12px;margin-top:4px">
+          <h4 style="margin:0 0 10px;color:#1e3a5f">أسماء اللجنة المالية المعتمدة في النماذج</h4>
+          <div class="g">
+            <label>عضو اللجنة الأول<input id="sigMember1Set" placeholder="اسم العضو الأول"></label>
+            <label>عضو اللجنة الثاني<input id="sigMember2Set" placeholder="اسم العضو الثاني"></label>
+            <label>العضو المختص<input id="sigSpecialistSet" placeholder="اسم العضو المختص"></label>
+            <label>مديرة المدرسة<input id="sigPrincipalSet" placeholder="اسم المديرة"></label>
+          </div>
+        </div>
+      </div>
+      <div class="alert-info" style="margin-top:10px;line-height:1.7">
+        📧 يُحفظ البريد الإلكتروني ضمن بيانات المدرسة لاستخدامه في تفعيل استعادة كلمة المرور بعد ربط المشروع بخدمة Firebase Authentication. لا تُرسل هذه النسخة رسائل استعادة بعد؛ يلزم إعداد خدمة المصادقة وقواعد حماية قاعدة البيانات قبل النشر العام.
       </div>
       <div style="margin-top:14px">
         <label>رابط المزامنة السحابية المشتركة (Firebase Realtime Database URL مثال: https://your-project.firebaseio.com)
@@ -1143,7 +1161,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var DEFAULT_BUDGET_CATS = CATS.slice();
   var storeKey = "", authKey = "", cloudUrl = "";
   var meta = {
-    sid:"26111148", sn:"ياسر عمرو الثانوية للبنات", dirAr:"الخليل",
+    sid:"26111148", sn:"ياسر عمرو الثانوية للبنات", dirAr:"الخليل", email:"", principalId:"",
     year:"2026/2027", date:"2026-11-08", checkAmt:0, carriedAmt:0,
     checkNo:"", checkDate:"", batchNo:1, nextInvNo:1
   };
@@ -1512,13 +1530,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   function doRegister(){
     var sid = (g("rSid").value||"26111148").trim();
     var sn = (g("rSchoolName").value||"ياسر عمرو الثانوية للبنات").trim();
+    var email = (g("rEmail") && g("rEmail").value || "").trim().toLowerCase();
     var pw = g("rPw").value || "";
     if(!sid) return setMsg("⚠️ يرجى إدخال الرقم الوطني للمدرسة");
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg("⚠️ يرجى إدخال بريد إلكتروني صحيح");
     if(pw.length < 4) return setMsg("⚠️ أدخل كلمة سر موحّدة من 4 أحرف أو أرقام على الأقل");
     var pwKey = "school_pw_2627_" + sid;
     localStorage.setItem(pwKey, simpleHash(sid + "::" + pw));
     clearCredentialInputs();
     enterSchool(sid, sn, "");
+    meta.email = email;
     saveLocal();
     setMsg("✅ تم حفظ كلمة سر المدرسة وفتح الحساب المالي للمدرسة رقم " + sid);
   }
@@ -1740,7 +1761,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         '</div>' +
       '</div>' +
       '<div class="moe-meta-strip">' +
-        '<div style="text-align:right">التاريخ : <b>' + esc((td && td.date) || meta.date || "") + '</b></div>' +
+        '<div style="text-align:right">التاريخ : <b>' + esc(dateToDMY((td && td.date) || meta.date || "")) + '</b></div>' +
         '<div style="text-align:center"><b style="font-size:13.5px;color:#1e3a5f">' + docTitle + '</b></div>' +
         '<div style="text-align:left">بند الموازنة : <b>' + esc((td && td.budgetCat) || "") + '</b></div>' +
       '</div>' +
@@ -1978,7 +1999,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       var dirEn = dirAr === "الخليل" ? "Hebron" : dirAr;
       var sn = meta.sn || "ياسر عمرو الثانوية للبنات";
       var sid = meta.sid || "26111148";
-      var docDate = (td && td.date) || meta.date || "";
+      var docDate = dateToDMY((td && td.date) || meta.date || "");
       var outNo = (td && td.outNo) || "";
       var prinName = (sigs && sigs.prin) || "";
 
@@ -2206,7 +2227,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     var dirEn = dirAr === "الخليل" ? "Hebron" : dirAr;
     var sn = meta.sn || "ياسر عمرو الثانوية للبنات";
     var sidStr = String(meta.sid || "26111148");
-    var docDate = (vDoc.docDate || td.date || meta.date || "");
+    var docDate = dateToDMY(vDoc.docDate || td.date || meta.date || "");
     var acadYear = meta.year || "2026/2027";
     var prinName = (sigs && sigs.prin) || "";
 
@@ -2472,7 +2493,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
               '<div style="display:flex;align-items:center">' +
                 '<div class="moe002-school-cell">رقم الهوية</div>' +
                 '<div class="moe002-id-boxes">' +
-                  '<span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span><span class="moe002-id-box"></span>' +
+                  Array.from({length:9}, function(_, i){ return '<span class="moe002-id-box">' + esc(String(meta.principalId||'').charAt(i)) + '</span>'; }).join('') +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -2797,6 +2818,13 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("snSet")) g("snSet").value = meta.sn || "";
     if(g("dirArSet")) g("dirArSet").value = meta.dirAr || "";
     if(g("sidSet")) g("sidSet").value = meta.sid || "26111148";
+    if(g("principalNameSet")) g("principalNameSet").value = sigs.prin || "";
+    if(g("principalIdSet")) g("principalIdSet").value = meta.principalId || "";
+    if(g("sigMember1Set")) g("sigMember1Set").value = sigs.m1 || "";
+    if(g("sigMember2Set")) g("sigMember2Set").value = sigs.m2 || "";
+    if(g("sigSpecialistSet")) g("sigSpecialistSet").value = sigs.spec || "";
+    if(g("sigPrincipalSet")) g("sigPrincipalSet").value = sigs.prin || "";
+    if(g("schoolEmailSet")) g("schoolEmailSet").value = meta.email || "";
     if(g("cloudUrlSet")) g("cloudUrlSet").value = cloudUrl || "";
   }
 
@@ -3113,7 +3141,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         '<tr><td colspan="2" style="font-weight:bold;background:#e2e8f0">' + esc(formBadgeAr) + '</td><td colspan="' + (totalSpanCols - 2) + '" style="font-size:13pt;font-weight:bold;background:#e2e8f0">' + esc(docTitleAr) + '</td></tr>' +
         '<tr><td colspan="' + totalSpanCols + '" class="txt-r" style="line-height:1.8">' +
           '<b>لمدرسة ' + esc(meta.sn||"ياسر عمرو الثانوية للبنات") + '</b><br>' +
-          'بناءً على إعلان المناقصة المتعلقة بـ <b>' + esc(td.title||"................") + '</b> بتاريخ <b>' + esc(td.date||"............") + '</b><br>' +
+          'بناءً على إعلان المناقصة المتعلقة بـ <b>' + esc(td.title||"................") + '</b> بتاريخ <b>' + esc(dateToDMY(td.date||"............")) + '</b><br>' +
           'فقد طرحت المدرسة المناقصة المتعلقة بـ <b>' + esc(td.budgetCat||"................") + '</b> ضمن المواصفات المدرجة في المناقصة على المحلات التجارية ، وتم فتح المغلفات الواردة إلى المدرسة وبعد استعراض الأسعار والأنواع المدونة كانت كما يلي :-' +
         '</td></tr>' +
         '<tr>' +
@@ -3628,8 +3656,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     });
 
     if(g("btnSaveSettings")) g("btnSaveSettings").addEventListener("click", function(){
-      meta.sn = (g("snSet").value || meta.sn).trim();
-      meta.dirAr = (g("dirArSet").value || meta.dirAr).trim();
+      meta.sn = (g("snSet").value || "").trim();
+      meta.dirAr = (g("dirArSet").value || "").trim();
+      meta.principalId = (g("principalIdSet").value || "").trim();
+      sigs.m1 = (g("sigMember1Set").value || "").trim();
+      sigs.m2 = (g("sigMember2Set").value || "").trim();
+      sigs.spec = (g("sigSpecialistSet").value || "").trim();
+      sigs.prin = (g("sigPrincipalSet").value || "").trim();
+      var schoolEmail = (g("schoolEmailSet") && g("schoolEmailSet").value || "").trim().toLowerCase();
+      if(schoolEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(schoolEmail)) return setMsg("⚠️ يرجى إدخال بريد إلكتروني صحيح");
+      meta.email = schoolEmail;
       cloudUrl = (g("cloudUrlSet").value || "").trim();
       saveLocal();
       renderAll();
@@ -6046,19 +6082,19 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       '#moe004PrintFirstPage .eagle-emblem{width:44px!important;height:38px!important}'+
       '#moe004PrintFirstPage .eagle-emblem img{max-width:100%!important;max-height:100%!important;object-fit:contain!important}'+
       '#moe004PrintFirstPage .moe-top-sheet-header{padding:1mm 2mm!important;margin:0 0 1mm!important}'+
-      '#moe004PrintFirstPage .doc-head-right,#moe004PrintFirstPage .doc-head-left{font-size:8pt!important;line-height:1.15!important}'+
-      '#moe004PrintFirstPage #moeAdvanceMetaLines{font-size:8pt!important;line-height:1.2!important;padding:1.2mm 2mm!important;margin:1mm 0!important;border-radius:2px!important}'+
-      '#moe004PrintFirstPage table{display:table!important;width:100%!important;max-width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;margin:1mm 0!important;font-size:7.6pt!important}'+
-      '#moe004PrintFirstPage th,#moe004PrintFirstPage td{border:1px solid #222!important;font-size:7.6pt!important;line-height:1.08!important;padding:2px 2px!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;color:#111!important}'+
+      '#moe004PrintFirstPage .doc-head-right,#moe004PrintFirstPage .doc-head-left{font-size:9pt!important;line-height:1.2!important}'+
+      '#moe004PrintFirstPage #moeAdvanceMetaLines{font-size:9pt!important;line-height:1.25!important;padding:1.2mm 2mm!important;margin:1mm 0!important;border-radius:2px!important}'+
+      '#moe004PrintFirstPage table{display:table!important;width:100%!important;max-width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;margin:1mm 0!important;font-size:8.8pt!important}'+
+      '#moe004PrintFirstPage th,#moe004PrintFirstPage td{border:1px solid #222!important;font-size:8.8pt!important;line-height:1.18!important;padding:3px 2.5px!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;color:#111!important}'+
       '#moe004PrintFirstPage th{font-weight:bold!important;background:#e8edf3!important}'+
       '#moe004PrintFirstPage #expTb{width:100%!important;table-layout:fixed!important}'+
       '#moe004PrintFirstPage #expTb td{overflow-wrap:anywhere!important;white-space:normal!important}'+
       '#moe004PrintFirstPage #expTb tr{break-inside:avoid!important;page-break-inside:avoid!important}'+
       '#moe004PrintFirstPage>div:last-child{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important;gap:2mm!important;margin-top:1mm!important;align-items:start!important}'+
       '#moe004PrintFirstPage>div:last-child>div{min-width:0!important;width:100%!important;flex:none!important}'+
-      '#moe004PrintFirstPage>div:last-child table{font-size:7pt!important;table-layout:fixed!important}'+
-      '#moe004PrintFirstPage>div:last-child th,#moe004PrintFirstPage>div:last-child td{font-size:7pt!important;padding:2px 1.5px!important;line-height:1.08!important}'+
-      '#moe004PrintFirstPage #moeSummaryTb td{font-size:7.2pt!important;padding:2px!important}'+
+      '#moe004PrintFirstPage>div:last-child table{font-size:8.2pt!important;table-layout:fixed!important}'+
+      '#moe004PrintFirstPage>div:last-child th,#moe004PrintFirstPage>div:last-child td{font-size:8.2pt!important;padding:3px 2px!important;line-height:1.16!important}'+
+      '#moe004PrintFirstPage #moeSummaryTb td{font-size:8.2pt!important;padding:3px!important;line-height:1.16!important}'+
       '#moe004PrintFirstPage [data-phone-bill-row=\"1\"] td{font-weight:bold!important;background:#f8fafc!important}'+
       '#moe004PrintFirstPage .stamp-box{font-size:7.5pt!important}'+
       '#moe004PrintContinuation{break-before:page!important;page-break-before:always!important;width:100%!important;padding:2mm!important}'+
@@ -6071,15 +6107,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     var w=window.open('','_blank');
     if(!w){alert('اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي الطباعة.');return;}
     w.document.open();
-    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إغلاق السلفة والموازنة MOE-004</title>'+assets.join('')+css+'
-<style id="moe002-balance-half-width-fix">
-/* جدول الأرصدة في إذن الصرف: نصف عرض النموذج ومحاذاة إلى اليمين */
-.moe002-mid-grid{width:50% !important;margin-right:0 !important;margin-left:auto !important;justify-content:flex-end !important;box-sizing:border-box}
-.moe002-mid-grid .moe002-bal-tbl{width:100% !important;min-width:0 !important;table-layout:fixed}
-.moe002-mid-grid .moe002-bal-tbl th,.moe002-mid-grid .moe002-bal-tbl td{overflow-wrap:anywhere}
-@media print{.moe002-mid-grid{width:50% !important;margin-right:0 !important;margin-left:auto !important}.moe002-mid-grid .moe002-bal-tbl{width:100% !important;min-width:0 !important}}
-</style>
-</head><body>'+pages+'</body></html>');
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إغلاق السلفة والموازنة MOE-004</title>'+assets.join('')+css+'\n<style id="moe002-balance-half-width-fix">\n/* جدول الأرصدة في إذن الصرف: نصف عرض النموذج ومحاذاة إلى اليمين */\n.moe002-mid-grid{width:50% !important;margin-right:0 !important;margin-left:auto !important;justify-content:flex-end !important;box-sizing:border-box}\n.moe002-mid-grid .moe002-bal-tbl{width:100% !important;min-width:0 !important;table-layout:fixed}\n.moe002-mid-grid .moe002-bal-tbl th,.moe002-mid-grid .moe002-bal-tbl td{overflow-wrap:anywhere}\n@media print{.moe002-mid-grid{width:50% !important;margin-right:0 !important;margin-left:auto !important}.moe002-mid-grid .moe002-bal-tbl{width:100% !important;min-width:0 !important}}\n</style>\n</head><body>'+pages+'</body></html>');
     w.document.close();
     var fired=false;
     function go(){if(fired||w.closed)return;var el=w.document.getElementById('moe004PrintFirstPage');if(!el)return;fired=true;setTimeout(function(){try{w.focus();w.print();}catch(e){alert('تعذر تشغيل الطباعة.');}},500);}
