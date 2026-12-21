@@ -1631,7 +1631,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         var keys = Object.keys(value);
         for(var ki=0; ki<keys.length; ki++){
           var key = keys[ki];
-          if(key === "" || /[.$#\\[\\]\\/]/.test(key))
+          if(key === "" || key.indexOf(".") !== -1 || key.indexOf("$") !== -1 || key.indexOf("#") !== -1 || key.indexOf("[") !== -1 || key.indexOf("]") !== -1 || key.indexOf("/") !== -1)
             return {key:key, path:path || "(الجذر)"};
           var childIssue = findInvalidFirebaseKey(value[key], path ? path+" → "+key : key);
           if(childIssue) return childIssue;
