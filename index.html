@@ -6361,11 +6361,21 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     if(!text)return;
     if(field.type==="number") text=normalizeDigits(text).replace(/٫/g,".").replace(/،/g,".");
     else if(field.id==="expDate"){
-      text=normalizeDigits(text).replace(/[.-]/g,"/").trim();
-      var parts=text.match(/^(\d{1,2})[\/\s](\d{1,2})[\/\s](\d{4})$/);
-      var iso=text.match(/^(\d{4})[\/\s](\d{1,2})[\/\s](\d{1,2})$/);
-      if(parts) text=parts[1].padStart(2,"0")+"/"+parts[2].padStart(2,"0")+"/"+parts[3];
-      else if(iso) text=iso[3].padStart(2,"0")+"/"+iso[2].padStart(2,"0")+"/"+iso[1];
+      text=normalizeDigits(text).replace(/[.،-]/g," ").replace(/\\//g," ").trim();
+      var spoken={"واحد":"1","واحدة":"1","الأول":"1","اول":"1","اثنين":"2","اثنتين":"2","الثاني":"2","ثلاثة":"3","ثلاث":"3","اربعة":"4","أربعة":"4","خمسة":"5","ستة":"6","سبعة":"7","ثمانية":"8","تسعة":"9","عشرة":"10","عشر":"10","احد عشر":"11","اثنا عشر":"12"};
+      var tokens=text.split(/\\s+/).map(function(token){return spoken[token]||token;});
+      var nums=tokens.join(" ").match(/\\d+/g)||[];
+      var yi=nums.findIndex(function(n){return n.length===4;});
+      if(yi>=0){
+        var year=nums[yi], before=nums.slice(0,yi).filter(function(n){return Number(n)>=1&&Number(n)<=31;});
+        if(before.length>=2){
+          var day=Number(before[0]),month=Number(before[1]);
+          if(day<=31&&month>=1&&month<=12) text=String(day).padStart(2,"0")+"/"+String(month).padStart(2,"0")+"/"+year;
+        }
+      }else{
+        var parts=text.match(/^(\\d{1,2})\\s+(\\d{1,2})\\s+(\\d{4})$/);
+        if(parts)text=parts[1].padStart(2,"0")+"/"+parts[2].padStart(2,"0")+"/"+parts[3];
+      }
     }
     else if(field.id==="ofIdNo" || field.id==="ofPhone" || field.id==="ofCarNo" || field.id==="vendorTaxInput"){
       text=normalizeDigits(text);
