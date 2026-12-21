@@ -4079,8 +4079,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     var sid=(g("lSid")&&g("lSid").value||"").trim();
     var email=(g("lEmail")&&g("lEmail").value||"").trim().toLowerCase();
     var password=(g("lPw")&&g("lPw").value||"");
-    if(!/^\\d{5,12}$/.test(sid)) return setMsg("أدخلي الرقم الوطني للمدرسة بصورة صحيحة.");
-    if(!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return setMsg("أدخلي البريد الإلكتروني المرتبط بحساب المدرسة.");
+    if(!/^\d{5,12}$/.test(sid)) return setMsg("أدخلي الرقم الوطني للمدرسة بصورة صحيحة.");
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg("أدخلي البريد الإلكتروني المرتبط بحساب المدرسة.");
     if(!password) return setMsg("أدخلي كلمة مرور حساب المدرسة.");
     var btn=g("btnDoLogin");if(btn)btn.disabled=true;
     setMsg("⏳ جارٍ التحقق من الحساب وتحميل سجل المدرسة...");
