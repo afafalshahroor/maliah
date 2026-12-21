@@ -1562,10 +1562,13 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     CATS = DEFAULT_BUDGET_CATS.slice();
     budgets = sid === "26111148" ? Object.assign({}, DEF_BUD) : {};
 
+    var localUpdatedAt = 0;
     try{
       var raw = localStorage.getItem(storeKey);
       if(raw){
-        applyPayload(JSON.parse(raw));
+        var localPayload = JSON.parse(raw);
+        localUpdatedAt = Number(localPayload.updatedAt) || 0;
+        applyPayload(localPayload);
       }
     }catch(e){
       console.warn("تعذر قراءة البيانات المحفوظة:", e);
@@ -1585,11 +1588,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     renderAll();
 
     pullCloud(sid).then(function(remoteData){
-      if(remoteData && (!remoteData.updatedAt || remoteData.updatedAt >= (getPayload().updatedAt || 0))){
+      /* Compare with the timestamp actually saved on this device.
+         getPayload() generates a fresh timestamp, so comparing against it
+         prevented cloud data from ever loading on a second device. */
+      if(remoteData && Number(remoteData.updatedAt || 0) >= localUpdatedAt){
         applyPayload(remoteData);
         try{ localStorage.setItem(storeKey, JSON.stringify(getPayload())); }catch(e){}
         renderAll();
         setSyncBadge("☁️ متزامن مع السحابة", true);
+      } else if(remoteData) {
+        setSyncBadge("💾 توجد بيانات محلية أحدث من السحابة", false);
       }
     });
   }
