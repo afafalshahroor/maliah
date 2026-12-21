@@ -4181,9 +4181,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   });
 
   function initApp(){
+    // استبدال زر المزامنة قبل ربط الأحداث لإزالة معالج المزامنة القديم نهائياً.
+    if(g("btnSyncNow")){var freshSync=g("btnSyncNow").cloneNode(true);g("btnSyncNow").parentNode.replaceChild(freshSync,g("btnSyncNow"));}
     bindAllEvents();
     if(g("btnSyncNow")){g("btnSyncNow").onclick=finManualSync;}
     finRestoreSession();
+    window.addEventListener("online",function(){
+      if(finSession && storeKey){
+        try{var pending=JSON.parse(localStorage.getItem(storeKey)||"null");if(pending)finCloudWrite(pending).catch(function(e){setSyncBadge("⚠️ تعذرت المزامنة بعد عودة الإنترنت",false);});}catch(e){}
+      }
+    });
   }
 
   if (document.readyState === "loading") {
