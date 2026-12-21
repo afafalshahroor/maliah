@@ -532,7 +532,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 </style>
 
 <style id="afafNumericLtrStyle">
-  input[type="number"], input[inputmode="numeric"] {
+  input[type="number"], input[inputmode="numeric"],
+  #lSid, #rSid, #sidSet, #moeSchoolId, #principalIdSet,
+  #ofNationalId, #ofIdNo, #ofPhone, #ofCarNo,
+  #vendorTaxInput, #vTaxNo {
     direction: ltr !important;
     text-align: left !important;
     unicode-bidi: plaintext;
@@ -6353,9 +6356,9 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     if(!text)return;
     if(field.type==="number") text=normalizeDigits(text).replace(/٫/g,".").replace(/،/g,".");
     else if(field.id==="expDate"){
-      text=normalizeDigits(text).replace(/[.\\-]/g,"/").replace(/\\s+/g," ").trim();
-      var parts=text.match(/^(\\d{1,2})[\\s/](\\d{1,2})[\\s/](\\d{4})$/);
-      var iso=text.match(/^(\\d{4})[\\s/](\\d{1,2})[\\s/](\\d{1,2})$/);
+      text=normalizeDigits(text).replace(/[.-]/g,"/").trim();
+      var parts=text.match(/^(\d{1,2})[\/\s](\d{1,2})[\/\s](\d{4})$/);
+      var iso=text.match(/^(\d{4})[\/\s](\d{1,2})[\/\s](\d{1,2})$/);
       if(parts) text=parts[1].padStart(2,"0")+"/"+parts[2].padStart(2,"0")+"/"+parts[3];
       else if(iso) text=iso[3].padStart(2,"0")+"/"+iso[2].padStart(2,"0")+"/"+iso[1];
     }
