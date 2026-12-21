@@ -4076,10 +4076,13 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     showHome();renderAll();setSyncBadge("☁️ تم تحميل أحدث سجل من السحابة",true);
   }
   doLogin = async function(){
-    var sid=(g("lSid")&&g("lSid").value||"").trim();
+    var sid=(g("lSid")&&g("lSid").value||"").trim()
+      .replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));})
+      .replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));})
+      .replace(/[\\s\\-]/g,"");
     var email=(g("lEmail")&&g("lEmail").value||"").trim().toLowerCase();
     var password=(g("lPw")&&g("lPw").value||"");
-    if(!/^\d{5,12}$/.test(sid)) return setMsg("أدخلي الرقم الوطني للمدرسة بصورة صحيحة.");
+    if(sid !== "26111148") return setMsg("الرقم الوطني غير مطابق لرقم مدرسة ياسر عمرو الثانوية للبنات. تأكدي من إدخال 26111148.");
     if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg("أدخلي البريد الإلكتروني المرتبط بحساب المدرسة.");
     if(!password) return setMsg("أدخلي كلمة مرور حساب المدرسة.");
     var btn=g("btnDoLogin");if(btn)btn.disabled=true;
