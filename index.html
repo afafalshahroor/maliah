@@ -6399,7 +6399,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     }
     var recognition=new Recognition();
     activeRecognition=recognition;
-    recognition.lang="ar-PS";
+    recognition.lang="ar";
     recognition.continuous=false;
     recognition.interimResults=false;
     recognition.maxAlternatives=1;
@@ -6451,8 +6451,14 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     wrap.appendChild(button);
   }
   function scan(root){
-    (root||document).querySelectorAll(targetIds.map(function(id){return "#"+id;}).join(",")).forEach(attach);
-    (root||document).querySelectorAll("#vendorPriceInputs .vp-input").forEach(attach);
+    root=root||document;
+    var selectors=targetIds.map(function(id){return "#"+id;}).join(",");
+    if(root.nodeType===1 && root.matches && root.matches(selectors)) attach(root);
+    if(root.nodeType===1 && root.matches && root.matches("#vendorPriceInputs .vp-input")) attach(root);
+    if(root.querySelectorAll){
+      root.querySelectorAll(selectors).forEach(attach);
+      root.querySelectorAll("#vendorPriceInputs .vp-input").forEach(attach);
+    }
   }
   function init(){
     scan(document);
