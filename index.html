@@ -1617,6 +1617,32 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         throw new Error("رقم المدرسة داخل البيانات المحلية لا يطابق 26111148. أوقفنا النقل.");
       if(!Array.isArray(payload.expenses) || !Array.isArray(payload.tenders))
         throw new Error("بنية السجل المحلي غير مكتملة. أوقفنا النقل لحماية البيانات.");
+
+      // فحص أسماء مفاتيح Firebase قبل أي محاولة كتابة، دون تعديل البيانات المحلية.
+      function findInvalidFirebaseKey(value, path){
+        if(!value || typeof value !== "object") return null;
+        if(Array.isArray(value)){
+          for(var ai=0; ai<value.length; ai++){
+            var arrayIssue = findInvalidFirebaseKey(value[ai], path+"["+ai+"]");
+            if(arrayIssue) return arrayIssue;
+          }
+          return null;
+        }
+        var keys = Object.keys(value);
+        for(var ki=0; ki<keys.length; ki++){
+          var key = keys[ki];
+          if(key === "" || /[.$#\\[\\]\\/]/.test(key))
+            return {key:key, path:path || "(الجذر)"};
+          var childIssue = findInvalidFirebaseKey(value[key], path ? path+" → "+key : key);
+          if(childIssue) return childIssue;
+        }
+        return null;
+      }
+      var invalidFirebaseKey = findInvalidFirebaseKey(payload, "");
+      if(invalidFirebaseKey){
+        var shownBadKey = invalidFirebaseKey.key === "" ? "(مفتاح فارغ)" : invalidFirebaseKey.key;
+        throw new Error("توجد تسمية غير مقبولة في بيانات Firebase: المفتاح «"+shownBadKey+"» ضمن المسار «"+invalidFirebaseKey.path+"». لم تتم أي كتابة سحابية؛ البيانات المحلية لم تتغير.");
+      }
       var backupKey = "school_fin_2627_backup_before_firebase_26111148";
       var backup = {createdAt:new Date().toISOString(), schoolId:"26111148", payload:payload};
       localStorage.setItem(backupKey, JSON.stringify(backup));
