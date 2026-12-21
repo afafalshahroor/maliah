@@ -1641,7 +1641,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       payload.updatedAt = Date.now();
       if(result) result.textContent = "⏳ النسخة الاحتياطية جاهزة والمسار فارغ. جارٍ نقل البيانات والتحقق...";
       var writeResponse = await fetch(endpoint,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-      if(!writeResponse.ok) throw new Error("فشلت الكتابة السحابية (HTTP "+writeResponse.status+"). النسخة المحلية والاحتياطية ما زالت محفوظة.");
+      if(!writeResponse.ok){ var writeErrorText = await writeResponse.text(); var writeErrorDetail = writeErrorText; try{ var writeErrorJson = JSON.parse(writeErrorText); writeErrorDetail = writeErrorJson && (writeErrorJson.error || writeErrorJson.message) || writeErrorText; }catch(e){} throw new Error("فشلت الكتابة السحابية (HTTP "+writeResponse.status+"). تفاصيل Firebase: "+String(writeErrorDetail||"لا توجد تفاصيل إضافية").slice(0,500)+". النسخة المحلية والاحتياطية ما زالت محفوظة."); }
       var verifyResponse = await fetch(endpoint,{method:"GET",headers:{"Accept":"application/json"}});
       if(!verifyResponse.ok) throw new Error("تم إرسال البيانات لكن تعذر التحقق من النسخة السحابية. احتفظي بالنسخة المحلية ولا تعيدي النقل الآن.");
       var verifyData = await verifyResponse.json();
