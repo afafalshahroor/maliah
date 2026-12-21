@@ -562,51 +562,27 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
   <div class="auth-tabs">
     <button type="button" id="tabSignIn" class="active">تسجيل الدخول</button>
-    <button type="button" id="tabSignUp">ضبط / إنشاء كلمة سر المدرسة</button>
+    <button type="button" id="tabSignUp" style="display:none" disabled>التسجيل مغلق خلال فترة التجربة</button>
   </div>
 
   <div id="signInForm">
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
       <input id="lSid" inputmode="numeric" value="26111148" autocomplete="off">
     </label>
-    <label style="margin-bottom:14px">كلمة سر المدرسة
-      <input id="lPw" type="password" autocomplete="new-password" value="" placeholder="أدخل كلمة سر المدرسة">
+    <label style="margin-bottom:10px">البريد الإلكتروني المرتبط بحساب المدرسة
+      <input id="lEmail" type="email" autocomplete="username" placeholder="أدخلي البريد الإلكتروني" dir="ltr">
+    </label>
+    <label style="margin-bottom:14px">كلمة المرور الخاصة بالتطبيق
+      <input id="lPw" type="password" autocomplete="current-password" value="" placeholder="كلمة مرور حساب المدرسة">
     </label>
     <button type="button" id="btnDoLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
+    <button type="button" id="btnResetFirebasePassword" class="btn s" style="width:100%;margin-top:8px;background:#64748b">نسيت كلمة المرور؟ إرسال رابط استعادة للبريد</button>
+    <p style="font-size:12px;color:#64748b;line-height:1.7;margin:10px 0 0">يُطلب تسجيل الدخول مرة واحدة على كل جهاز. بعد ذلك تُحفظ الجلسة بأمان على الجهاز دون حفظ كلمة المرور.</p>
   </div>
 
-  <div id="firebaseTestBox" style="margin-top:16px;padding:13px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff">
-    <div style="font-weight:bold;color:#1e3a5f;margin-bottom:6px">🔐 اختبار ربط Firebase — مدرسة ياسر عمرو فقط</div>
-    <p style="font-size:12px;line-height:1.7;color:#475569;margin:0 0 10px">هذه تجربة للمصادقة فقط. لن تنقل بيانات السجل أو تحفظ كلمة مرور Gmail أو رمز الدخول، ولن تغيّر كلمة سر المدرسة.</p>
-    <label style="margin-bottom:8px">بريد حساب Firebase التجريبي
-      <input id="fbTestEmail" type="email" value="afafalshahroor@gmail.com" autocomplete="username" dir="ltr">
-    </label>
-    <label style="margin-bottom:10px">كلمة مرور حساب Firebase
-      <div style="display:flex;gap:7px;align-items:stretch">
-        <input id="fbTestPassword" type="password" autocomplete="current-password" placeholder="أدخليها هنا داخل التطبيق فقط" dir="ltr" style="flex:1;min-width:0">
-        <button type="button" id="btnToggleFirebasePassword" class="btn" aria-label="إظهار كلمة المرور" aria-pressed="false" style="white-space:nowrap;padding:8px 12px;background:#64748b">إظهار</button>
-      </div>
-    </label>
-    <button type="button" id="btnFirebaseAuthTest" class="btn" style="width:100%;background:#1e3a5f">اختبار الاتصال والقراءة الآمنة</button>
-    <button type="button" id="btnFirebaseMigrate" class="btn" style="width:100%;margin-top:8px;background:#0f766e">نقل نسخة بيانات المدرسة إلى Firebase</button>
-    <div id="firebaseTestResult" role="status" aria-live="polite" style="font-size:12px;line-height:1.7;margin-top:8px;color:#334155"></div>
-  </div>
+  <div id="firebaseTestBox" style="display:none" aria-hidden="true"></div>
 
-  <div id="signUpForm" style="display:none">
-    <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="rSid" inputmode="numeric" value="26111148" autocomplete="off">
-    </label>
-    <label style="margin-bottom:10px">اسم المدرسة
-      <input id="rSchoolName" value="ياسر عمرو الثانوية للبنات" autocomplete="off">
-    </label>
-    <label style="margin-bottom:10px">البريد الإلكتروني الرسمي للمدرسة (لاستعادة كلمة المرور لاحقاً)
-      <input id="rEmail" type="email" autocomplete="email" placeholder="school@example.com" dir="ltr">
-    </label>
-    <label style="margin-bottom:14px">كلمة سر المدرسة (4 أحرف أو أرقام على الأقل)
-      <input id="rPw" type="password" autocomplete="new-password" value="" placeholder="اختر كلمة سر خاصة بهذه المدرسة">
-    </label>
-    <button type="button" id="btnDoRegister" class="btn g2" style="width:100%">حفظ كلمة السر وفتح حساب المدرسة</button>
-  </div>
+  <div id="signUpForm" style="display:none" aria-hidden="true"></div>
 
   <div class="prep-credit">إعداد: عفاف الشحرور</div>
 </div>
@@ -4018,8 +3994,196 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     setMsg("⚠️ حدث خطأ برمجي: " + (e && e.message ? e.message : "غير معروف"));
   });
 
+
+  // === Firebase Authentication + مزامنة متعددة الأجهزة ===
+  var FIN_FIREBASE_API_KEY = "AIzaSyDk3YWldedpwxq0ruycNfmmRyR7e3fhyIg";
+  var FIN_FIREBASE_DB = "https://accounting-a5bb0-default-rtdb.firebaseio.com";
+  var FIN_SESSION_KEY = "school_fin_firebase_session_2627";
+  var finSession = null, finSyncTimer = null, finSyncBusy = false, finLastLocalEdit = 0;
+
+  function finDecodeRecord(value){
+    if(value && value.format === "school-fin-json-v1" && typeof value.data === "string"){
+      return JSON.parse(value.data);
+    }
+    return value;
+  }
+  async function finAuthRequest(path, body){
+    var response = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+path+"?key="+FIN_FIREBASE_API_KEY,{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)
+    });
+    var data=await response.json();
+    if(!response.ok) throw new Error((data.error&&data.error.message)||"AUTH_FAILED");
+    return data;
+  }
+  async function finGetToken(){
+    if(!finSession || !finSession.refreshToken) throw new Error("انتهت الجلسة؛ سجّلي الدخول مجدداً.");
+    if(finSession.idToken && Date.now() < (finSession.expiresAt||0)-60000) return finSession.idToken;
+    var response=await fetch("https://securetoken.googleapis.com/v1/token?key="+FIN_FIREBASE_API_KEY,{
+      method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(finSession.refreshToken)
+    });
+    var data=await response.json();
+    if(!response.ok) throw new Error("تعذر تجديد جلسة الدخول. سجّلي الدخول مجدداً.");
+    finSession.idToken=data.id_token;
+    finSession.refreshToken=data.refresh_token||finSession.refreshToken;
+    finSession.expiresAt=Date.now()+(Number(data.expires_in)||3600)*1000;
+    localStorage.setItem(FIN_SESSION_KEY,JSON.stringify(finSession));
+    return finSession.idToken;
+  }
+  async function finCloudRead(withEtag){
+    var token=await finGetToken();
+    var url=FIN_FIREBASE_DB+"/school_accounts/"+encodeURIComponent(finSession.uid)+".json?auth="+encodeURIComponent(token);
+    var response=await fetch(url,{headers:withEtag?{"X-Firebase-ETag":"true"}:{"Accept":"application/json"}});
+    if(!response.ok) throw new Error("تعذرت قراءة بيانات السحابة (HTTP "+response.status+").");
+    var raw=await response.json();
+    var decoded=finDecodeRecord(raw);
+    return {payload:decoded,etag:response.headers.get("ETag")};
+  }
+  async function finCloudWrite(payload){
+    var token=await finGetToken();
+    var url=FIN_FIREBASE_DB+"/school_accounts/"+encodeURIComponent(finSession.uid)+".json?auth="+encodeURIComponent(token);
+    var current=await finCloudRead(true);
+    if(current.payload && current.payload.meta && String(current.payload.meta.sid)!==String(payload.meta.sid))
+      throw new Error("توقف الحفظ: رقم المدرسة في السحابة لا يطابق الحساب الحالي.");
+    if(current.payload && Number(current.payload.updatedAt||0)>Number(payload.updatedAt||0)){
+      setSyncBadge("⚠️ توجد نسخة أحدث في السحابة؛ أوقفت الكتابة لحماية البيانات",false);
+      throw new Error("توجد تعديلات أحدث على جهاز آخر. استخدمي «مزامنة الآن» قبل متابعة التعديل.");
+    }
+    var envelope={format:"school-fin-json-v1",data:JSON.stringify(payload)};
+    var headers={"Content-Type":"application/json"};
+    if(current.etag) headers["If-Match"]=current.etag;
+    var response=await fetch(url,{method:"PUT",headers:headers,body:JSON.stringify(envelope)});
+    if(response.status===412) throw new Error("حدث تعديل متزامن من جهاز آخر. لم نستبدل بياناته؛ أعيدي المزامنة.");
+    if(!response.ok) throw new Error("فشل حفظ البيانات في السحابة (HTTP "+response.status+").");
+    setSyncBadge("☁️ محفوظ ومتزامن سحابياً",true);
+    return true;
+  }
+  async function finLoadSchool(sid){
+    var result=await finCloudRead(false);
+    var remote=result.payload;
+    if(!remote) throw new Error("لا يوجد سجل محفوظ لهذا الحساب في السحابة. لم ننشئ سجلاً فارغاً ولم نكتب فوق أي بيانات.");
+    if(!remote.meta || String(remote.meta.sid||"")!==String(sid))
+      throw new Error("رقم المدرسة داخل السجل السحابي لا يطابق الرقم المدخل. أوقفنا الدخول لحماية البيانات.");
+    return remote;
+  }
+  function finOpenPayload(sid,payload){
+    storeKey="school_fin_2627_"+sid; authKey=finSession.uid;
+    applyPayload(payload);
+    meta.sid=String(sid);
+    try{localStorage.setItem(storeKey,JSON.stringify(payload));}catch(e){}
+    if(g("loginBox"))g("loginBox").style.display="none";
+    if(g("appShell"))g("appShell").style.display="block";
+    showHome();renderAll();setSyncBadge("☁️ تم تحميل أحدث سجل من السحابة",true);
+  }
+  doLogin = async function(){
+    var sid=(g("lSid")&&g("lSid").value||"").trim();
+    var email=(g("lEmail")&&g("lEmail").value||"").trim().toLowerCase();
+    var password=(g("lPw")&&g("lPw").value||"");
+    if(!/^\\d{5,12}$/.test(sid)) return setMsg("أدخلي الرقم الوطني للمدرسة بصورة صحيحة.");
+    if(!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return setMsg("أدخلي البريد الإلكتروني المرتبط بحساب المدرسة.");
+    if(!password) return setMsg("أدخلي كلمة مرور حساب المدرسة.");
+    var btn=g("btnDoLogin");if(btn)btn.disabled=true;
+    setMsg("⏳ جارٍ التحقق من الحساب وتحميل سجل المدرسة...");
+    try{
+      var auth=await finAuthRequest("signInWithPassword",{email:email,password:password,returnSecureToken:true});
+      finSession={uid:auth.localId,email:auth.email||email,sid:sid,idToken:auth.idToken,refreshToken:auth.refreshToken,expiresAt:Date.now()+(Number(auth.expiresIn)||3600)*1000};
+      var payload=await finLoadSchool(sid);
+      localStorage.setItem(FIN_SESSION_KEY,JSON.stringify(finSession));
+      clearCredentialInputs();
+      if(g("lEmail"))g("lEmail").value=email;
+      finOpenPayload(sid,payload);
+      setMsg("تم الدخول وتحميل بيانات المدرسة من السحابة.");
+    }catch(e){
+      finSession=null;
+      setMsg("❌ "+(e.message||"تعذر تسجيل الدخول. تحققي من البريد وكلمة المرور والاتصال."));
+    }finally{if(btn)btn.disabled=false;}
+  };
+  doRegister = function(){setMsg("التسجيل مغلق خلال فترة التجربة. يتم تفعيل الحسابات الجديدة بعد اعتماد آلية التسجيل الآمن.");};
+  doLogout = function(){
+    try{localStorage.removeItem(FIN_SESSION_KEY);}catch(e){}
+    finSession=null;storeKey="";authKey="";clearCredentialInputs();
+    if(g("appShell"))g("appShell").style.display="none";
+    if(g("loginBox"))g("loginBox").style.display="block";
+    setSyncBadge("🔒 تم تسجيل الخروج",false);
+    setMsg("تم تسجيل الخروج. أدخلي بيانات الحساب للدخول مجدداً.");
+  };
+  pullCloud = async function(sid){
+    if(!finSession) return null;
+    var result=await finCloudRead(false),payload=result.payload;
+    if(payload && (!payload.meta || String(payload.meta.sid||"")!==String(sid||meta.sid)))
+      throw new Error("رقم المدرسة في السحابة غير مطابق.");
+    return payload;
+  };
+  pushCloud = async function(payload){
+    if(!finSession){setSyncBadge("💾 محفوظ محلياً فقط — لا توجد جلسة سحابية",false);return false;}
+    try{await finCloudWrite(payload);return true;}
+    catch(e){setSyncBadge("⚠️ لم تكتمل المزامنة السحابية",false);console.warn(e);return false;}
+  };
+  saveLocal = function(){
+    if(!storeKey || !finSession) return;
+    var payload=getPayload();
+    payload.updatedAt=Date.now();
+    try{localStorage.setItem(storeKey,JSON.stringify(payload));}catch(e){console.warn("تعذر الحفظ المحلي",e);}
+    finLastLocalEdit=Date.now();
+    setSyncBadge("💾 حُفظ محلياً — جارٍ رفع التعديلات...",false);
+    if(finSyncTimer)clearTimeout(finSyncTimer);
+    finSyncTimer=setTimeout(function(){
+      if(finSyncBusy)return;
+      finSyncBusy=true;
+      finCloudWrite(payload).catch(function(e){setSyncBadge("⚠️ تعذرت المزامنة: "+(e.message||""),false);}).finally(function(){finSyncBusy=false;});
+    },900);
+  };
+  async function finManualSync(){
+    if(!finSession) return setMsg("سجّلي الدخول أولاً للمزامنة.");
+    if(finSyncTimer){clearTimeout(finSyncTimer);finSyncTimer=null;}
+    setSyncBadge("🔄 جارٍ فحص آخر نسخة سحابية...",false);
+    try{
+      var localRaw=localStorage.getItem(storeKey),localPayload=localRaw?JSON.parse(localRaw):null;
+      var remote=await finLoadSchool(meta.sid);
+      var remoteTime=Number(remote.updatedAt)||0,localTime=Number(localPayload&&localPayload.updatedAt)||0;
+      if(remoteTime>=localTime){
+        applyPayload(remote);
+        localStorage.setItem(storeKey,JSON.stringify(remote));
+        renderAll();setSyncBadge("☁️ تم تحميل أحدث نسخة من السحابة",true);
+        setMsg("اكتملت المزامنة: تم تحميل أحدث بيانات محفوظة.");
+      }else{
+        await finCloudWrite(localPayload);
+        setSyncBadge("☁️ تم رفع التعديلات المحلية إلى السحابة",true);
+        setMsg("اكتملت المزامنة: تم رفع التعديلات المحلية الأحدث.");
+      }
+    }catch(e){setSyncBadge("⚠️ تعذرت المزامنة",false);setMsg("❌ "+(e.message||"تعذر إتمام المزامنة."));}
+  }
+  async function finRestoreSession(){
+    var raw=null;
+    try{raw=localStorage.getItem(FIN_SESSION_KEY);}catch(e){}
+    if(!raw)return;
+    try{
+      finSession=JSON.parse(raw);
+      if(!finSession || !finSession.refreshToken || !finSession.sid)throw new Error("جلسة غير صالحة");
+      setMsg("⏳ جارٍ استعادة جلسة الدخول وتحميل أحدث بيانات المدرسة...");
+      var payload=await finLoadSchool(finSession.sid);
+      finOpenPayload(finSession.sid,payload);
+      setMsg("مرحباً بعودتك. تم تحميل أحدث سجل محفوظ سحابياً.");
+    }catch(e){
+      finSession=null;
+      try{localStorage.removeItem(FIN_SESSION_KEY);}catch(x){}
+      setSyncBadge("🔒 يلزم تسجيل الدخول مجدداً",false);
+      setMsg("انتهت جلسة الدخول أو تعذر الاتصال. سجّلي الدخول مجدداً عند توفر الإنترنت.");
+    }
+  }
+  if(g("btnResetFirebasePassword"))g("btnResetFirebasePassword").addEventListener("click",async function(){
+    var email=(g("lEmail")&&g("lEmail").value||"").trim().toLowerCase();
+    if(!email)return setMsg("أدخلي البريد الإلكتروني أولاً لإرسال رابط الاستعادة.");
+    try{
+      await finAuthRequest("sendOobCode",{requestType:"PASSWORD_RESET",email:email});
+      setMsg("📧 أرسل Firebase رابط استعادة كلمة المرور إلى البريد المدخل. افحصي الوارد والرسائل غير المرغوب فيها.");
+    }catch(e){setMsg("تعذر إرسال رابط الاستعادة. تحققي من البريد وحاولي لاحقاً.");}
+  });
+
   function initApp(){
     bindAllEvents();
+    if(g("btnSyncNow")){g("btnSyncNow").onclick=finManualSync;}
+    finRestoreSession();
   }
 
   if (document.readyState === "loading") {
