@@ -6350,6 +6350,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   var targetIds = ["expDate","expDesc","expInvNo","expAmt",
     "ofYear","ofDate","ofReceiptNo","ofSchool","ofNationalId","ofPrincipal","ofAmount",
     "ofBeneficiary","ofIdNo","ofPhone","ofCarNo","ofWorkDesc","ofMem1","ofMem2","ofMem3","ofMem4",
+    "vFromItem","advCheckNo","advCheckDate",
     "itemDescInput","itemSpecInput","itemQtyInput","itemUnitInput","vendorNameInput","vendorTaxInput"];
   var activeRecognition = null;
 
@@ -6362,7 +6363,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     var text=String(value||"").trim();
     if(!text)return;
     if(field.type==="number") text=normalizeDigits(text).replace(/٫/g,".").replace(/،/g,".");
-    else if(field.id==="expDate" || field.id==="ofDate"){
+    else if(field.id==="expDate" || field.id==="ofDate" || field.id==="advCheckDate"){
       text=normalizeDigits(text).replace(/[.،/-]/g," ").trim();
       var spoken={"واحد":"1","واحدة":"1","الأول":"1","اول":"1","اثنين":"2","اثنتين":"2","الثاني":"2","ثلاثة":"3","ثلاث":"3","اربعة":"4","أربعة":"4","خمسة":"5","ستة":"6","سبعة":"7","ثمانية":"8","تسعة":"9","عشرة":"10","عشر":"10","مية":"DAY_ONE_AFTER_TEN","مئة":"DAY_ONE_AFTER_TEN","احد عشر":"11","اثنا عشر":"12"};
       var tokens=text.split(/\s+/).map(function(token){return spoken[token]||token;});
