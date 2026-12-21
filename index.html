@@ -1097,7 +1097,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         <label>رقم الهوية<input id="ofIdNo" placeholder="9 أرقام"></label>
         <label>رقم الهاتف / الجوال<input id="ofPhone" placeholder="059xxxxxxx"></label>
         <label>رقم السيارة (اختياري)<input id="ofCarNo" placeholder="اختياري"></label>
-        <label style="grid-column:1 / -1">وصف العمل / الخدمة المقدمة<input id="ofWorkDesc" value="تنظيف الخزانات عدد (9)"></label>
+        <label style="grid-column:1 / -1">وصف العمل / الخدمة المقدمة<input id="ofWorkDesc" placeholder="اكتبي وصف الخدمة الخاصة بهذا الإيصال"></label>
       </div>
       <div class="g" style="margin-bottom:4px">
         <label>المدير (1)<input id="ofMem1" value="حنان يحيى داري أبو ارميلة"></label>
@@ -4290,7 +4290,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       var data = JSON.parse(raw);
       Object.keys(data).forEach(function(id){
         var el = document.getElementById(id);
-        if(el && typeof data[id] === "string") el.value = data[id];
+        if(el && typeof data[id] === "string") el.value = (id === "ofWorkDesc" && data[id].trim() === "تنظيف الخزانات عدد (9)") ? "" : data[id];
       });
     } catch(e){}
   }
@@ -6347,7 +6347,9 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
 (function(){
   "use strict";
   var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var targetIds = ["expDate","expDesc","expInvNo","expAmt","ofBeneficiary","ofIdNo","ofPhone","ofCarNo","ofWorkDesc",
+  var targetIds = ["expDate","expDesc","expInvNo","expAmt",
+    "ofYear","ofDate","ofReceiptNo","ofSchool","ofNationalId","ofPrincipal","ofAmount",
+    "ofBeneficiary","ofIdNo","ofPhone","ofCarNo","ofWorkDesc","ofMem1","ofMem2","ofMem3","ofMem4",
     "itemDescInput","itemSpecInput","itemQtyInput","itemUnitInput","vendorNameInput","vendorTaxInput"];
   var activeRecognition = null;
 
@@ -6360,8 +6362,8 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     var text=String(value||"").trim();
     if(!text)return;
     if(field.type==="number") text=normalizeDigits(text).replace(/٫/g,".").replace(/،/g,".");
-    else if(field.id==="expDate"){
-      text=normalizeDigits(text).replace(/[.،-]/g," ").replace(/\//g," ").trim();
+    else if(field.id==="expDate" || field.id==="ofDate"){
+      text=normalizeDigits(text).replace(/[.،/-]/g," ").trim();
       var spoken={"واحد":"1","واحدة":"1","الأول":"1","اول":"1","اثنين":"2","اثنتين":"2","الثاني":"2","ثلاثة":"3","ثلاث":"3","اربعة":"4","أربعة":"4","خمسة":"5","ستة":"6","سبعة":"7","ثمانية":"8","تسعة":"9","عشرة":"10","عشر":"10","مية":"DAY_ONE_AFTER_TEN","مئة":"DAY_ONE_AFTER_TEN","احد عشر":"11","اثنا عشر":"12"};
       var tokens=text.split(/\s+/).map(function(token){return spoken[token]||token;});
       var nums=tokens.join(" ").replace(/10\s+DAY_ONE_AFTER_TEN/,"1 10").match(/\d+/g)||[];
@@ -6375,6 +6377,10 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       }else{
         var parts=text.match(/^(\d{1,2})\s+(\d{1,2})\s+(\d{4})$/);
         if(parts)text=parts[1].padStart(2,"0")+"/"+parts[2].padStart(2,"0")+"/"+parts[3];
+      }
+      if(field.id==="ofDate"){
+        var dmy=text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if(dmy) text=dmy[3]+"-"+dmy[2]+"-"+dmy[1];
       }
     }
     else if(field.id==="ofIdNo" || field.id==="ofPhone" || field.id==="ofCarNo" || field.id==="vendorTaxInput"){
