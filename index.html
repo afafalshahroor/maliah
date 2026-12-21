@@ -4924,15 +4924,15 @@ function highlightTabs() {
   }
 
   // تنسيق التاريخ داخل نطاق وحدة النماذج الرسمية المستقلة.
-  // يمنع ReferenceError عند إنشاء معاينة المطالبة المالية وشهادة حسن التنفيذ.
+  // يمنع ReferenceError ويحوّل التاريخ إلى يوم/شهر/سنة.
   function dateToDMY(value){
     var v = String(value || "").trim();
     if(!v) return "";
-    var m = v.match(/^(\\d{1,2})[\\/\\-](\\d{1,2})[\\/\\-](\\d{4})$/);
+    var m = v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
     var y, mo, d;
     if(m){ d = Number(m[1]); mo = Number(m[2]); y = Number(m[3]); }
     else {
-      m = v.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);
+      m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
       if(!m) return v;
       y = Number(m[1]); mo = Number(m[2]); d = Number(m[3]);
     }
@@ -5873,7 +5873,7 @@ function highlightTabs() {
       setTimeout(function(){document.body.classList.remove("print-only-official");},800);
       return;
     }
-    var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+currentFormName(key)+'</title>'+headAssets.join('')+printCss+'</head><body>'+clone.outerHTML+'</body></html>';
+    var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+currentFormName(key)+'</title>'+printCss+'</head><body>'+clone.outerHTML+'</body></html>';
     try{
       printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
       var started = false;
@@ -5883,7 +5883,7 @@ function highlightTabs() {
         if(!target) return;
         if(!target.innerText || target.innerText.trim().length<10){ started=true; alert("تعذر نقل محتوى النموذج إلى صفحة الطباعة؛ لم تتم طباعة صفحة فارغة."); return; }
         started=true;
-        var waits=Array.prototype.slice.call(target.querySelectorAll("img")).map(function(img){ if(img.complete)return Promise.resolve(); return new Promise(function(resolve){img.onload=resolve;img.onerror=resolve;setTimeout(resolve,4000);}); });
+        var waits=Array.prototype.slice.call(target.querySelectorAll("img")).map(function(img){ if(img.complete && img.naturalWidth>0)return Promise.resolve(); return new Promise(function(resolve){var done=function(){resolve();};img.onload=done;img.onerror=done;setTimeout(resolve,5000);}); });
         var fonts=d.fonts&&d.fonts.ready?d.fonts.ready.catch(function(){}):Promise.resolve();
         Promise.all(waits.concat([fonts])).then(function(){setTimeout(function(){try{printWindow.focus();printWindow.print();}catch(err){alert("تعذر تشغيل الطباعة. أعيدي المحاولة بعد السماح بالنوافذ المنبثقة.");}},350);});
       }
@@ -6438,6 +6438,15 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     var isDate=field.id==="expDate" || field.id==="ofDate" || field.id==="advDate" || field.id==="advCheckDate";
     var isNumeric=field.type==="number" || ["advBatchNo","advCheckNo","expInvNo","ofIdNo","ofPhone","ofCarNo","vendorTaxInput","ofReceiptNo"].indexOf(field.id)!==-1;
     var text=arabicNumberText(raw);
+    var isSchoolYear = field.id === "ofYear" || field.id === "advYear";
+    if(isSchoolYear){
+      var yearDigits = normalizeDigits(text).replace(/[^0-9]/g,"");
+      // Arabic speech recognition commonly hears "2027" as "2007".
+      // These two school-year corrections apply only to year fields.
+      if(yearDigits === "2007") text = "2027";
+      else if(yearDigits === "2006") text = "2026";
+      else if(yearDigits.length === 4 && Number(yearDigits) >= 2020 && Number(yearDigits) <= 2035) text = yearDigits;
+    }
     if(isDate){
       text=text.replace(/[.،/-]/g," ").replace(/\s+/g," ").trim();
       var nums=text.match(/\d+/g)||[];
@@ -6474,7 +6483,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     recognition.lang="ar";
     recognition.continuous=false;
     recognition.interimResults=false;
-    recognition.maxAlternatives=1;
+    recognition.maxAlternatives=5;
     button.disabled=true;
     button.textContent="🎙️ يستمع...";
     button.title="تحدثي الآن";
