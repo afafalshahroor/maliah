@@ -4586,7 +4586,6 @@ document.addEventListener("click", function (e) {
   var SCHOOL_MAP_KEY = "afaf_moe_school_committee_map_v2";
   var EMBLEM_IMG_SRC = OFFICIAL_EMBLEM_SRC;
   var currentDoc = "moe009";
-  var camInput = null;
 
   function el(id) {
     return document.getElementById(id);
@@ -4734,70 +4733,17 @@ document.addEventListener("click", function (e) {
   function mountPersistentIdCamera() {
     var preview = el("officialFormPreview");
     var host = el("p6") || (preview && preview.parentElement);
-    if (!host || el("persistentIdBar")) return;
-
-    if (!camInput) {
-      camInput = document.createElement("input");
-      camInput.type = "file";
-      camInput.accept = "image/*";
-      camInput.removeAttribute("capture");
-      camInput.style.display = "none";
-      document.body.appendChild(camInput);
-
-      camInput.addEventListener("change", function (ev) {
-        var file = ev.target && ev.target.files && ev.target.files[0];
-        if (!file) return;
-        var st = el("persistentIdStatus");
-        if (st) st.textContent = "جاري قراءة صورة الهوية...";
-        if (typeof Tesseract === "undefined") {
-          var scr = document.createElement("script");
-          scr.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-          scr.onload = function () { processIdFile(file); };
-          scr.onerror = function () { var status = el("persistentIdStatus"); if(status) status.textContent = "تعذر تحميل محرك قراءة الهوية؛ تحققي من اتصال الإنترنت ثم أعيدي المحاولة."; };
-          document.head.appendChild(scr);
-        } else {
-          processIdFile(file);
-        }
-      });
-    }
-
-    var bar = document.createElement("div");
-    bar.id = "persistentIdBar";
-    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:8px 10px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;";
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "btnPersistentIdCamera";
-    btn.textContent = "📷 إرفاق صورة الهوية وقراءتها";
-    btn.style.cssText = "padding:6px 12px;border:none;border-radius:6px;background:#0f766e;color:#fff;font-weight:bold;font-size:12.5px;cursor:pointer;";
-    btn.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      camInput.click();
-    });
-
-    var st = document.createElement("span");
-    st.id = "persistentIdStatus";
-    st.style.cssText = "font-size:12px;font-weight:bold;color:#0f766e;";
-
-    // إزالة إدخال الصور والكاميرا القديمة مع الإبقاء على زر الطباعة المجمعة.
-    if(camInput && camInput.parentNode) camInput.parentNode.removeChild(camInput);
-    camInput = null;
+    if (!host || document.getElementById("btnPrintClaimCompletionTogether")) return;
     var togetherBtn = document.createElement("button");
     togetherBtn.type = "button";
     togetherBtn.id = "btnPrintClaimCompletionTogether";
     togetherBtn.textContent = "🖨️ طباعة المطالبة المالية + حسن التنفيذ معاً في A4";
     togetherBtn.style.cssText = "padding:6px 12px;border:1px solid #1e3a5f;border-radius:6px;background:#1e3a5f;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;";
-    bar.appendChild(togetherBtn);
-
-    if (preview && preview.parentElement) {
-      preview.parentElement.insertBefore(bar, preview);
-    } else {
-      host.appendChild(bar);
-    }
+    if (preview && preview.parentElement) preview.parentElement.insertBefore(togetherBtn, preview);
+    else host.appendChild(togetherBtn);
   }
 
-function normalizeArabicDigits(str) {
+  function normalizeArabicDigits(str) {
   return String(str || "")
     .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
     .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); });
@@ -5219,7 +5165,6 @@ function highlightTabs() {
   var SCHOOL_MAP_KEY = "afaf_moe_school_committee_map_v2";
   var EMBLEM_IMG_SRC = OFFICIAL_EMBLEM_SRC;
   var currentDoc = "moe009";
-  var camInput = null;
 
   function el(id) {
     return document.getElementById(id);
@@ -5419,58 +5364,12 @@ function highlightTabs() {
     '</span>';
   }
 
+    // تعطيل وحدة الكاميرا والمسح القديمة بالكامل.
   function mountPersistentIdCamera() {
-    var preview = el("officialFormPreview");
-    var host = el("p6") || (preview && preview.parentElement);
-    if (!host || el("persistentIdBar")) return;
-
-    if (!camInput) {
-      camInput = document.createElement("input");
-      camInput.type = "file";
-      camInput.accept = "image/*";
-      camInput.setAttribute("capture", "environment");
-      camInput.style.display = "none";
-      document.body.appendChild(camInput);
-
-      camInput.addEventListener("change", function (ev) {
-        var file = ev.target && ev.target.files && ev.target.files[0];
-        if (!file) return;
-        var st = el("persistentIdStatus");
-        if (st) st.textContent = "جاري قراءة صورة الهوية...";
-        if (typeof Tesseract === "undefined") {
-          var scr = document.createElement("script");
-          scr.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-          scr.onload = function () { processIdFile(file); };
-          document.head.appendChild(scr);
-        } else {
-          processIdFile(file);
-        }
-      });
-    }
-
-    var bar = document.createElement("div");
-    bar.id = "persistentIdBar";
-    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:8px 10px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;";
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "btnPersistentIdCamera";
-    btn.textContent = "📷 كاميرا / مسح الهوية";
-    btn.style.cssText = "padding:6px 12px;border:none;border-radius:6px;background:#0f766e;color:#fff;font-weight:bold;font-size:12.5px;cursor:pointer;";
-    btn.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      camInput.click();
-    });
-
-    var st = document.createElement("span");
-    st.id = "persistentIdStatus";
-    st.style.cssText = "font-size:12px;font-weight:bold;color:#0f766e;";
-
-    // تعطيل وحدة المسح بالكاميرا القديمة بالكامل.
-    if(camInput && camInput.parentNode) camInput.parentNode.removeChild(camInput);
-    camInput = null;
-    return;
+    var oldBar = el("persistentIdBar");
+    if (oldBar) oldBar.remove();
+    var oldCamera = document.getElementById("persistentIdCameraInput");
+    if (oldCamera) oldCamera.remove();
   }
 
   function processIdFile(file) {
