@@ -4165,10 +4165,24 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       finOpenPayload(finSession.sid,payload);
       setMsg("مرحباً بعودتك. تم تحميل أحدث سجل محفوظ سحابياً.");
     }catch(e){
+      // عند انقطاع الإنترنت نسمح بفتح النسخة المحلية دون رفعها فوق السحابة.
+      try{
+        var cached=JSON.parse(localStorage.getItem("school_fin_2627_"+finSession.sid)||"null");
+        if(cached && cached.meta && String(cached.meta.sid)===String(finSession.sid)){
+          storeKey="school_fin_2627_"+finSession.sid;authKey=finSession.uid;
+          applyPayload(cached);
+          if(g("loginBox"))g("loginBox").style.display="none";
+          if(g("appShell"))g("appShell").style.display="block";
+          showHome();renderAll();
+          setSyncBadge("📴 تعملين على نسخة محلية — المزامنة معلّقة حتى عودة الإنترنت",false);
+          setMsg("تم فتح النسخة المحفوظة على هذا الجهاز. لن نرفع التعديلات قبل فحص النسخة السحابية.");
+          return;
+        }
+      }catch(x){}
       finSession=null;
       try{localStorage.removeItem(FIN_SESSION_KEY);}catch(x){}
       setSyncBadge("🔒 يلزم تسجيل الدخول مجدداً",false);
-      setMsg("انتهت جلسة الدخول أو تعذر الاتصال. سجّلي الدخول مجدداً عند توفر الإنترنت.");
+      setMsg("تعذر استعادة الجلسة أو لا توجد نسخة محلية. تحققي من الإنترنت ثم سجّلي الدخول.");
     }
   }
   if(g("btnResetFirebasePassword"))g("btnResetFirebasePassword").addEventListener("click",async function(){
@@ -4187,9 +4201,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("btnSyncNow")){g("btnSyncNow").onclick=finManualSync;}
     finRestoreSession();
     window.addEventListener("online",function(){
-      if(finSession && storeKey){
-        try{var pending=JSON.parse(localStorage.getItem(storeKey)||"null");if(pending)finCloudWrite(pending).catch(function(e){setSyncBadge("⚠️ تعذرت المزامنة بعد عودة الإنترنت",false);});}catch(e){}
-      }
+      if(finSession && storeKey){setSyncBadge("🌐 عاد الاتصال — جارٍ فحص النسخة السحابية",false);finManualSync();}
     });
   }
 
