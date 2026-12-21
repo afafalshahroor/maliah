@@ -1086,7 +1086,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
       <div class="g" style="margin-bottom:10px">
         <label>العام الدراسي<input id="ofYear" value="2025/2026"></label>
-        <label>التاريخ<input id="ofDate" type="date" lang="en-GB" dir="ltr"></label>
+        <label>التاريخ<input id="ofDate" type="text" inputmode="numeric" placeholder="يوم/شهر/سنة مثال 21/12/2026" dir="ltr" autocomplete="off"></label>
         <label>رقم الإيصال<input id="ofReceiptNo" placeholder="مثال: 1"></label>
         <label>اسم المدرسة<input id="ofSchool" value="ياسر عمرو الثانوية للبنات"></label>
         <label>الرقم الوطني للمدرسة<input id="ofNationalId" value="26111148"></label>
@@ -4091,7 +4091,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   function getOfficialFormData(){
     var amt = Number((g("ofAmount") && g("ofAmount").value) || 0);
     var dVal = (g("ofDate") && g("ofDate").value) || "";
-    var dDisplay = dVal ? dVal.split("-").reverse().join("/") : "-";
+    var dDisplay = dVal ? dateToDMY(dVal) : "-";
     return {
       year: (g("ofYear") && g("ofYear").value) || "2025/2026",
       date: dDisplay,
@@ -4975,7 +4975,7 @@ function highlightTabs() {
     saveSchoolByNatId();
 
     var year = esc(val("ofYear"));
-    var date = esc(val("ofDate"));
+    var date = esc(dateToDMY(val("ofDate")) || val("ofDate"));
     var receiptNo = esc(val("ofReceiptNo"));
     var school = esc(val("ofSchool"));
     var natRaw = val("ofNationalId");
@@ -5534,7 +5534,7 @@ function highlightTabs() {
     saveSchoolByNatId();
 
     var year = esc(val("ofYear"));
-    var date = esc(val("ofDate"));
+    var date = esc(dateToDMY(val("ofDate")) || val("ofDate"));
     var receiptNo = esc(val("ofReceiptNo"));
     var school = esc(val("ofSchool"));
     var natRaw = val("ofNationalId");
@@ -6378,10 +6378,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
         var parts=text.match(/^(\d{1,2})\s+(\d{1,2})\s+(\d{4})$/);
         if(parts)text=parts[1].padStart(2,"0")+"/"+parts[2].padStart(2,"0")+"/"+parts[3];
       }
-      if(field.id==="ofDate"){
-        var dmy=text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-        if(dmy) text=dmy[3]+"-"+dmy[2]+"-"+dmy[1];
-      }
+
     }
     else if(field.id==="ofIdNo" || field.id==="ofPhone" || field.id==="ofCarNo" || field.id==="vendorTaxInput"){
       text=normalizeDigits(text);
