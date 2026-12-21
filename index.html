@@ -5126,6 +5126,12 @@ function highlightTabs() {
       '</div>';
   }
 
+  // واجهة موحدة للطباعة: تعيد بناء النموذج المختار قبل نسخه إلى صفحة الطباعة.
+  window.renderOfficialForm = function(key){
+    if(key === "moe009" || key === "claim" || key === "completion") currentDoc = key;
+    renderDoc();
+  };
+
   document.addEventListener("click", function (e) {
     var target = e.target;
     if (!target) return;
@@ -5874,6 +5880,9 @@ function highlightTabs() {
 
   function openOfficialPrint(mode){
     var key = selectedFormKey();
+    // إعادة إنشاء المحتوى وفق التبويب الحالي قبل التحقق والطباعة؛
+    // يمنع الاعتماد على معاينة قديمة أو فارغة بسبب اختلاف وحدات النماذج.
+    if(typeof window.renderOfficialForm === "function") window.renderOfficialForm(key);
     var source = document.getElementById("officialFormPreview");
     if(!source || !source.innerHTML || source.innerText.trim().length < 10){
       alert("معاينة النموذج فارغة. افتحي النموذج المطلوب حتى يظهر محتواه ثم أعيدي الطباعة.");
