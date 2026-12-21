@@ -560,6 +560,19 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <button type="button" id="btnDoLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
   </div>
 
+  <div id="firebaseTestBox" style="margin-top:16px;padding:13px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff">
+    <div style="font-weight:bold;color:#1e3a5f;margin-bottom:6px">🔐 اختبار ربط Firebase — مدرسة ياسر عمرو فقط</div>
+    <p style="font-size:12px;line-height:1.7;color:#475569;margin:0 0 10px">هذه تجربة للمصادقة فقط. لن تنقل بيانات السجل أو تحفظ كلمة مرور Gmail أو رمز الدخول، ولن تغيّر كلمة سر المدرسة.</p>
+    <label style="margin-bottom:8px">بريد حساب Firebase التجريبي
+      <input id="fbTestEmail" type="email" value="afafalshahroor@gmail.com" autocomplete="username" dir="ltr">
+    </label>
+    <label style="margin-bottom:10px">كلمة مرور حساب Gmail
+      <input id="fbTestPassword" type="password" autocomplete="current-password" placeholder="أدخليها هنا داخل التطبيق فقط" dir="ltr">
+    </label>
+    <button type="button" id="btnFirebaseAuthTest" class="btn" style="width:100%;background:#1e3a5f">اختبار الاتصال والمصادقة فقط</button>
+    <div id="firebaseTestResult" role="status" aria-live="polite" style="font-size:12px;line-height:1.7;margin-top:8px;color:#334155"></div>
+  </div>
+
   <div id="signUpForm" style="display:none">
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
       <input id="rSid" inputmode="numeric" value="26111148" autocomplete="off">
@@ -1505,6 +1518,59 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     g("signUpForm").style.display = mode==="up"?"block":"none";
     clearCredentialInputs();
     setMsg(mode==="up"?"ضبط كلمة سر المدرسة للحساب":"تسجيل الدخول بالرقم الوطني وكلمة سر المدرسة");
+  }
+
+  // اختبار Firebase Auth مستقل: لا يحفظ كلمة المرور أو الرموز ولا يقرأ/يكتب قاعدة البيانات.
+  async function testFirebaseAuthOnly(){
+    var sid = (g("lSid") && g("lSid").value || "26111148").trim();
+    var email = (g("fbTestEmail") && g("fbTestEmail").value || "").trim().toLowerCase();
+    var password = (g("fbTestPassword") && g("fbTestPassword").value || "");
+    var result = g("firebaseTestResult");
+    var button = g("btnFirebaseAuthTest");
+    if(sid !== "26111148") {
+      if(result) result.textContent = "⛔ هذا الاختبار مخصص للمدرسة 26111148 فقط.";
+      return;
+    }
+    if(email !== "afafalshahroor@gmail.com") {
+      if(result) result.textContent = "⛔ استخدمي بريد Gmail التجريبي المحدد لهذه التجربة فقط.";
+      return;
+    }
+    if(!password) {
+      if(result) result.textContent = "يرجى إدخال كلمة مرور Gmail في هذه الخانة داخل التطبيق.";
+      return;
+    }
+    if(button) button.disabled = true;
+    if(result) result.textContent = "⏳ جارٍ اختبار المصادقة مع Firebase...";
+    try {
+      var response = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDk3YWldedpwxq0ruycNfmmRyR7e3fhyIg", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({email:email,password:password,returnSecureToken:true})
+      });
+      var data = await response.json();
+      if(!response.ok) {
+        var err = data && data.error && data.error.message || "AUTH_FAILED";
+        var messages = {
+          "EMAIL_NOT_FOUND":"هذا البريد غير مسجل في Firebase Authentication.",
+          "INVALID_PASSWORD":"كلمة مرور حساب Gmail غير صحيحة.",
+          "INVALID_LOGIN_CREDENTIALS":"بيانات الدخول غير صحيحة؛ تحققي من البريد وكلمة المرور.",
+          "USER_DISABLED":"حساب Firebase هذا معطّل.",
+          "TOO_MANY_ATTEMPTS_TRY_LATER":"محاولات كثيرة؛ انتظري قليلاً ثم أعيدي المحاولة."
+        };
+        if(result) result.textContent = "❌ تعذّر تسجيل الدخول: " + (messages[err] || err);
+        return;
+      }
+      if(data.localId !== "CpMSQ6ZLjKeGaEBcf8HrrPrLTSX2" || String(data.email||"").toLowerCase() !== email) {
+        if(result) result.textContent = "⛔ تم تسجيل الدخول، لكن الحساب لا يطابق UID المعتمد للتجربة. لم يتم ربطه بالمدرسة.";
+        return;
+      }
+      if(result) result.textContent = "✅ نجح اختبار Firebase Authentication. البريد: " + data.email + " | UID مطابق للحساب التجريبي. لم يتم حفظ الرمز أو نقل أي بيانات.";
+    } catch(error) {
+      if(result) result.textContent = "❌ تعذّر الاتصال. تحققي من الإنترنت ثم أعيدي المحاولة.";
+    } finally {
+      if(g("fbTestPassword")) g("fbTestPassword").value = "";
+      if(button) button.disabled = false;
+    }
   }
 
   function doLogin(){
@@ -2840,6 +2906,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("tabSignIn")) g("tabSignIn").addEventListener("click", function(){ switchAuthTab("in"); });
     if(g("tabSignUp")) g("tabSignUp").addEventListener("click", function(){ switchAuthTab("up"); });
     if(g("btnDoLogin")) g("btnDoLogin").addEventListener("click", doLogin);
+    if(g("btnFirebaseAuthTest")) g("btnFirebaseAuthTest").addEventListener("click", testFirebaseAuthOnly);
     if(g("btnDoRegister")) g("btnDoRegister").addEventListener("click", doRegister);
     if(g("btnDoLogout")) g("btnDoLogout").addEventListener("click", doLogout);
 
