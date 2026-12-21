@@ -3564,7 +3564,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     function saveAdvBase(){
       var nextCarry = Number(g("advCarriedAmt").value) || 0;
       var nextCheckNo = (g("advCheckNo").value || "").trim();
-      var enteredCheckDate = (g("advCheckDate").value || "").trim();\n      var nextCheckDate = dateToISO(enteredCheckDate);\n      if(enteredCheckDate && !nextCheckDate) return setMsg("⚠️ أدخلي تاريخ الشيك بصيغة يوم/شهر/سنة، مثل 21/12/2026.");
+      var enteredCheckDate = (g("advCheckDate").value || "").trim();
+      var nextCheckDate = dateToISO(enteredCheckDate);
+      if(enteredCheckDate && !nextCheckDate) return setMsg("⚠️ أدخلي تاريخ الشيك بصيغة يوم/شهر/سنة، مثل 21/12/2026.");
       var issued = findIssuedCashboxCheck(currentAdvanceCheckId());
       // لا نفترض أن الشيك 3996 دائماً؛ يُحسب كل مرة من سقف 4000 ناقص النقد المرحّل.
       var nextAmt = issued ? (Number(issued.amount)||0) : Math.max(0, 4000 - nextCarry);
@@ -3574,7 +3576,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       }
       meta.batchNo = Number(g("advBatchNo").value) || 1;
       meta.year = (g("advYear").value || "2026/2027").trim();
-      var enteredAdvDate = (g("advDate").value || "").trim();\n      var normalizedAdvDate = dateToISO(enteredAdvDate);\n      if(enteredAdvDate && !normalizedAdvDate) return setMsg("⚠️ أدخلي تاريخ الكشف بصيغة يوم/شهر/سنة، مثل 21/12/2026.");\n      meta.date = normalizedAdvDate || meta.date;
+      var enteredAdvDate = (g("advDate").value || "").trim();
+      var normalizedAdvDate = dateToISO(enteredAdvDate);
+      if(enteredAdvDate && !normalizedAdvDate) return setMsg("⚠️ أدخلي تاريخ الكشف بصيغة يوم/شهر/سنة، مثل 21/12/2026.");
+      meta.date = normalizedAdvDate || meta.date;
       meta.carriedAmt = Number(g("advCarriedAmt").value) || 0;
       meta.checkAmt = nextAmt;
       meta.checkNo = nextCheckNo;
