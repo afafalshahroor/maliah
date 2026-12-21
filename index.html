@@ -6107,7 +6107,14 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     var w=window.open('','_blank');
     if(!w){alert('اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي الطباعة.');return;}
     w.document.open();
-    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إغلاق السلفة والموازنة MOE-004</title>'+assets.join('')+css+'\n<style id="moe002-balance-half-width-fix">\n/* جدول الأرصدة في إذن الصرف: نصف عرض النموذج ومحاذاة إلى اليمين */\n.moe002-mid-grid{width:50% !important;margin-right:0 !important;margin-left:auto !important;justify-content:flex-end !important;box-sizing:border-box}\n.moe002-mid-grid .moe002-bal-tbl{width:100% !important;min-width:0 !important;table-layout:fixed}\n.moe002-mid-grid .moe002-bal-tbl th,.moe002-mid-grid .moe002-bal-tbl td{overflow-wrap:anywhere}\n@media print{.moe002-mid-grid{width:50% !important;margin-right:0 !important;margin-left:auto !important}.moe002-mid-grid .moe002-bal-tbl{width:100% !important;min-width:0 !important}}\n</style>\n</head><body>'+pages+'</body></html>');
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إغلاق السلفة والموازنة MOE-004</title>'+assets.join('')+css+'\n<style id="moe002-balance-half-width-fix">\n/* جدول الأرصدة في إذن الصرف: نصف عرض النموذج ومحاذاة إلى اليمين */\n.moe002-mid-grid{width:50% !important;margin-right:0 !important;margin-left:auto !important;justify-content:flex-end !important;box-sizing:border-box}\n.moe002-mid-grid .moe002-bal-tbl{width:100% !important;min-width:0 !important;table-layout:fixed}\n.moe002-mid-grid .moe002-bal-tbl th,.moe002-mid-grid .moe002-bal-tbl td{overflow-wrap:anywhere}\n@media print{.moe002-mid-grid{width:50% !important;margin-right:0 !important;margin-left:auto !important}.moe002-mid-grid .moe002-bal-tbl{width:100% !important;min-width:0 !important}}
+/* Keep identity and phone numbers left-to-right in the Arabic interface */
+#ofIdNo, #ofPhone, #principalIdSet, #ofNationalId, #moeSchoolId,
+#vendorTaxInput, #vTaxNo, #lSid, #rSid, #sidSet {
+  direction: ltr !important;
+  text-align: left !important;
+}
+\n</style>\n</head><body>'+pages+'</body></html>');
     w.document.close();
     var fired=false;
     function go(){if(fired||w.closed)return;var el=w.document.getElementById('moe004PrintFirstPage');if(!el)return;fired=true;setTimeout(function(){try{w.focus();w.print();}catch(e){alert('تعذر تشغيل الطباعة.');}},500);}
