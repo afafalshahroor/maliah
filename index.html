@@ -6488,7 +6488,19 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     button.textContent="🎙️ يستمع...";
     button.title="تحدثي الآن";
     recognition.onresult=function(event){
-      var result=event.results && event.results[0] && event.results[0][0];
+      var alternatives=event.results && event.results[0];
+      var result=alternatives && alternatives[0];
+      if(alternatives && (field.id==="ofYear" || field.id==="advYear")){
+        // افحص كل بدائل المتصفح؛ فقد يضع 2027 في البديل الثاني بدل الأول.
+        for(var ai=0;ai<alternatives.length;ai++){
+          var candidate=arabicNumberText(alternatives[ai].transcript||"");
+          var candidateDigits=normalizeDigits(candidate).replace(/[^0-9]/g,"");
+          if(candidateDigits==="2027" || candidateDigits==="2026"){
+            result=alternatives[ai];
+            break;
+          }
+        }
+      }
       if(result) setRecognizedValue(field,result.transcript);
     };
     recognition.onerror=function(event){
