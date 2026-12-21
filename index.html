@@ -566,8 +566,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <label style="margin-bottom:8px">بريد حساب Firebase التجريبي
       <input id="fbTestEmail" type="email" value="afafalshahroor@gmail.com" autocomplete="username" dir="ltr">
     </label>
-    <label style="margin-bottom:10px">كلمة مرور حساب Gmail
-      <input id="fbTestPassword" type="password" autocomplete="current-password" placeholder="أدخليها هنا داخل التطبيق فقط" dir="ltr">
+    <label style="margin-bottom:10px">كلمة مرور حساب Firebase
+      <div style="display:flex;gap:7px;align-items:stretch">
+        <input id="fbTestPassword" type="password" autocomplete="current-password" placeholder="أدخليها هنا داخل التطبيق فقط" dir="ltr" style="flex:1;min-width:0">
+        <button type="button" id="btnToggleFirebasePassword" class="btn" aria-label="إظهار كلمة المرور" aria-pressed="false" style="white-space:nowrap;padding:8px 12px;background:#64748b">إظهار</button>
+      </div>
     </label>
     <button type="button" id="btnFirebaseAuthTest" class="btn" style="width:100%;background:#1e3a5f">اختبار الاتصال والقراءة الآمنة</button>
     <button type="button" id="btnFirebaseMigrate" class="btn" style="width:100%;margin-top:8px;background:#0f766e">نقل نسخة بيانات المدرسة إلى Firebase</button>
@@ -2998,6 +3001,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("tabSignUp")) g("tabSignUp").addEventListener("click", function(){ switchAuthTab("up"); });
     if(g("btnDoLogin")) g("btnDoLogin").addEventListener("click", doLogin);
     if(g("btnFirebaseAuthTest")) g("btnFirebaseAuthTest").addEventListener("click", testFirebaseAuthOnly);
+    if(g("btnToggleFirebasePassword")) g("btnToggleFirebasePassword").addEventListener("click", function(){
+      var field = g("fbTestPassword");
+      var toggle = g("btnToggleFirebasePassword");
+      if(!field || !toggle) return;
+      var reveal = field.type === "password";
+      field.type = reveal ? "text" : "password";
+      toggle.textContent = reveal ? "إخفاء" : "إظهار";
+      toggle.setAttribute("aria-label", reveal ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+      toggle.setAttribute("aria-pressed", reveal ? "true" : "false");
+    });
     if(g("btnFirebaseMigrate")) g("btnFirebaseMigrate").addEventListener("click", migrateSchoolDataToFirebase);
     if(g("btnDoRegister")) g("btnDoRegister").addEventListener("click", doRegister);
     if(g("btnDoLogout")) g("btnDoLogout").addEventListener("click", doLogout);
