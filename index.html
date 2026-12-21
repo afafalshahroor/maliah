@@ -6331,13 +6331,13 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       return String(a.indexOf(ch)>=0?a.indexOf(ch):b.indexOf(ch));
     });
     var compact=normalized.replace(/[^0-9]/g,"");
-    if(compact.length===8 && !/[\\/.-]/.test(v)){
+    if(compact.length===8 && v.indexOf("/")===-1 && v.indexOf("-")===-1 && v.indexOf(".")===-1){
       var day=compact.slice(0,2),month=compact.slice(2,4),year=compact.slice(4);
       if(validDMY(day,month,year)) return day+"/"+month+"/"+year;
     }
-    var match=normalized.match(/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{4})$/);
-    if(match&&validDMY(match[1],match[2],match[3]))
-      return String(Number(match[1])).padStart(2,"0")+"/"+String(Number(match[2])).padStart(2,"0")+"/"+match[3];
+    var parts=normalized.replace(/-/g,"/").replace(/\\./g,"/").split("/");
+    if(parts.length===3 && parts[0].length<=2 && parts[1].length<=2 && parts[2].length===4 && validDMY(parts[0],parts[1],parts[2]))
+      return String(Number(parts[0])).padStart(2,"0")+"/"+String(Number(parts[1])).padStart(2,"0")+"/"+parts[2];
     return v;
   }
   function bind(){
@@ -6351,7 +6351,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
         var a="٠١٢٣٤٥٦٧٨٩",b="۰۱۲۳۴۵۶۷۸۹";
         return String(a.indexOf(ch)>=0?a.indexOf(ch):b.indexOf(ch));
       }).replace(/[^0-9]/g,"");
-      if(compact.length===8 && !/[\\/.-]/.test(raw)) field.value=formatReceiptDate(compact);
+      if(compact.length===8 && raw.indexOf("/")===-1 && raw.indexOf("-")===-1 && raw.indexOf(".")===-1) field.value=formatReceiptDate(compact);
     });
     field.addEventListener("blur",function(){
       field.value=formatReceiptDate(field.value);
