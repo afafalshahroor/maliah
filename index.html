@@ -4000,6 +4000,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var FIN_FIREBASE_DB = "https://accounting-a5bb0-default-rtdb.firebaseio.com";
   var FIN_SESSION_KEY = "school_fin_firebase_session_2627";
   var finSession = null, finSyncTimer = null, finSyncBusy = false, finLastLocalEdit = 0;
+  var finPendingPayload=null, finLocalDirty=false, finLastRemoteAt=0, finAutoPoll=null;
 
   function finDecodeRecord(value){
     if(value && value.format === "school-fin-json-v1" && typeof value.data === "string"){
@@ -4070,10 +4071,13 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     storeKey="school_fin_2627_"+sid; authKey=finSession.uid;
     applyPayload(payload);
     meta.sid=String(sid);
+    finLastRemoteAt=Number(payload&&payload.updatedAt)||0;
+    finLocalDirty=false;finPendingPayload=null;
     try{localStorage.setItem(storeKey,JSON.stringify(payload));}catch(e){}
     if(g("loginBox"))g("loginBox").style.display="none";
     if(g("appShell"))g("appShell").style.display="block";
     showHome();renderAll();setSyncBadge("☁️ تم تحميل أحدث سجل من السحابة",true);
+    finStartAutoSync();
   }
   doLogin = async function(){
     var sid=(g("lSid")&&g("lSid").value||"").trim()
@@ -4122,38 +4126,85 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     try{await finCloudWrite(payload);return true;}
     catch(e){setSyncBadge("⚠️ لم تكتمل المزامنة السحابية",false);console.warn(e);return false;}
   };
+  async function finDrainPendingSave(){
+    if(finSyncBusy || !finSession || !storeKey || !finPendingPayload) return;
+    finSyncBusy=true;
+    var payload=finPendingPayload;
+    finPendingPayload=null;
+    try{
+      await finCloudWrite(payload);
+      finLastRemoteAt=Math.max(finLastRemoteAt,Number(payload.updatedAt)||0);
+      var newerPending=finPendingPayload;
+      if(newerPending){
+        // هناك تعديل أحدث أثناء الرفع؛ نرفعه بعد انتهاء الطلب الحالي.
+        finLocalDirty=true;
+        finSyncBusy=false;
+        return finDrainPendingSave();
+      }
+      finLocalDirty=false;
+      try{localStorage.setItem(storeKey,JSON.stringify(payload));}catch(e){}
+      setSyncBadge("☁️ حُفظت التعديلات وتزامنت مع السحابة",true);
+    }catch(e){
+      // لا نستبدل النسخة السحابية ولا نمسح التعديل المحلي عند التعارض.
+      finPendingPayload=payload;
+      finLocalDirty=true;
+      setSyncBadge("⚠️ بقي تعديل محفوظ على هذا الجهاز ولم يُرفع: "+(e.message||"تعذر الاتصال"),false);
+      console.warn("تعذر رفع التعديل:",e);
+    }finally{
+      finSyncBusy=false;
+    }
+  }
   saveLocal = function(){
     if(!storeKey || !finSession) return;
     var payload=getPayload();
     payload.updatedAt=Date.now();
     try{localStorage.setItem(storeKey,JSON.stringify(payload));}catch(e){console.warn("تعذر الحفظ المحلي",e);}
     finLastLocalEdit=Date.now();
+    finLocalDirty=true;
+    finPendingPayload=payload;
     setSyncBadge("💾 حُفظ محلياً — جارٍ رفع التعديلات...",false);
     if(finSyncTimer)clearTimeout(finSyncTimer);
     finSyncTimer=setTimeout(function(){
-      if(finSyncBusy)return;
-      finSyncBusy=true;
-      finCloudWrite(payload).catch(function(e){setSyncBadge("⚠️ تعذرت المزامنة: "+(e.message||""),false);}).finally(function(){finSyncBusy=false;});
-    },900);
+      finSyncTimer=null;
+      finDrainPendingSave();
+    },700);
   };
+  async function finPollRemote(){
+    if(!finSession || !storeKey || !navigator.onLine || finSyncBusy || finLocalDirty || finPendingPayload) return;
+    try{
+      var result=await finCloudRead(false), remote=result.payload;
+      if(!remote || !remote.meta || String(remote.meta.sid)!==String(meta.sid)) return;
+      var remoteTime=Number(remote.updatedAt)||0;
+      if(remoteTime>finLastRemoteAt){
+        // لا نطبق نسخة بعيدة إلا إذا لم توجد تعديلات محلية غير مرفوعة.
+        applyPayload(remote);
+        finLastRemoteAt=remoteTime;
+        try{localStorage.setItem(storeKey,JSON.stringify(remote));}catch(e){}
+        renderAll();
+        setSyncBadge("🔄 تم استلام تحديث جديد من جهاز آخر",true);
+      }
+    }catch(e){console.warn("فحص التحديثات السحابية:",e);}
+  }
+  function finStartAutoSync(){
+    if(finAutoPoll)clearInterval(finAutoPoll);
+    finAutoPoll=setInterval(finPollRemote,5000);
+    window.addEventListener("focus",finPollRemote);
+    document.addEventListener("visibilitychange",function(){
+      if(!document.hidden) finPollRemote();
+    });
+  }
   async function finManualSync(){
     if(!finSession) return setMsg("سجّلي الدخول أولاً للمزامنة.");
     if(finSyncTimer){clearTimeout(finSyncTimer);finSyncTimer=null;}
     setSyncBadge("🔄 جارٍ فحص آخر نسخة سحابية...",false);
     try{
-      var localRaw=localStorage.getItem(storeKey),localPayload=localRaw?JSON.parse(localRaw):null;
+      if(finLocalDirty || finPendingPayload) throw new Error("يوجد تعديل محلي لم يكتمل رفعه؛ احتفظنا به ولم نستبدله.");
       var remote=await finLoadSchool(meta.sid);
-      var remoteTime=Number(remote.updatedAt)||0,localTime=Number(localPayload&&localPayload.updatedAt)||0;
-      if(remoteTime>=localTime){
-        applyPayload(remote);
-        localStorage.setItem(storeKey,JSON.stringify(remote));
-        renderAll();setSyncBadge("☁️ تم تحميل أحدث نسخة من السحابة",true);
-        setMsg("اكتملت المزامنة: تم تحميل أحدث بيانات محفوظة.");
-      }else{
-        await finCloudWrite(localPayload);
-        setSyncBadge("☁️ تم رفع التعديلات المحلية إلى السحابة",true);
-        setMsg("اكتملت المزامنة: تم رفع التعديلات المحلية الأحدث.");
-      }
+      applyPayload(remote);
+      finLastRemoteAt=Number(remote.updatedAt)||0;
+      localStorage.setItem(storeKey,JSON.stringify(remote));
+      renderAll();setSyncBadge("☁️ تم تحميل أحدث نسخة من السحابة",true);
+      setMsg("اكتملت المزامنة: تم تحميل أحدث بيانات محفوظة.");
     }catch(e){setSyncBadge("⚠️ تعذرت المزامنة",false);setMsg("❌ "+(e.message||"تعذر إتمام المزامنة."));}
   }
   async function finRestoreSession(){
@@ -4204,7 +4255,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("btnSyncNow")){g("btnSyncNow").onclick=finManualSync;}
     finRestoreSession();
     window.addEventListener("online",function(){
-      if(finSession && storeKey){setSyncBadge("🌐 عاد الاتصال — جارٍ فحص النسخة السحابية",false);finManualSync();}
+      if(finSession && storeKey){setSyncBadge("🌐 عاد الاتصال — جارٍ فحص النسخة السحابية",false);finPollRemote();if(finPendingPayload)finDrainPendingSave();}
     });
   }
 
