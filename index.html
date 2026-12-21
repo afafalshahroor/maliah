@@ -2868,7 +2868,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
     if(g("advBatchNo")) g("advBatchNo").value = meta.batchNo || 1;
     if(g("advYear")) g("advYear").value = meta.year || "2026/2027";
-    if(g("advDate")) g("advDate").value = dateToDMY(meta.date || "2026-11-08");
+    if(g("advDate")) g("advDate").value = dateToDMY(meta.date || "");
     if(g("advCarriedAmt")) g("advCarriedAmt").value = meta.carriedAmt;
     if(g("advCheckAmt")) g("advCheckAmt").value = meta.checkAmt;
     if(g("advCheckNo")) g("advCheckNo").value = meta.checkNo || "";
@@ -3757,8 +3757,15 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       meta.carriedAmt = carriedForward;
       meta.checkAmt = nextCheckAmount;
       meta.checkNo = ""; meta.checkDate = "";
+      // الكشف الجديد يبدأ بتاريخ ورقم شيك فارغين، مع إبقاء رقم السلفة والسنة والرصيد المرحّل المحسوب.
+      meta.date = "";
       meta.checkId = "adv_" + (meta.sid||"school") + "_" + nextBatchNo;
       expenses = [];
+      if(typeof resetExpenseForm === "function") resetExpenseForm();
+      else {
+        ["expDesc","expInvNo","expDate"].forEach(function(id){if(g(id)) g(id).value="";});
+        if(g("expAmt")) g("expAmt").value="0";
+      }
       var tdNow = curTender();
       if(tdNow){
         var vDocNow = ensureVendorDocState(tdNow, "صندوق المدرسة");
@@ -6364,15 +6371,33 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
              "۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
     return String(value||"").replace(/[٠-٩۰-۹]/g,function(ch){return map[ch]||ch;});
   }
+  function arabicNumberText(value){
+    var t=String(value||"").replace(/[،,؛]/g," ").replace(/\s+/g," ").trim();
+    t=t.replace(/ألفين\s+و?\s*ستة\s+وعشرين|الفين\s+و?\s*ستة\s+وعشرين/g,"2026")
+       .replace(/ألفين\s+و?\s*سبعة\s+وعشرين|الفين\s+و?\s*سبعة\s+وعشرين/g,"2027")
+       .replace(/ألفين\s+و?\s*خمسة\s+وعشرين|الفين\s+و?\s*خمسة\s+وعشرين/g,"2025");
+    var phrases={
+      "واحد وعشرين":"21","واحدة وعشرين":"21","اثنين وعشرين":"22","اثنان وعشرين":"22","ثلاثة وعشرين":"23","اربعة وعشرين":"24","أربعة وعشرين":"24","خمسة وعشرين":"25","ستة وعشرين":"26","سبعة وعشرين":"27","ثمانية وعشرين":"28","تسعة وعشرين":"29",
+      "واحد وثلاثين":"31","واحدة وثلاثين":"31","واحد وثلاثون":"31",
+      "احد عشر":"11","أحد عشر":"11","اثنا عشر":"12","اثني عشر":"12","ثلاثة عشر":"13","أربعة عشر":"14","اربعة عشر":"14","خمسة عشر":"15","ستة عشر":"16","سبعة عشر":"17","ثمانية عشر":"18","تسعة عشر":"19",
+      "عشرين":"20","ثلاثين":"30","ثلاثون":"30","أربعين":"40","اربعين":"40","خمسين":"50","ستين":"60","سبعين":"70","ثمانين":"80","تسعين":"90",
+      "مئة":"100","مائة":"100","مية":"100","مئتين":"200","مائتين":"200","ثلاثمئة":"300","أربعمئة":"400","اربعمئة":"400","خمسمئة":"500","خمسمائة":"500"
+    };
+    Object.keys(phrases).sort(function(a,b){return b.length-a.length;}).forEach(function(k){
+      t=t.replace(new RegExp(k,"g"),phrases[k]);
+    });
+    var words={"صفر":"0","واحد":"1","واحدة":"1","الأول":"1","اول":"1","اثنين":"2","اثنان":"2","اثنتين":"2","الثاني":"2","ثاني":"2","ثلاثة":"3","ثلاث":"3","اربعة":"4","أربعة":"4","خمسة":"5","ستة":"6","سبعة":"7","ثمانية":"8","تسعة":"9","عشرة":"10","عشر":"10","ألفين":"2000","الفين":"2000"};
+    return normalizeDigits(t.split(/\s+/).map(function(w){return words[w]||w;}).join(" "));
+  }
   function setRecognizedValue(field, value){
-    var text=String(value||"").trim();
-    if(!text)return;
-    if(field.type==="number") text=normalizeDigits(text).replace(/٫/g,".").replace(/،/g,".");
-    else if(field.id==="expDate" || field.id==="ofDate" || field.id==="advDate" || field.id==="advCheckDate"){
-      text=normalizeDigits(text).replace(/[.،/-]/g," ").trim();
-      var spoken={"واحد":"1","واحدة":"1","الأول":"1","اول":"1","اثنين":"2","اثنتين":"2","الثاني":"2","ثلاثة":"3","ثلاث":"3","اربعة":"4","أربعة":"4","خمسة":"5","ستة":"6","سبعة":"7","ثمانية":"8","تسعة":"9","عشرة":"10","عشر":"10","مية":"DAY_ONE_AFTER_TEN","مئة":"DAY_ONE_AFTER_TEN","احد عشر":"11","اثنا عشر":"12"};
-      var tokens=text.split(/\s+/).map(function(token){return spoken[token]||token;});
-      var nums=tokens.join(" ").replace(/10\s+DAY_ONE_AFTER_TEN/,"1 10").match(/\d+/g)||[];
+    var raw=String(value||"").trim();
+    if(!raw)return;
+    var isDate=field.id==="expDate" || field.id==="ofDate" || field.id==="advDate" || field.id==="advCheckDate";
+    var isNumeric=field.type==="number" || ["advBatchNo","advCheckNo","expInvNo","ofIdNo","ofPhone","ofCarNo","vendorTaxInput","ofReceiptNo"].indexOf(field.id)!==-1;
+    var text=arabicNumberText(raw);
+    if(isDate){
+      text=text.replace(/[.،/-]/g," ").replace(/\s+/g," ").trim();
+      var nums=text.match(/\d+/g)||[];
       var yi=nums.findIndex(function(n){return n.length===4;});
       if(yi>=0){
         var year=nums[yi], before=nums.slice(0,yi).filter(function(n){return Number(n)>=1&&Number(n)<=31;});
@@ -6384,12 +6409,11 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
         var parts=text.match(/^(\d{1,2})\s+(\d{1,2})\s+(\d{4})$/);
         if(parts)text=parts[1].padStart(2,"0")+"/"+parts[2].padStart(2,"0")+"/"+parts[3];
       }
-
+    }else if(isNumeric){
+      text=normalizeDigits(text).replace(/[^0-9.\-]/g,"");
     }
-    else if(field.id==="ofIdNo" || field.id==="ofPhone" || field.id==="ofCarNo" || field.id==="vendorTaxInput"){
-      text=normalizeDigits(text);
-    }
-    field.value=(field.value && field.type!=="number" ? field.value.trim()+" " : "")+text;
+    // الإدخال الصوتي يستبدل محتوى الخانة حتى لا يلتصق الرقم الجديد بالقديم.
+    field.value=text;
     field.dispatchEvent(new Event("input",{bubbles:true}));
     field.dispatchEvent(new Event("change",{bubbles:true}));
   }
