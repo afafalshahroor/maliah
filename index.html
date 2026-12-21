@@ -1520,7 +1520,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     setMsg(mode==="up"?"ضبط كلمة سر المدرسة للحساب":"تسجيل الدخول بالرقم الوطني وكلمة سر المدرسة");
   }
 
-  // اختبار Firebase Auth مستقل: لا يحفظ كلمة المرور أو الرموز ولا يقرأ/يكتب قاعدة البيانات.
+  // اختبار مصادقة Firebase ثم قراءة مسار المدرسة قراءة فقط؛ لا تُحفظ كلمة المرور أو الرموز.
   async function testFirebaseAuthOnly(){
     var sid = (g("lSid") && g("lSid").value || "26111148").trim();
     var email = (g("fbTestEmail") && g("fbTestEmail").value || "").trim().toLowerCase();
@@ -1564,7 +1564,26 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         if(result) result.textContent = "⛔ تم تسجيل الدخول، لكن الحساب لا يطابق UID المعتمد للتجربة. لم يتم ربطه بالمدرسة.";
         return;
       }
-      if(result) result.textContent = "✅ نجح اختبار Firebase Authentication. البريد: " + data.email + " | UID مطابق للحساب التجريبي. لم يتم حفظ الرمز أو نقل أي بيانات.";
+      if(result) result.textContent = "✅ نجحت المصادقة. جارٍ اختبار صلاحية القراءة الآمنة...";
+      var readUrl = "https://accounting-a5bb0-default-rtdb.firebaseio.com/school_accounts/" + encodeURIComponent(data.localId) + ".json?auth=" + encodeURIComponent(data.idToken);
+      var readResponse = await fetch(readUrl, {method:"GET", headers:{"Accept":"application/json"}});
+      var readBody = await readResponse.text();
+      if(!readResponse.ok) {
+        if(result) result.textContent = "⚠️ نجح تسجيل الدخول، لكن قراءة مسار المدرسة رُفضت من قاعدة البيانات (HTTP " + readResponse.status + "). لم يتم إجراء أي كتابة.";
+        return;
+      }
+      var remoteData = null;
+      try { remoteData = readBody ? JSON.parse(readBody) : null; } catch(parseError) {
+        if(result) result.textContent = "⚠️ نجحت المصادقة لكن تعذّر فهم استجابة قاعدة البيانات. لم يتم إجراء أي كتابة.";
+        return;
+      }
+      if(remoteData && remoteData.meta && String(remoteData.meta.sid||"") !== "26111148") {
+        if(result) result.textContent = "⛔ القراءة تمت، لكن البيانات الموجودة لا تحمل رقم المدرسة المتوقع. لم نعرضها أو نغيّرها.";
+        return;
+      }
+      if(result) result.textContent = remoteData === null
+        ? "✅ نجحت المصادقة والقراءة الآمنة. مسار UID مفتوح للحساب لكنه فارغ حالياً (null). لم تُنقل أو تُعدّل أي بيانات."
+        : "✅ نجحت المصادقة والقراءة الآمنة. توجد بيانات في مسار UID، وتم التأكد من رقم المدرسة 26111148. لم نعرض البيانات أو نغيّرها.";
     } catch(error) {
       if(result) result.textContent = "❌ تعذّر الاتصال. تحققي من الإنترنت ثم أعيدي المحاولة.";
     } finally {
