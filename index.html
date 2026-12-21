@@ -5841,7 +5841,20 @@ function highlightTabs() {
     });
     var printCss = '<style>@page{size:A4 portrait;margin:8mm}*,*:before,*:after{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}html,body{display:block!important;visibility:visible!important;margin:0!important;padding:0!important;background:#fff!important;color:#0f172a!important;width:100%!important;min-height:0!important;font-family:Tahoma,Arial,sans-serif!important;direction:rtl!important}body{font-size:12px!important;line-height:1.5!important}#officialFormPreviewPrint{display:block!important;visibility:visible!important;position:static!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;background:#fff!important;color:#0f172a!important;opacity:1!important}#officialFormPreviewPrint *{visibility:visible!important;opacity:1!important}#officialFormPreviewPrint table{display:table!important;width:100%!important;border-collapse:collapse!important;margin:8px 0!important}#officialFormPreviewPrint tr{break-inside:avoid!important;page-break-inside:avoid!important}#officialFormPreviewPrint td,#officialFormPreviewPrint th{border:1px solid #1e293b!important;padding:5px!important;color:#0f172a!important}#officialFormPreviewPrint img{display:inline-block!important;max-width:100%!important;object-fit:contain!important}</style>';
     var printWindow = window.open("", "_blank");
-    if(!printWindow){ alert("المتصفح منع نافذة الطباعة. اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي المحاولة."); return; }
+    if(!printWindow){
+      // إذا منع المتصفح النافذة المنبثقة، نطبع المعاينة الحالية مباشرة بدل تعطيل الطباعة.
+      var fallbackStyle = document.getElementById("officialFormsFallbackPrintStyle");
+      if(!fallbackStyle){
+        fallbackStyle = document.createElement("style");
+        fallbackStyle.id = "officialFormsFallbackPrintStyle";
+        fallbackStyle.textContent = "@media print{body.print-only-official>*{visibility:hidden!important}body.print-only-official #officialFormPreview,body.print-only-official #officialFormPreview *{visibility:visible!important}body.print-only-official #officialFormPreview{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:8mm!important;background:#fff!important;color:#111!important;direction:rtl!important}body.print-only-official{background:#fff!important}}";
+        document.head.appendChild(fallbackStyle);
+      }
+      document.body.classList.add("print-only-official");
+      window.print();
+      setTimeout(function(){document.body.classList.remove("print-only-official");},800);
+      return;
+    }
     var html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+currentFormName(key)+'</title>'+headAssets.join('')+printCss+'</head><body>'+clone.outerHTML+'</body></html>';
     try{
       printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
@@ -6300,6 +6313,53 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   }
   function init(){bindPrint();bindInvoiceDate();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+<script id="afafReceiptDateSeparatorFix_v1">
+(function(){
+  "use strict";
+  function validDMY(day,month,year){
+    var d=Number(day),m=Number(month),y=Number(year),dt=new Date(y,m-1,d);
+    return y>=1900&&m>=1&&m<=12&&d>=1&&dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d;
+  }
+  function formatReceiptDate(value){
+    var v=String(value||"").trim();
+    if(!v) return "";
+    var normalized=v.replace(/[٠-٩۰-۹]/g,function(ch){
+      var a="٠١٢٣٤٥٦٧٨٩",b="۰۱۲۳۴۵۶۷۸۹";
+      return String(a.indexOf(ch)>=0?a.indexOf(ch):b.indexOf(ch));
+    });
+    var compact=normalized.replace(/[^0-9]/g,"");
+    if(compact.length===8 && !/[\\/.-]/.test(v)){
+      var day=compact.slice(0,2),month=compact.slice(2,4),year=compact.slice(4);
+      if(validDMY(day,month,year)) return day+"/"+month+"/"+year;
+    }
+    var match=normalized.match(/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{4})$/);
+    if(match&&validDMY(match[1],match[2],match[3]))
+      return String(Number(match[1])).padStart(2,"0")+"/"+String(Number(match[2])).padStart(2,"0")+"/"+match[3];
+    return v;
+  }
+  function bind(){
+    var field=document.getElementById("ofDate");
+    if(!field||field.dataset.receiptDateSeparatorBound) return;
+    field.dataset.receiptDateSeparatorBound="1";
+    field.setAttribute("placeholder","يوم/شهر/سنة مثال 21/12/2026");
+    field.setAttribute("dir","ltr");
+    field.addEventListener("input",function(){
+      var raw=field.value, compact=raw.replace(/[٠-٩۰-۹]/g,function(ch){
+        var a="٠١٢٣٤٥٦٧٨٩",b="۰۱۲۳۴۵۶۷۸۹";
+        return String(a.indexOf(ch)>=0?a.indexOf(ch):b.indexOf(ch));
+      }).replace(/[^0-9]/g,"");
+      if(compact.length===8 && !/[\\/.-]/.test(raw)) field.value=formatReceiptDate(compact);
+    });
+    field.addEventListener("blur",function(){
+      field.value=formatReceiptDate(field.value);
+      field.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bind);
+  else bind();
 })();
 </script>
 
