@@ -1300,7 +1300,6 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       activeTid:activeTid,
       sigs:sigs,
       cloudUrl:cloudUrl,
-      savedForms:(window.afafSavedForms || []),
       updatedAt:Date.now()
     };
   }
@@ -1327,7 +1326,6 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(saved.activeTid) activeTid = saved.activeTid;
     if(saved.sigs) Object.assign(sigs, saved.sigs);
     if(typeof saved.cloudUrl === "string") cloudUrl = saved.cloudUrl;
-    if(Array.isArray(saved.savedForms)) window.afafSavedForms = saved.savedForms;
   }
 
   function pushCloud(payload){
@@ -1474,10 +1472,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       '</div>' +
       '</td>' +
       '</tr></table>' +
-      '
-
-
-</body></html>';
+      '</body></html>';
   }
 
   function downloadMoe004Xls(){
@@ -4174,7 +4169,6 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       finDrainPendingSave();
     },700);
   };
-  window.afafPersistSavedForms = function(){ saveLocal(); };
   async function finPollRemote(){
     if(!finSession || !storeKey || !navigator.onLine || finSyncBusy || finLocalDirty || finPendingPayload) return;
     try{
@@ -6814,162 +6808,6 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
   else init();
-})();
-</script>
-
-<script id="afafSavedFormsVault_v1">
-(function(){
-  "use strict";
-  var DOCS = window.afafSavedForms = Array.isArray(window.afafSavedForms) ? window.afafSavedForms : [];
-  var pageNames = {
-    p1:"المناقصة وجدول الأسعار",
-    p2:"قرار الإحالة وإبداء الرأي الفني",
-    p3:"أمر التوريد وإذن الصرف",
-    p4:"كشف إغلاق السلفة MOE-004",
-    p6:"النماذج الرسمية"
-  };
-  var dock, modal;
-  function activePage(){
-    for(var i=1;i<=6;i++){
-      var p=document.getElementById("p"+i);
-      if(p && p.style.display!=="none" && p.offsetParent!==null) return p;
-    }
-    return null;
-  }
-  function selectedOfficialName(){
-    var active=document.querySelector('#p6 [data-oform].active');
-    if(active) return active.textContent.trim();
-    var preview=document.getElementById("officialFormPreview");
-    return preview && preview.innerText ? preview.innerText.trim().slice(0,55) : "النموذج الرسمي";
-  }
-  function copyFormValues(source, clone){
-    var src=source.querySelectorAll("input,textarea,select");
-    var dst=clone.querySelectorAll("input,textarea,select");
-    for(var i=0;i<src.length && i<dst.length;i++){
-      var a=src[i], b=dst[i];
-      if(a.tagName==="SELECT"){
-        Array.prototype.forEach.call(b.options,function(o,j){o.selected=!!(a.options[j]&&a.options[j].selected);});
-      }else if(a.type==="checkbox" || a.type==="radio"){
-        if(a.checked)b.setAttribute("checked","checked");else b.removeAttribute("checked");
-      }else if(a.type!=="file"){
-        b.setAttribute("value",a.value);
-        if(b.tagName==="TEXTAREA")b.textContent=a.value;
-      }
-    }
-  }
-  function capture(){
-    var page=activePage();
-    if(!page) return null;
-    var key=page.id;
-    var title=pageNames[key] || "نموذج مدرسي";
-    var clone;
-    if(key==="p6"){
-      var preview=document.getElementById("officialFormPreview");
-      if(!preview || !preview.innerHTML.trim()) return null;
-      clone=preview.cloneNode(true);
-      copyFormValues(preview,clone);
-      title=selectedOfficialName();
-    }else{
-      clone=page.cloneNode(true);
-      copyFormValues(page,clone);
-      clone.style.display="block";
-      clone.style.visibility="visible";
-      clone.querySelectorAll(".np,button,[type=button],[type=submit],.afaf-voice-btn").forEach(function(n){n.remove();});
-      clone.querySelectorAll("input[type=hidden]").forEach(function(n){n.remove();});
-    }
-    clone.removeAttribute("hidden");
-    clone.style.display="block";
-    clone.style.visibility="visible";
-    return {title:title,html:clone.outerHTML,page:key,formKey:key==="p6"?(document.querySelector('#p6 [data-oform].active')||{}).getAttribute?.("data-oform")||"moe009":key};
-  }
-  function persist(){
-    try{
-      if(typeof window.afafPersistSavedForms==="function") window.afafPersistSavedForms();
-      else alert("تعذر الوصول إلى خدمة الحفظ. أعيدي تسجيل الدخول ثم حاولي.");
-    }catch(e){console.error(e);alert("تعذر حفظ النموذج حالياً.");}
-  }
-  function saveCurrent(){
-    DOCS=window.afafSavedForms=Array.isArray(window.afafSavedForms)?window.afafSavedForms:[];
-    var snap=capture();
-    if(!snap){alert("افتحي النموذج المطلوب أولاً وتأكدي أن محتواه ظاهر.");return;}
-    var d=new Date();
-    var stamp=d.toLocaleDateString("en-GB")+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-    var name=window.prompt("اكتبي اسماً واضحاً للنموذج المحفوظ:",snap.title+" — "+stamp);
-    if(name===null)return;
-    name=String(name).trim() || snap.title+" — "+stamp;
-    DOCS.push({id:"doc_"+Date.now()+"_"+Math.floor(Math.random()*100000),name:name,title:snap.title,page:snap.page,formKey:snap.formKey,html:snap.html,createdAt:Date.now()});
-    window.afafSavedForms=DOCS;
-    persist();
-    renderList();
-    alert("تم حفظ النموذج على هذا الجهاز وإرسال التحديث للمزامنة السحابية. انتظري ظهور حالة المزامنة قبل إغلاق الصفحة.");
-  }
-  function printCss(){
-    var css="";
-    document.querySelectorAll("style").forEach(function(st){css+=st.textContent+"\n";});
-    document.querySelectorAll('link[rel="stylesheet"]').forEach(function(link){css+='<link rel="stylesheet" href="'+link.href+'">';});
-    return css;
-  }
-  function openDoc(doc,doPrint){
-    if(!doc || !doc.html)return;
-    var win=window.open("","_blank");
-    if(!win){alert("اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي المحاولة.");return;}
-    var css=printCss();
-    var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(doc.name)+'</title>'+css+'<style>html,body{background:#fff!important;color:#111!important;margin:0!important;padding:8mm!important;direction:rtl!important;font-family:Tahoma,Arial,sans-serif!important}.np,button,.afaf-voice-btn{display:none!important}input,textarea,select{color:#111!important;background:#fff!important;border:0!important;box-shadow:none!important} @media print{body{padding:0!important}.pg{display:block!important;visibility:visible!important}.box{break-inside:avoid-page}}</style></head><body>'+doc.html+'</body></html>';
-    win.document.open();win.document.write(html);win.document.close();
-    if(doPrint){
-      var done=false;
-      var go=function(){if(done)return;done=true;setTimeout(function(){try{win.focus();win.print();}catch(e){}},500);};
-      win.onload=go;setTimeout(go,900);
-    }
-  }
-  function escapeHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-  function renderList(){
-    if(!modal)return;
-    var body=modal.querySelector("#afafSavedFormsList");
-    if(!body)return;
-    DOCS=window.afafSavedForms=Array.isArray(window.afafSavedForms)?window.afafSavedForms:[];
-    if(!DOCS.length){body.innerHTML='<p style="color:#64748b;text-align:center;padding:18px">لا توجد نماذج محفوظة حتى الآن.</p>';return;}
-    body.innerHTML="";
-    DOCS.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).forEach(function(doc){
-      var row=document.createElement("div");
-      row.style.cssText="display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding:10px 2px";
-      var info=document.createElement("div");
-      info.style.cssText="flex:1;min-width:180px";
-      var strong=document.createElement("strong");strong.textContent=doc.name||doc.title||"نموذج محفوظ";
-      var small=document.createElement("div");small.style.cssText="font-size:11px;color:#64748b;margin-top:3px";small.textContent=new Date(doc.createdAt||Date.now()).toLocaleString("ar");
-      info.appendChild(strong);info.appendChild(small);
-      var open=document.createElement("button");open.type="button";open.textContent="فتح";open.className="btn b2 s";open.addEventListener("click",function(){openDoc(doc,false);});
-      var print=document.createElement("button");print.type="button";print.textContent="طباعة";print.className="btn g2 s";print.addEventListener("click",function(){openDoc(doc,true);});
-      var del=document.createElement("button");del.type="button";del.textContent="حذف";del.className="btn r2 s";del.addEventListener("click",function(){if(!confirm("حذف هذا النموذج المحفوظ؟"))return;DOCS=DOCS.filter(function(x){return x.id!==doc.id;});window.afafSavedForms=DOCS;persist();renderList();});
-      row.appendChild(info);row.appendChild(open);row.appendChild(print);row.appendChild(del);body.appendChild(row);
-    });
-  }
-  function buildUI(){
-    if(document.getElementById("afafSavedFormsDock"))return;
-    dock=document.createElement("div");dock.id="afafSavedFormsDock";
-    dock.style.cssText="display:none;position:fixed;right:16px;bottom:16px;z-index:99990;gap:7px;flex-wrap:wrap;align-items:center;background:#fff;padding:9px;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 5px 22px #0f172a33";
-    var save=document.createElement("button");save.type="button";save.className="btn g2 s";save.textContent="💾 حفظ النموذج الظاهر";save.addEventListener("click",saveCurrent);
-    var list=document.createElement("button");list.type="button";list.className="btn b2 s";list.textContent="📂 النماذج المحفوظة";list.addEventListener("click",function(){modal.style.display="flex";renderList();});
-    dock.appendChild(save);dock.appendChild(list);document.body.appendChild(dock);
-    modal=document.createElement("div");modal.id="afafSavedFormsModal";
-    modal.style.cssText="display:none;position:fixed;inset:0;z-index:99999;background:#0f172a88;align-items:center;justify-content:center;padding:12px";
-    var panel=document.createElement("div");panel.style.cssText="background:#fff;width:min(760px,96vw);max-height:85vh;overflow:auto;border-radius:12px;padding:16px;direction:rtl;color:#1e293b";
-    panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0;color:#1e3a5f">📂 النماذج المحفوظة</h3><button type="button" id="afafCloseSavedForms" class="btn s">إغلاق ✕</button></div><div id="afafSavedFormsList" style="margin-top:12px"></div>';
-    modal.appendChild(panel);document.body.appendChild(modal);
-    modal.querySelector("#afafCloseSavedForms").addEventListener("click",function(){modal.style.display="none";});
-    modal.addEventListener("click",function(e){if(e.target===modal)modal.style.display="none";});
-  }
-  function refresh(){
-    if(!dock)return;
-    var page=activePage();
-    dock.style.display=page && pageNames[page.id] ? "flex":"none";
-  }
-  function init(){
-    buildUI();refresh();
-    setInterval(refresh,500);
-    window.addEventListener("focus",refresh);
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
 </body>
