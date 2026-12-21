@@ -6140,5 +6140,116 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<script id="afafVoiceInputFeature_v1">
+(function(){
+  "use strict";
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var targetIds = ["ofBeneficiary","ofIdNo","ofPhone","ofCarNo","ofWorkDesc",
+    "itemDescInput","itemSpecInput","itemQtyInput","itemUnitInput","vendorNameInput","vendorTaxInput"];
+  var activeRecognition = null;
+
+  function normalizeDigits(value){
+    var map={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9",
+             "۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
+    return String(value||"").replace(/[٠-٩۰-۹]/g,function(ch){return map[ch]||ch;});
+  }
+  function setRecognizedValue(field, value){
+    var text=String(value||"").trim();
+    if(!text)return;
+    if(field.type==="number") text=normalizeDigits(text).replace(/٫/g,".").replace(/،/g,".");
+    else if(field.id==="ofIdNo" || field.id==="ofPhone" || field.id==="ofCarNo" || field.id==="vendorTaxInput"){
+      text=normalizeDigits(text);
+    }
+    field.value=(field.value && field.type!=="number" ? field.value.trim()+" " : "")+text;
+    field.dispatchEvent(new Event("input",{bubbles:true}));
+    field.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  function startVoice(field, button){
+    if(!Recognition){
+      alert("الإدخال الصوتي غير مدعوم في هذا المتصفح. استخدمي Google Chrome أو أدخلي البيانات يدوياً.");
+      return;
+    }
+    if(activeRecognition){
+      try{activeRecognition.stop();}catch(e){}
+      activeRecognition=null;
+    }
+    var recognition=new Recognition();
+    activeRecognition=recognition;
+    recognition.lang="ar-PS";
+    recognition.continuous=false;
+    recognition.interimResults=false;
+    recognition.maxAlternatives=1;
+    button.disabled=true;
+    button.textContent="🎙️ يستمع...";
+    button.title="تحدثي الآن";
+    recognition.onresult=function(event){
+      var result=event.results && event.results[0] && event.results[0][0];
+      if(result) setRecognizedValue(field,result.transcript);
+    };
+    recognition.onerror=function(event){
+      if(event.error==="not-allowed" || event.error==="service-not-allowed"){
+        alert("لم يُسمح باستخدام الميكروفون. اسمحي للمتصفح باستخدام الميكروفون ثم حاولي مرة أخرى.");
+      }else if(event.error==="no-speech"){
+        alert("لم أسمع كلاماً. اضغطي الميكروفون وحاولي مرة ثانية.");
+      }else if(event.error!=="aborted"){
+        alert("تعذر التقاط الصوت. تأكدي من اتصال الإنترنت والميكروفون ثم حاولي مجدداً.");
+      }
+    };
+    recognition.onend=function(){
+      button.disabled=false;
+      button.textContent="🎤";
+      button.title="إدخال صوتي باللغة العربية";
+      if(activeRecognition===recognition) activeRecognition=null;
+    };
+    try{recognition.start();}catch(e){
+      button.disabled=false;button.textContent="🎤";
+      if(activeRecognition===recognition) activeRecognition=null;
+      alert("تعذر تشغيل الميكروفون. حاولي مرة أخرى.");
+    }
+  }
+  function attach(field){
+    if(!field || field.dataset.voiceBound==="1")return;
+    field.dataset.voiceBound="1";
+    var wrap=document.createElement("span");
+    wrap.className="afaf-voice-wrap";
+    wrap.style.cssText="display:flex;align-items:stretch;gap:5px;width:100%;min-width:0;box-sizing:border-box";
+    field.parentNode.insertBefore(wrap,field);
+    wrap.appendChild(field);
+    field.style.cssText+=(field.style.cssText?";":"")+"flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box";
+    var button=document.createElement("button");
+    button.type="button";
+    button.className="afaf-voice-btn";
+    button.textContent="🎤";
+    button.title="إدخال صوتي باللغة العربية";
+    button.setAttribute("aria-label","إدخال صوتي باللغة العربية");
+    button.style.cssText="flex:0 0 38px;width:38px;min-width:38px;padding:4px;border:1px solid #93c5fd;border-radius:7px;background:#eff6ff;color:#1e3a5f;cursor:pointer;font-size:17px;line-height:1.2";
+    button.addEventListener("click",function(){startVoice(field,button);});
+    wrap.appendChild(button);
+  }
+  function scan(root){
+    (root||document).querySelectorAll(targetIds.map(function(id){return "#"+id;}).join(",")).forEach(attach);
+    (root||document).querySelectorAll("#vendorPriceInputs .vp-input").forEach(attach);
+  }
+  function init(){
+    scan(document);
+    var host=document.getElementById("vendorPriceInputs");
+    if(host && window.MutationObserver){
+      new MutationObserver(function(){scan(host);}).observe(host,{childList:true,subtree:true});
+    }
+    if(window.MutationObserver){
+      new MutationObserver(function(records){
+        records.forEach(function(record){
+          record.addedNodes.forEach(function(node){
+            if(node.nodeType===1) scan(node);
+          });
+        });
+      }).observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
+  else init();
+})();
+</script>
 </body>
 </html>
