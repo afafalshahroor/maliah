@@ -569,7 +569,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <label style="margin-bottom:10px">كلمة مرور حساب Gmail
       <input id="fbTestPassword" type="password" autocomplete="current-password" placeholder="أدخليها هنا داخل التطبيق فقط" dir="ltr">
     </label>
-    <button type="button" id="btnFirebaseAuthTest" class="btn" style="width:100%;background:#1e3a5f">اختبار الاتصال والمصادقة فقط</button>
+    <button type="button" id="btnFirebaseAuthTest" class="btn" style="width:100%;background:#1e3a5f">اختبار الاتصال والقراءة الآمنة</button>
+    <button type="button" id="btnFirebaseMigrate" class="btn" style="width:100%;margin-top:8px;background:#0f766e">نقل نسخة بيانات المدرسة إلى Firebase</button>
     <div id="firebaseTestResult" role="status" aria-live="polite" style="font-size:12px;line-height:1.7;margin-top:8px;color:#334155"></div>
   </div>
 
@@ -1587,6 +1588,73 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     } catch(error) {
       if(result) result.textContent = "❌ تعذّر الاتصال. تحققي من الإنترنت ثم أعيدي المحاولة.";
     } finally {
+      if(g("fbTestPassword")) g("fbTestPassword").value = "";
+      if(button) button.disabled = false;
+    }
+  }
+
+  // نقل أولي آمن: نسخة احتياطية محلية، تحقق من المسار الفارغ، ثم كتابة UID والتحقق منها.
+  async function migrateSchoolDataToFirebase(){
+    var sid = (g("lSid") && g("lSid").value || "26111148").trim();
+    var email = (g("fbTestEmail") && g("fbTestEmail").value || "").trim().toLowerCase();
+    var password = (g("fbTestPassword") && g("fbTestPassword").value || "");
+    var result = g("firebaseTestResult");
+    var button = g("btnFirebaseMigrate");
+    if(sid !== "26111148" || email !== "afafalshahroor@gmail.com"){
+      if(result) result.textContent = "⛔ النقل التجريبي مخصص لحساب مدرسة ياسر عمرو فقط.";
+      return;
+    }
+    if(!password){ if(result) result.textContent = "أدخلي كلمة مرور حساب Firebase في الحقل أعلاه."; return; }
+    if(!confirm("سيتم أخذ نسخة احتياطية محلية ثم نقل بيانات المدرسة 26111148 إلى مسار UID التجريبي. لن تُحذف البيانات المحلية. هل تريدين المتابعة؟")) return;
+    if(button) button.disabled = true;
+    if(result) result.textContent = "⏳ جارٍ فحص البيانات المحلية والمصادقة...";
+    try{
+      var localKey = "school_fin_2627_26111148";
+      var raw = localStorage.getItem(localKey);
+      if(!raw) throw new Error("لم نعثر على سجل محلي محفوظ لهذا الرقم الوطني على هذا الجهاز. لم تتم أي كتابة.");
+      var payload = JSON.parse(raw);
+      if(!payload || !payload.meta || String(payload.meta.sid||"") !== "26111148")
+        throw new Error("رقم المدرسة داخل البيانات المحلية لا يطابق 26111148. أوقفنا النقل.");
+      if(!Array.isArray(payload.expenses) || !Array.isArray(payload.tenders))
+        throw new Error("بنية السجل المحلي غير مكتملة. أوقفنا النقل لحماية البيانات.");
+      var backupKey = "school_fin_2627_backup_before_firebase_26111148";
+      var backup = {createdAt:new Date().toISOString(), schoolId:"26111148", payload:payload};
+      localStorage.setItem(backupKey, JSON.stringify(backup));
+      var verifiedBackup = JSON.parse(localStorage.getItem(backupKey)||"null");
+      if(!verifiedBackup || !verifiedBackup.payload || verifiedBackup.payload.meta.sid !== "26111148")
+        throw new Error("تعذر التحقق من النسخة الاحتياطية المحلية. لم تتم أي كتابة سحابية.");
+      var authResponse = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyDk3YWldedpwxq0ruycNfmmRyR7e3fhyIg",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({email:email,password:password,returnSecureToken:true})
+      });
+      var authData = await authResponse.json();
+      if(!authResponse.ok) throw new Error("تعذرت مصادقة Firebase. تحققي من كلمة المرور ثم أعيدي المحاولة.");
+      if(authData.localId !== "CpMSQ6ZLjKeGaEBcf8HrrPrLTSX2") throw new Error("حساب Firebase لا يطابق UID المعتمد. أوقفنا النقل.");
+      var endpoint = "https://accounting-a5bb0-default-rtdb.firebaseio.com/school_accounts/"+encodeURIComponent(authData.localId)+".json?auth="+encodeURIComponent(authData.idToken);
+      var beforeResponse = await fetch(endpoint,{method:"GET",headers:{"Accept":"application/json"}});
+      if(!beforeResponse.ok) throw new Error("تعذرت قراءة مسار UID قبل النقل (HTTP "+beforeResponse.status+"). لم تتم الكتابة.");
+      var beforeText = await beforeResponse.text();
+      var beforeData = beforeText ? JSON.parse(beforeText) : null;
+      if(beforeData !== null) throw new Error("مسار UID لم يعد فارغاً. أوقفنا النقل منعاً لاستبدال أي بيانات موجودة.");
+      payload.meta.sid = "26111148";
+      payload.meta.sn = "ياسر عمرو الثانوية للبنات";
+      payload.updatedAt = Date.now();
+      if(result) result.textContent = "⏳ النسخة الاحتياطية جاهزة والمسار فارغ. جارٍ نقل البيانات والتحقق...";
+      var writeResponse = await fetch(endpoint,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      if(!writeResponse.ok) throw new Error("فشلت الكتابة السحابية (HTTP "+writeResponse.status+"). النسخة المحلية والاحتياطية ما زالت محفوظة.");
+      var verifyResponse = await fetch(endpoint,{method:"GET",headers:{"Accept":"application/json"}});
+      if(!verifyResponse.ok) throw new Error("تم إرسال البيانات لكن تعذر التحقق من النسخة السحابية. احتفظي بالنسخة المحلية ولا تعيدي النقل الآن.");
+      var verifyData = await verifyResponse.json();
+      if(!verifyData || !verifyData.meta || String(verifyData.meta.sid||"") !== "26111148" ||
+         Number(verifyData.updatedAt) !== Number(payload.updatedAt) ||
+         !Array.isArray(verifyData.expenses) || verifyData.expenses.length !== payload.expenses.length ||
+         !Array.isArray(verifyData.tenders) || verifyData.tenders.length !== payload.tenders.length)
+        throw new Error("التحقق بعد النقل لم يطابق السجل المحلي بالكامل. لم نحذف النسخة المحلية أو الاحتياطية؛ يلزم فحص يدوي.");
+      setSyncBadge("☁️ تم نقل النسخة والتحقق منها", true);
+      if(result) result.textContent = "✅ تم نقل بيانات المدرسة والتحقق من رقمها وعدد السجلات الأساسية. النسخة المحلية والاحتياطية محفوظتان على هذا الجهاز.";
+    }catch(error){
+      if(result) result.textContent = "⚠️ "+(error && error.message ? error.message : "تعذر إتمام النقل بأمان.");
+    }finally{
       if(g("fbTestPassword")) g("fbTestPassword").value = "";
       if(button) button.disabled = false;
     }
@@ -2926,6 +2994,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("tabSignUp")) g("tabSignUp").addEventListener("click", function(){ switchAuthTab("up"); });
     if(g("btnDoLogin")) g("btnDoLogin").addEventListener("click", doLogin);
     if(g("btnFirebaseAuthTest")) g("btnFirebaseAuthTest").addEventListener("click", testFirebaseAuthOnly);
+    if(g("btnFirebaseMigrate")) g("btnFirebaseMigrate").addEventListener("click", migrateSchoolDataToFirebase);
     if(g("btnDoRegister")) g("btnDoRegister").addEventListener("click", doRegister);
     if(g("btnDoLogout")) g("btnDoLogout").addEventListener("click", doLogout);
 
