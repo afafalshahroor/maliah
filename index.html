@@ -4780,8 +4780,9 @@ document.addEventListener("click", function (e) {
     st.id = "persistentIdStatus";
     st.style.cssText = "font-size:12px;font-weight:bold;color:#0f766e;";
 
-    bar.appendChild(btn);
-    bar.appendChild(st);
+    // إزالة إدخال الصور والكاميرا القديمة مع الإبقاء على زر الطباعة المجمعة.
+    if(camInput && camInput.parentNode) camInput.parentNode.removeChild(camInput);
+    camInput = null;
     var togetherBtn = document.createElement("button");
     togetherBtn.type = "button";
     togetherBtn.id = "btnPrintClaimCompletionTogether";
@@ -5129,6 +5130,16 @@ function highlightTabs() {
   // واجهة موحدة للطباعة: تعيد بناء النموذج المختار قبل نسخه إلى صفحة الطباعة.
   window.renderOfficialForm = function(key){
     if(key === "moe009" || key === "claim" || key === "completion") currentDoc = key;
+    window.activeOfficialForm = currentDoc;
+    document.querySelectorAll('#p6 [data-oform], #p6 .forms-subtabs button').forEach(function(btn){
+      var btnKey = btn.getAttribute("data-oform");
+      if(!btnKey){
+        if(btn.id === "ofTabMoe009") btnKey = "moe009";
+        else if(btn.id === "ofTabClaim") btnKey = "claim";
+        else if(btn.id === "ofTabCompletion") btnKey = "completion";
+      }
+      btn.classList.toggle("active", btnKey === currentDoc);
+    });
     renderDoc();
   };
 
@@ -5456,14 +5467,10 @@ function highlightTabs() {
     st.id = "persistentIdStatus";
     st.style.cssText = "font-size:12px;font-weight:bold;color:#0f766e;";
 
-    bar.appendChild(btn);
-    bar.appendChild(st);
-
-    if (preview && preview.parentElement) {
-      preview.parentElement.insertBefore(bar, preview);
-    } else {
-      host.appendChild(bar);
-    }
+    // تعطيل وحدة المسح بالكاميرا القديمة بالكامل.
+    if(camInput && camInput.parentNode) camInput.parentNode.removeChild(camInput);
+    camInput = null;
+    return;
   }
 
   function processIdFile(file) {
@@ -5544,7 +5551,7 @@ function highlightTabs() {
     ensurePrintStyles();
     mountPersistentIdCamera();
     highlightTabs();
-    replaceEmblemsAcrossSections();
+    if(typeof replaceEmblemsAcrossSections === "function") replaceEmblemsAcrossSections();
 
     var preview = el("officialFormPreview");
     if (!preview) return;
@@ -5880,12 +5887,21 @@ function highlightTabs() {
 
   function openOfficialPrint(mode){
     var key = selectedFormKey();
-    // إعادة إنشاء المحتوى وفق التبويب الحالي قبل التحقق والطباعة؛
-    // يمنع الاعتماد على معاينة قديمة أو فارغة بسبب اختلاف وحدات النماذج.
-    if(typeof window.renderOfficialForm === "function") window.renderOfficialForm(key);
+    if(typeof window.renderOfficialForm !== "function"){
+      alert("تعذر تحميل وحدة إنشاء النماذج الرسمية. أعيدي تحديث الصفحة.");
+      return;
+    }
+    try{
+      window.renderOfficialForm(key);
+    }catch(renderError){
+      console.error("Official form render failed:", renderError);
+      alert("حدث خطأ أثناء إنشاء معاينة النموذج. أعيدي تحديث الصفحة، وإذا تكرر أرسلي لي صورة رسالة الخطأ.");
+      return;
+    }
     var source = document.getElementById("officialFormPreview");
-    if(!source || !source.innerHTML || source.innerText.trim().length < 10){
-      alert("معاينة النموذج فارغة. افتحي النموذج المطلوب حتى يظهر محتواه ثم أعيدي الطباعة.");
+    var previewText = source ? (source.innerText || source.textContent || "").trim() : "";
+    if(!source || !source.innerHTML || previewText.length < 10){
+      alert("لم يتم إنشاء محتوى النموذج المختار. اختاري التبويب مرة أخرى ثم أعيدي الطباعة.");
       return;
     }
     var clone = source.cloneNode(true);
