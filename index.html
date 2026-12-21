@@ -1054,6 +1054,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <div class="tbar">
         <h3 style="margin:0;color:#1e3a5f">📑 النماذج الرسمية: إيصال دفع (MOE-009) • مطالبة مالية • شهادة حسن تنفيذ / إنجاز</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" id="btnSaveOfficialRecord" class="btn g2 s">💾 حفظ النموذج</button>
           <button type="button" id="btnPrintOfficialForm" class="btn b2 s">🖨️ طباعة النموذج الحالي</button>
           <button type="button" id="btnExportOfficialPdf" class="btn s" title="يفتح نافذة الطباعة؛ اختاري حفظ كملف PDF" style="background:#0f766e;color:#fff">📄 تصدير النموذج PDF</button>
           <button type="button" id="btnResetOfficialForm" class="btn s" style="background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1">🔄 مسح الحقول</button>
@@ -1090,6 +1091,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         <button type="button" data-oform="completion" id="ofTabCompletion">3. شهادة حسن تنفيذ / إنجاز</button>
       </div>
       <div id="officialFormPreview"></div>
+    </div>
+    <div class="box" style="margin-top:12px">
+      <h3 style="margin:0 0 10px;color:#1e3a5f">📚 النماذج المحفوظة — متاحة على جميع أجهزة المدرسة</h3>
+      <div id="schoolOfficialSavedFormsList"><div style="color:#64748b">لا توجد نماذج محفوظة بعد.</div></div>
     </div>
   </div>
 
@@ -1299,6 +1304,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       tenders:tenders,
       activeTid:activeTid,
       sigs:sigs,
+      officialForms: (window.schoolOfficialSavedForms || []),
       cloudUrl:cloudUrl,
       updatedAt:Date.now()
     };
@@ -1325,6 +1331,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     migrateLegacyCurrentCashboxVoucher();
     if(saved.activeTid) activeTid = saved.activeTid;
     if(saved.sigs) Object.assign(sigs, saved.sigs);
+    if(Array.isArray(saved.officialForms)){
+      window.schoolOfficialSavedForms = saved.officialForms;
+      if(typeof window.renderSchoolOfficialSavedForms === "function") window.renderSchoolOfficialSavedForms();
+    }
     if(typeof saved.cloudUrl === "string") cloudUrl = saved.cloudUrl;
   }
 
@@ -1472,7 +1482,62 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       '</div>' +
       '</td>' +
       '</tr></table>' +
-      '</body></html>';
+      '<script>
+(function(){
+  var ids=["ofYear","ofDate","ofReceiptNo","ofSchool","ofNationalId","ofPrincipal","ofAmount","ofBeneficiary","ofIdNo","ofPhone","ofCarNo","ofWorkDesc","ofMem1","ofMem2","ofMem3","ofMem4"];
+  window.schoolOfficialSavedForms=Array.isArray(window.schoolOfficialSavedForms)?window.schoolOfficialSavedForms:[];
+  function fieldValues(){
+    var out={}; ids.forEach(function(id){var el=document.getElementById(id);if(el)out[id]=el.value;}); return out;
+  }
+  function safeText(v){return String(v==null?"":v);}
+  window.renderSchoolOfficialSavedForms=function(){
+    var host=document.getElementById("schoolOfficialSavedFormsList"); if(!host)return;
+    var records=window.schoolOfficialSavedForms||[];
+    if(!records.length){host.innerHTML='<div style="color:#64748b">لا توجد نماذج محفوظة بعد.</div>';return;}
+    host.innerHTML="";
+    records.slice().sort(function(a,b){return Number(b.savedAt||0)-Number(a.savedAt||0);}).forEach(function(rec){
+      var row=document.createElement("div");
+      row.style.cssText="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px;border:1px solid #dbe3ed;border-radius:9px;margin:7px 0;background:#fff";
+      var info=document.createElement("div");info.style.cssText="min-width:180px;flex:1";
+      var strong=document.createElement("strong");strong.textContent=rec.title||"نموذج محفوظ";info.appendChild(strong);
+      var small=document.createElement("div");small.style.cssText="font-size:12px;color:#64748b;margin-top:3px";small.textContent=[rec.fields&&rec.fields.ofDate,rec.fields&&rec.fields.ofBeneficiary,rec.fields&&rec.fields.ofReceiptNo?"رقم "+rec.fields.ofReceiptNo:""].filter(Boolean).join(" • ");info.appendChild(small);
+      var open=document.createElement("button");open.type="button";open.className="btn s";open.textContent="فتح النموذج";open.addEventListener("click",function(){window.openSchoolOfficialRecord(rec.id);});
+      var print=document.createElement("button");print.type="button";print.className="btn b2 s";print.textContent="طباعة";print.addEventListener("click",function(){window.openSchoolOfficialRecord(rec.id);setTimeout(function(){if(typeof window.triggerOfficialFormPrint==="function")window.triggerOfficialFormPrint();else window.print();},150);});
+      row.appendChild(info);row.appendChild(open);row.appendChild(print);host.appendChild(row);
+    });
+  };
+  window.openSchoolOfficialRecord=function(id){
+    var rec=(window.schoolOfficialSavedForms||[]).find(function(x){return x.id===id;});if(!rec)return;
+    Object.keys(rec.fields||{}).forEach(function(key){var el=document.getElementById(key);if(el)el.value=rec.fields[key];});
+    window.activeOfficialForm=rec.formType||"moe009";
+    if(typeof activeOfficialForm!=="undefined") activeOfficialForm=window.activeOfficialForm;
+    var tab=document.querySelector('[data-oform="'+window.activeOfficialForm+'"]');
+    if(tab)tab.click();
+    if(typeof window.renderOfficialForm==="function")window.renderOfficialForm();
+    if(typeof window.saveOfficialFormsData==="function")window.saveOfficialFormsData();
+    var panel=document.getElementById("officialFormPreview");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  function saveRecord(){
+    var fields=fieldValues();
+    var type=window.activeOfficialForm||"moe009";
+    var labels={moe009:"إيصال دفع",claim:"مطالبة مالية",completion:"شهادة حسن تنفيذ / إنجاز"};
+    var title=(labels[type]||"نموذج رسمي")+" — "+(fields.ofBeneficiary||"بدون اسم")+" — "+(fields.ofReceiptNo?"رقم "+fields.ofReceiptNo:"");
+    var id="of_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
+    window.schoolOfficialSavedForms.push({id:id,formType:type,title:title,fields:fields,savedAt:Date.now()});
+    if(typeof window.saveLocal==="function")window.saveLocal();
+    try{localStorage.setItem("official_forms_saved_data_v1",JSON.stringify({activeForm:type,fields:fields}));}catch(e){}
+    window.renderSchoolOfficialSavedForms();
+    var msg=document.getElementById("msgBar");if(msg)msg.textContent="💾 تم حفظ النموذج ضمن سجل النماذج؛ جارٍ مزامنته مع السحابة.";
+  }
+  function init(){
+    var btn=document.getElementById("btnSaveOfficialRecord");
+    if(btn&&!btn.dataset.savedBound){btn.dataset.savedBound="1";btn.addEventListener("click",saveRecord);}
+    window.renderSchoolOfficialSavedForms();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+</body></html>';
   }
 
   function downloadMoe004Xls(){
