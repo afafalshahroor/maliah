@@ -1547,6 +1547,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     }catch(e){console.error(e);alert("تعذر حفظ النموذج حالياً.");}
   }
   function saveCurrent(){
+    DOCS=window.afafSavedForms=Array.isArray(window.afafSavedForms)?window.afafSavedForms:[];
     var snap=capture();
     if(!snap){alert("افتحي النموذج المطلوب أولاً وتأكدي أن محتواه ظاهر.");return;}
     var d=new Date();
