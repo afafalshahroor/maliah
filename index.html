@@ -674,6 +674,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         <label>بند الموازنة<select id="tBudgetCat"></select></label>
         <label>رقم الصادر<input id="tOutNo" placeholder="210/2026"></label>
       </div>
+      <div class="g" style="margin-top:10px">
+        <label style="grid-column:1/-1">نص إعلان المناقصة (قابل للتعديل)<textarea id="tInvitationText" rows="4" placeholder="اكتبي هنا نص الإعلان ووصف الأصناف والمواصفات التي تريدين إعلانها..."></textarea><small style="color:#64748b">يمكنك كتابة الأصناف ومواصفاتها داخل الإعلان بالطريقة التي تريدينها، وسيظهر النص كما تكتبينه عند الطباعة.</small></label>
+        <label>تاريخ الإعلان<input id="tInvitationDate" type="date" lang="en-GB" dir="ltr"></label>
+        <label>آخر موعد لتقديم الأسعار<input id="tInvitationDueDate" type="date" lang="en-GB" dir="ltr"></label>
+      </div>
       <div style="margin-top:10px">
         <button type="button" id="btnSaveTenderMeta" class="btn s">💾 حفظ بيانات المناقصة</button>
       </div>
@@ -1966,6 +1971,13 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("tDate")) g("tDate").value = td.date || "";
     if(g("tBudgetCat")) g("tBudgetCat").value = td.budgetCat || CATS[0];
     if(g("tOutNo")) g("tOutNo").value = td.outNo || "";
+    if(g("tInvitationText")) g("tInvitationText").value = td.invitationText || "";
+    if(g("tInvitationDate")) g("tInvitationDate").value = td.invitationDate || td.date || "";
+    if(g("tInvitationDueDate")) {
+      var invDue = td.invitationDueDate;
+      if(!invDue){ var invBase=new Date(((td.invitationDate||td.date||new Date().toISOString().slice(0,10))+'T12:00:00')); invBase.setDate(invBase.getDate()+10); invDue=invBase.getFullYear()+'-'+String(invBase.getMonth()+1).padStart(2,'0')+'-'+String(invBase.getDate()).padStart(2,'0'); }
+      g("tInvitationDueDate").value = invDue;
+    }
 
     var vBar = g("vendorsListBar");
     if(vBar){
@@ -3123,6 +3135,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       td.date = g("tDate").value || td.date;
       td.budgetCat = g("tBudgetCat").value || CATS[0];
       td.outNo = (g("tOutNo").value || "").trim();
+      td.invitationText = (g("tInvitationText").value || "");
+      td.invitationDate = g("tInvitationDate").value || td.date || "";
+      td.invitationDueDate = g("tInvitationDueDate").value || "";
       saveLocal();
       renderAll();
       setMsg("💾 تم حفظ بيانات المناقصة");
@@ -4287,12 +4302,15 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   window.getTenderInvitationPrintRoot = function(){
     var td=curTender();
     var root=document.createElement('div');
-    var dateStr=td.date || new Date().toISOString().slice(0,10);
+    var dateStr=td.invitationDate || td.date || new Date().toISOString().slice(0,10);
     var d=new Date(dateStr+'T12:00:00');
     if(isNaN(d.getTime())) d=new Date();
-    var due=new Date(d.getTime()); due.setDate(due.getDate()+10);
+    var due;
+    if(td.invitationDueDate){ due=new Date(td.invitationDueDate+'T12:00:00'); if(isNaN(due.getTime())) due=new Date(d.getTime()); }
+    else { due=new Date(d.getTime()); due.setDate(due.getDate()+10); }
     function dmy(x){return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear();}
     var title=td.title || 'شراء الأصناف التالية عن طريق المناقصة';
+    var invitationText=(td.invitationText||'').trim() || ('تعلن اللجنة المالية في مدرسة: '+(meta.sn||'..........................')+' عن شراء الأصناف التالية عن طريق المناقصة، نرجو من حضرتكم تعبئة الأسعار المطلوبة وإعادتها قبل تاريخ: '+dmy(due)+'.');
     var rows=(td.items||[]).map(function(it,i){
       return '<tr><td>'+(i+1)+'</td><td>'+esc(it.desc||'')+'</td><td>'+esc(it.spec||'')+'</td><td>'+esc(it.qty||'')+'</td><td>'+esc(it.unit||'')+'</td><td style="height:30px"></td><td></td></tr>';
     }).join('');
@@ -4300,7 +4318,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     root.innerHTML='<div class="tender-invitation-sheet" style="direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#111;width:100%;padding:4px">'+
       header+
       '<div style="text-align:center;font-weight:bold;font-size:19px;margin:10px 0 8px">مناقصة رقم ( '+esc(td.tenderNo||'........')+' )</div>'+
-      '<div style="font-size:15px;line-height:2;text-align:right;margin:8px 2px 12px">تعلن اللجنة المالية في مدرسة: <b>'+esc(meta.sn||'..........................')+'</b> عن شراء الأصناف التالية عن طريق المناقصة، نرجو من حضرتكم تعبئة الأسعار المطلوبة وإعادتها قبل تاريخ: <b>'+dmy(due)+'</b>.</div>'+
+      '<div style="font-size:15px;line-height:2;text-align:right;margin:8px 2px 12px;white-space:pre-wrap">'+esc(invitationText)+'</div>'+
       '<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px"><thead><tr style="background:#e5e7eb"><th style="width:5%">الرقم</th><th style="width:21%">الصنف</th><th style="width:27%">المواصفات</th><th style="width:10%">العدد</th><th style="width:10%">الوحدة</th><th style="width:13%">السعر</th><th style="width:14%">الثمن</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" style="height:45px">لا توجد أصناف مضافة لهذه المناقصة.</td></tr>')+'</tbody></table>'+
       '<div style="border:1.5px solid #111;margin-top:12px;padding:9px 11px;font-size:13px;line-height:2">'+
       '<div style="font-weight:bold;text-align:center;margin-bottom:5px">أتعهد بالتقيد بالأسعار المذكورة أعلاه</div>'+
