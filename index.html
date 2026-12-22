@@ -694,6 +694,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <div class="box">
       <h3 style="margin:0 0 10px;color:#1e3a5f">📝 إضافة بنود المناقصة وإدخال أسعار المحلات</h3>
       <div class="np" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px 12px;margin-bottom:10px;color:#1e40af;font-size:13px">لإنشاء بند جديد: اكتبي وصف الصنف والكمية والوحدة، ثم اضغطي «إضافة صنف جديد وأسعاره». بعد ذلك أدخلي أسعار كل محل واضغطي «حفظ أسعار هذا الصنف». يمكنك إضافة أي عدد من البنود لكل مناقصة.</div>
+      <div class="np" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 12px;margin-bottom:10px;color:#166534;font-size:13px">↕️ لترتيب الأصناف كما تريدين، استخدمي السهمين ⬆️ و⬇️ في عمود «الترتيب». سيظهر الترتيب نفسه في قرار الإحالة والتصدير والطباعة، دون تغيير أسعار أو قواعد الترسية.</div>
       <div class="g np" style="margin-bottom:12px">
         <label>اختر الصنف من القائمة المنسدلة
           <select id="itemDropdownSelect"></select>
@@ -2022,7 +2023,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       var vCount1 = td.vendors.length || 1;
       var hHtml = '<tr><th rowspan="2">#</th><th rowspan="2">الصنف</th><th rowspan="2">المواصفات</th><th rowspan="2">العدد المطلوب</th><th rowspan="2">الوحدة</th>' +
         '<th colspan="' + vCount1 + '">المحلات التجارية المشاركة</th>' +
-        '<th rowspan="2">أقل سعر</th><th rowspan="2">يرسو على (المكتبة / المحل)</th><th rowspan="2">السعر النهائي للصنف</th><th rowspan="2" class="np">تحديد / حذف</th></tr><tr>';
+        '<th rowspan="2">أقل سعر</th><th rowspan="2">يرسو على (المكتبة / المحل)</th><th rowspan="2">السعر النهائي للصنف</th><th rowspan="2" class="np">الترتيب / تحديد / حذف</th></tr><tr>';
       if(td.vendors.length){
         td.vendors.forEach(function(v){
           hHtml += '<th><b>'+esc(v.name)+'</b><br><span style="font-weight:normal;font-size:10.5px">سعر الوحدة (الإجمالي)</span></th>';
@@ -2063,7 +2064,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         cells += '<td><b>'+(win.unitPrice!==null ? f2(win.unitPrice) : "-")+'</b></td>';
         cells += '<td>'+(win.winner ? '<span style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:6px;font-weight:bold">🏆 '+esc(win.winner)+'</span>' : '<span style="color:#64748b">لم يُحدَّد بعد</span>')+'</td>';
         cells += '<td><b>'+(win.winner ? f2(finalItemPrice) : "-")+'</b></td>';
-        cells += '<td class="np" style="white-space:nowrap"><button type="button" class="btn b2 s" data-pick-item="'+rIdx+'">✏️ تعبئة</button> <button type="button" class="btn r2 s" data-del-item="'+rIdx+'">🗑️</button></td>';
+        cells += '<td class="np" style="white-space:nowrap"><button type="button" class="btn s" title="تقديم الصنف" data-move-item="'+rIdx+'" data-dir="-1" '+(rIdx===0?'disabled':'')+'>⬆️</button> <button type="button" class="btn s" title="تأخير الصنف" data-move-item="'+rIdx+'" data-dir="1" '+(rIdx===td.items.length-1?'disabled':'')+'>⬇️</button> <button type="button" class="btn b2 s" data-pick-item="'+rIdx+'">✏️ تعبئة</button> <button type="button" class="btn r2 s" data-del-item="'+rIdx+'">🗑️</button></td>';
         return '<tr'+rowHighlight+'>'+cells+'</tr>';
       }).join("");
 
@@ -3236,6 +3237,24 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     });
 
     if(g("tenderMatrixBody")) g("tenderMatrixBody").addEventListener("click", function(e){
+      var moveBtn = e.target.closest("[data-move-item]");
+      if(moveBtn){
+        var from = Number(moveBtn.getAttribute("data-move-item"));
+        var dir = Number(moveBtn.getAttribute("data-dir"));
+        var tdMove = curTender();
+        var to = from + dir;
+        if(from >= 0 && to >= 0 && to < tdMove.items.length){
+          var moved = tdMove.items.splice(from, 1)[0];
+          tdMove.items.splice(to, 0, moved);
+          if(selItemIdx === from) selItemIdx = to;
+          else if(from < selItemIdx && to >= selItemIdx) selItemIdx--;
+          else if(from > selItemIdx && to <= selItemIdx) selItemIdx++;
+          saveLocal();
+          renderAll();
+          setMsg("↕️ تم تغيير ترتيب الصنف وحفظ الترتيب الجديد في هذه المناقصة.");
+        }
+        return;
+      }
       var pickBtn = e.target.closest("[data-pick-item]");
       if(pickBtn){
         selItemIdx = Number(pickBtn.getAttribute("data-pick-item")) || 0;
