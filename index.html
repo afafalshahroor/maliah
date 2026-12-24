@@ -562,12 +562,12 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
   <div class="auth-tabs">
     <button type="button" id="tabSignIn" class="active">تسجيل الدخول</button>
-    <button type="button" id="tabSignUp" style="display:none" disabled>التسجيل مغلق خلال فترة التجربة</button>
+    <button type="button" id="tabSignUp">إنشاء حساب مدرسة</button>
   </div>
 
   <div id="signInForm">
     <label style="margin-bottom:10px">الرقم الوطني للمدرسة (School ID)
-      <input id="lSid" inputmode="numeric" value="26111148" autocomplete="off">
+      <input id="lSid" inputmode="numeric" value="" autocomplete="off" placeholder="أدخلي الرقم الوطني للمدرسة">
     </label>
     <label style="margin-bottom:10px">البريد الإلكتروني المرتبط بحساب المدرسة
       <input id="lEmail" type="email" autocomplete="username" placeholder="أدخلي البريد الإلكتروني" dir="ltr">
@@ -582,7 +582,25 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
   <div id="firebaseTestBox" style="display:none" aria-hidden="true"></div>
 
-  <div id="signUpForm" style="display:none" aria-hidden="true"></div>
+  <div id="signUpForm" style="display:none">
+    <label style="margin-bottom:10px">الرقم الوطني للمدرسة
+      <input id="rSid" inputmode="numeric" autocomplete="off" placeholder="الرقم الوطني للمدرسة">
+    </label>
+    <label style="margin-bottom:10px">اسم المدرسة
+      <input id="rSchoolName" autocomplete="organization" placeholder="اسم المدرسة كما يظهر في النماذج">
+    </label>
+    <label style="margin-bottom:10px">بريد Gmail الخاص بالمدرسة
+      <input id="rEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com">
+    </label>
+    <label style="margin-bottom:10px">كلمة مرور الحساب
+      <input id="rPw" type="password" autocomplete="new-password" placeholder="ستة أحرف على الأقل">
+    </label>
+    <label style="margin-bottom:14px">تأكيد كلمة المرور
+      <input id="rConfirmPw" type="password" autocomplete="new-password" placeholder="أعيدي كتابة كلمة المرور">
+    </label>
+    <button type="button" id="btnDoRegister" class="btn" style="width:100%">إنشاء حساب المدرسة</button>
+    <p style="font-size:12px;color:#64748b;line-height:1.7;margin:10px 0 0">لا نرسل رسالة تأكيد. استخدمي بريداً تستطيع المدرسة الوصول إليه لاستعادة كلمة المرور لاحقاً.</p>
+  </div>
 
   <div class="prep-credit">إعداد: عفاف الشحرور</div>
 </div>
@@ -1220,6 +1238,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   function clearCredentialInputs(){
     if(g("lPw")) g("lPw").value = "";
     if(g("rPw")) g("rPw").value = "";
+    if(g("rConfirmPw")) g("rConfirmPw").value = "";
   }
 
   function simpleHash(str){
@@ -4118,6 +4137,51 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     setSyncBadge("☁️ محفوظ ومتزامن سحابياً",true);
     return true;
   }
+  function finSchoolLocalKey(sid,uid){
+    return uid === "CpMSQ6ZLjKeGaEBcf8HrrPrLTSX2"
+      ? "school_fin_2627_" + String(sid)
+      : "school_fin_2627_uid_" + String(uid);
+  }
+  function finOfficialSchoolKey(sid,uid){
+    return uid === "CpMSQ6ZLjKeGaEBcf8HrrPrLTSX2"
+      ? String(sid)
+      : String(sid) + "_" + String(uid);
+  }
+  function finResetSchoolState(){
+    meta = {
+      sid:"", sn:"", dirAr:"", email:"", principalId:"",
+      year:"2026/2027", date:new Date().toISOString().slice(0,10),
+      checkAmt:0, carriedAmt:0, checkNo:"", checkDate:"",
+      batchNo:1, nextInvNo:1
+    };
+    expenses=[]; editingExpIdx=-1; closedAdvances=[]; cashboxChecks=[];
+    revenues=Object.keys(DEF_REV).reduce(function(o,k){o[k]=0;return o;},{});
+    deductions=Object.keys(DEF_DED).reduce(function(o,k){o[k]=0;return o;});
+    budgets={}; CATS=DEFAULT_BUDGET_CATS.slice();
+    tenders=[]; activeTid=""; selVendor=""; selItemIdx=0;
+    sigs={m1:"",m2:"",spec:"",prin:""};
+    cloudUrl="";
+    window.officialFormsRecords=[];
+  }
+  function finCreateBlankSchoolPayload(sid,schoolName,email){
+    var firstTender=blankTender(2);
+    var zeroRevenues=Object.keys(DEF_REV).reduce(function(o,k){o[k]=0;return o;},{});
+    var zeroDeductions=Object.keys(DEF_DED).reduce(function(o,k){o[k]=0;return o;});
+    return {
+      meta:{
+        sid:String(sid), sn:String(schoolName), dirAr:"", email:String(email),
+        principalId:"", year:"2026/2027", date:new Date().toISOString().slice(0,10),
+        checkAmt:0, carriedAmt:0, checkNo:"", checkDate:"",
+        batchNo:1, nextInvNo:1
+      },
+      expenses:[], closedAdvances:[], cashboxChecks:[],
+      revenues:zeroRevenues, deductions:zeroDeductions, budgets:{},
+      budgetCats:DEFAULT_BUDGET_CATS.slice(),
+      tenders:[firstTender], activeTid:firstTender.id,
+      sigs:{m1:"",m2:"",spec:"",prin:""},
+      cloudUrl:"", officialFormsRecords:[], updatedAt:Date.now()
+    };
+  }
   async function finLoadSchool(sid){
     var result=await finCloudRead(false);
     var remote=result.payload;
@@ -4127,9 +4191,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     return remote;
   }
   function finOpenPayload(sid,payload){
-    storeKey="school_fin_2627_"+sid; authKey=finSession.uid;
-    meta.sid=String(sid);
-    window.currentOfficialSchoolSid=String(sid);
+    storeKey=finSchoolLocalKey(sid,finSession.uid); authKey=finSession.uid;
+    finResetSchoolState();
+    window.currentOfficialSchoolSid=finOfficialSchoolKey(sid,finSession.uid);
     applyPayload(payload);
     finLastRemoteAt=Number(payload&&payload.updatedAt)||0;
     finLocalDirty=false;finPendingPayload=null;
@@ -4146,7 +4210,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       .replace(/[\\s\\-]/g,"");
     var email=(g("lEmail")&&g("lEmail").value||"").trim().toLowerCase();
     var password=(g("lPw")&&g("lPw").value||"");
-    if(sid !== "26111148") return setMsg("الرقم الوطني غير مطابق لرقم مدرسة ياسر عمرو الثانوية للبنات. تأكدي من إدخال 26111148.");
+    if(!/^\d{5,15}$/.test(sid)) return setMsg("أدخلي الرقم الوطني للمدرسة بالأرقام فقط.");
     if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg("أدخلي البريد الإلكتروني المرتبط بحساب المدرسة.");
     if(!password) return setMsg("أدخلي كلمة مرور حساب المدرسة.");
     var btn=g("btnDoLogin");if(btn)btn.disabled=true;
@@ -4165,7 +4229,44 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       setMsg("❌ "+(e.message||"تعذر تسجيل الدخول. تحققي من البريد وكلمة المرور والاتصال."));
     }finally{if(btn)btn.disabled=false;}
   };
-  doRegister = function(){setMsg("التسجيل مغلق خلال فترة التجربة. يتم تفعيل الحسابات الجديدة بعد اعتماد آلية التسجيل الآمن.");};
+  doRegister = async function(){
+    var sid=(g("rSid")&&g("rSid").value||"").trim()
+      .replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));})
+      .replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));})
+      .replace(/[\s\-]/g,"");
+    var schoolName=(g("rSchoolName")&&g("rSchoolName").value||"").trim();
+    var email=(g("rEmail")&&g("rEmail").value||"").trim().toLowerCase();
+    var password=(g("rPw")&&g("rPw").value||"");
+    var confirmPassword=(g("rConfirmPw")&&g("rConfirmPw").value||"");
+    if(!/^\d{5,15}$/.test(sid)) return setMsg("أدخلي الرقم الوطني للمدرسة بالأرقام فقط.");
+    if(!schoolName) return setMsg("أدخلي اسم المدرسة.");
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg("أدخلي بريداً إلكترونياً صحيحاً.");
+    if(password.length<6) return setMsg("كلمة المرور يجب ألا تقل عن 6 أحرف.");
+    if(password!==confirmPassword) return setMsg("كلمتا المرور غير متطابقتين.");
+    var btn=g("btnDoRegister"); if(btn)btn.disabled=true;
+    setMsg("⏳ جارٍ إنشاء حساب المدرسة وتجهيز سجل مستقل...");
+    try{
+      var auth=await finAuthRequest("signUp",{email:email,password:password,returnSecureToken:true});
+      finSession={uid:auth.localId,email:auth.email||email,sid:sid,idToken:auth.idToken,refreshToken:auth.refreshToken,expiresAt:Date.now()+(Number(auth.expiresIn)||3600)*1000};
+      var payload=finCreateBlankSchoolPayload(sid,schoolName,email);
+      await finCloudWrite(payload);
+      localStorage.setItem(FIN_SESSION_KEY,JSON.stringify(finSession));
+      if(g("rPw"))g("rPw").value="";
+      if(g("rConfirmPw"))g("rConfirmPw").value="";
+      finOpenPayload(sid,payload);
+      setMsg("تم إنشاء حساب المدرسة بنجاح. يمكنك الآن استخدام السجل المالي.");
+    }catch(e){
+      finSession=null;
+      var err=String(e&&e.message||"");
+      var friendly={
+        EMAIL_EXISTS:"هذا البريد مسجل مسبقاً. استخدمي تسجيل الدخول أو بريداً آخر.",
+        INVALID_EMAIL:"صيغة البريد الإلكتروني غير صحيحة.",
+        WEAK_PASSWORD:"كلمة المرور ضعيفة؛ اختاري كلمة مرور من 6 أحرف على الأقل.",
+        OPERATION_NOT_ALLOWED:"التسجيل بالبريد وكلمة المرور غير مفعّل في Firebase."
+      };
+      setMsg("❌ "+(friendly[err]||err||"تعذر إنشاء الحساب. تحققي من الاتصال ثم حاولي مجدداً."));
+    }finally{if(btn)btn.disabled=false;}
+  };
   doLogout = function(){
     try{localStorage.removeItem(FIN_SESSION_KEY);}catch(e){}
     finSession=null;storeKey="";authKey="";clearCredentialInputs();
@@ -4281,9 +4382,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     }catch(e){
       // عند انقطاع الإنترنت نسمح بفتح النسخة المحلية دون رفعها فوق السحابة.
       try{
-        var cached=JSON.parse(localStorage.getItem("school_fin_2627_"+finSession.sid)||"null");
+        var cached=JSON.parse(localStorage.getItem(finSchoolLocalKey(finSession.sid,finSession.uid))||"null");
         if(cached && cached.meta && String(cached.meta.sid)===String(finSession.sid)){
-          storeKey="school_fin_2627_"+finSession.sid;authKey=finSession.uid;
+          storeKey=finSchoolLocalKey(finSession.sid,finSession.uid);authKey=finSession.uid;
+          finResetSchoolState();
+          window.currentOfficialSchoolSid=finOfficialSchoolKey(finSession.sid,finSession.uid);
           applyPayload(cached);
           if(g("loginBox"))g("loginBox").style.display="none";
           if(g("appShell"))g("appShell").style.display="block";
