@@ -975,11 +975,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
           </div>
           <div style="margin-top:14px;font-weight:bold;color:#0f172a;line-height:1.95">
             <div>توقيع اللجنة المالية في المدرسة :</div>
-            <div>عضو: فداء بركات يونس سدر &nbsp; _______________________</div>
-            <div>عضو: أسماء خيري شريف سلهب &nbsp; _______________________</div>
-            <div>عضو مختص: عفاف عبد الله عواد البدوي &nbsp; _______________________</div>
+            <div>عضو: <span id="moeMember1"></span> &nbsp; _______________________</div>
+            <div>عضو: <span id="moeMember2"></span> &nbsp; _______________________</div>
+            <div>عضو مختص: <span id="moeSpecialist"></span> &nbsp; _______________________</div>
             <div style="margin-top:10px;padding-top:8px;border-top:1px solid #cbd5e1">
-              <div>ختم وتوقيع مدير/ة المدرسة : <span id="moePrincipalName">حنان أبو أرميلة</span></div>
+              <div>ختم وتوقيع مدير/ة المدرسة : <span id="moePrincipalName"></span></div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px">
                 <span>التوقيع : ___________________</span>
                 <span class="stamp-box">ختم المدرسة</span>
@@ -1208,7 +1208,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     year:"2026/2027", date:"2026-11-08", checkAmt:0, carriedAmt:0,
     checkNo:"", checkDate:"", batchNo:1, nextInvNo:1
   };
-  var expenses = [], editingExpIdx = -1, closedAdvances = [], cashboxChecks = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", selItemIdx = 0, sigs = { m1:"فداء بركات يونس سدر", m2:"أسماء خيري شريف سلهب", spec:"عفاف عبد الله عواد البدوي", prin:"حنان أبو أرميلة" };
+  var expenses = [], editingExpIdx = -1, closedAdvances = [], cashboxChecks = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", selItemIdx = 0, sigs = { m1:"", m2:"", spec:"", prin:"" };
 
   function g(id){ return document.getElementById(id); }
   function esc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -1278,16 +1278,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
   function curTender(){
     if(!tenders.length){
-      var b = blankTender(1);
+      var b = blankTender(2);
       tenders.push(b);
       activeTid = b.id;
-    } else {
-      var hasSeeded = tenders.some(function(t){ return t.id === "t_1_2027_yasser_amr" || (t.tenderNo && t.tenderNo.indexOf("1 / 2027") !== -1); });
-      if(!hasSeeded){
-        var s1 = seededTender1();
-        tenders.unshift(s1);
-        activeTid = s1.id;
-      }
     }
     var f = tenders.find(function(x){ return x.id === activeTid; }) || tenders[0];
     activeTid = f.id;
@@ -2938,6 +2931,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(g("moeDocDate")) { var nowPrint = new Date(); g("moeDocDate").textContent = String(nowPrint.getDate()).padStart(2,"0")+"/"+String(nowPrint.getMonth()+1).padStart(2,"0")+"/"+nowPrint.getFullYear(); }
     if(g("moeAcademicYear")) g("moeAcademicYear").textContent = meta.year || "";
     if(g("moePrincipalName")) g("moePrincipalName").textContent = (sigs && sigs.prin) || "";
+    if(g("moeMember1")) g("moeMember1").textContent = (sigs && sigs.m1) || "";
+    if(g("moeMember2")) g("moeMember2").textContent = (sigs && sigs.m2) || "";
+    if(g("moeSpecialist")) g("moeSpecialist").textContent = (sigs && sigs.spec) || "";
     if(g("moeAdvanceMetaLines")){
       g("moeAdvanceMetaLines").innerHTML =
         '<div>رصيد الصندوق السابق (المتبقي من السلفة السابقة): <b>'+f2(meta.carriedAmt)+'</b> شيقل</div>'+
@@ -4453,10 +4449,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       '<div style="font-weight:bold;text-align:center;margin-bottom:5px">أتعهد بالتقيد بالأسعار المذكورة أعلاه</div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div>اسم المحل: ........................................</div><div>العنوان: ........................................</div><div>رقم الهاتف: ........................</div><div>رقم الهوية: ........................................</div><div>التوقيع: ........................................</div><div></div></div></div>'+
       '<div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:center;font-size:12px;line-height:1.8">'+
-      '<div><b>عضو اللجنة المالية</b><br>'+esc(sigs.m1||'فداء بركات يونس سدر')+'<br>التوقيع: ....................</div>'+
-      '<div><b>عضو اللجنة المالية</b><br>'+esc(sigs.m2||'أسماء خيري شريف سلهب')+'<br>التوقيع: ....................</div>'+
-      '<div><b>العضو المختص</b><br>'+esc(sigs.spec||'عفاف عبد الله عواد البدوي')+'<br>التوقيع: ....................</div></div>'+
-      '<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:end;font-size:13px"><div><b>مدير/ة المدرسة</b><br>'+esc(sigs.prin||'حنان أبو أرميلة')+'<br>التوقيع: ........................</div><div style="text-align:center;width:120px;height:65px;border:1px dashed #555;padding-top:8px">الختم</div></div></div>';
+      '<div><b>عضو اللجنة المالية</b><br>'+esc(sigs.m1||'')+'<br>التوقيع: ....................</div>'+
+      '<div><b>عضو اللجنة المالية</b><br>'+esc(sigs.m2||'')+'<br>التوقيع: ....................</div>'+
+      '<div><b>العضو المختص</b><br>'+esc(sigs.spec||'')+'<br>التوقيع: ....................</div></div>'+
+      '<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:end;font-size:13px"><div><b>مدير/ة المدرسة</b><br>'+esc(sigs.prin||'')+'<br>التوقيع: ........................</div><div style="text-align:center;width:120px;height:65px;border:1px dashed #555;padding-top:8px">الختم</div></div></div>';
     return root;
   }
 
