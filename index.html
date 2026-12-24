@@ -1734,6 +1734,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     storeKey = "school_fin_2627_" + sid;
     authKey = sid;
     meta.sid = sid;
+    window.currentOfficialSchoolSid = sid;
     if(sn && sn.trim()) meta.sn = sn.trim();
     else meta.sn = "مدرسة رقم " + sid;
     CATS = DEFAULT_BUDGET_CATS.slice();
