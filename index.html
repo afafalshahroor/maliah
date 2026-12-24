@@ -4599,7 +4599,9 @@ function renderOfficialRecords(){
     return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #cbd5e1;border-radius:7px;padding:8px;margin:6px 0;background:#fff">'+
       '<div><b>'+String(r.recordNo||"").replace(/[&<>"]/g,"")+'</b> — '+String(r.formLabel||"").replace(/[&<>"]/g,"")+
       '<div style="font-size:12px;color:#475569">التاريخ: '+String(r.date||"")+' | المستفيد: '+String((r.fields||{}).ofBeneficiary||"-").replace(/[&<>"]/g,"")+'</div></div>'+
-      '<button type="button" class="btn b2 s" data-load-official-record="'+String(r.id||"")+'">فتح النموذج</button></div>';
+      '<div style="display:flex;gap:5px;flex-wrap:wrap">'+
+      '<button type="button" class="btn b2 s" data-load-official-record="'+String(r.id||"")+'">فتح النموذج</button>'+
+      '<button type="button" class="btn r2 s" data-delete-official-record="'+String(r.id||"")+'">🗑 حذف</button></div></div>';
   }).join("");
 }
 function saveCurrentOfficialRecord(){
@@ -4632,6 +4634,20 @@ function loadOfficialRecordById(id){
   Object.keys(rec.fields||{}).forEach(function(key){var node=document.getElementById(key);if(node)node.value=rec.fields[key];});
   window.renderOfficialForm(rec.formType||"moe009");
   saveOfficialFormsData();renderOfficialRecords();
+}
+function deleteOfficialRecordById(id){
+  var records=window.officialFormsRecords||[];
+  var rec=records.find(function(r){return r.id===id;});
+  if(!rec)return;
+  var label=String(rec.recordNo||rec.formLabel||"هذا النموذج");
+  if(!confirm("هل أنتِ متأكدة من حذف النموذج "+label+"؟\\nسيُحذف من سجل هذه المدرسة بعد تأكيدك."))return;
+  window.officialFormsRecords=records.filter(function(r){return r.id!==id;});
+  var schoolKey=String(window.currentOfficialSchoolSid || (document.getElementById("ofNationalId")||{}).value || "default").trim();
+  try{localStorage.setItem("official_forms_records_v1_"+schoolKey,JSON.stringify(window.officialFormsRecords));}
+  catch(err){window.officialFormsRecords=records;alert("تعذر حذف النموذج من هذا الجهاز: "+(err&&err.message?err.message:err));return;}
+  renderOfficialRecords();
+  window.dispatchEvent(new Event("official-record-save-request"));
+  alert("تم حذف النموذج "+label+".");
 }
 var OFFICIAL_FORMS_STORAGE_KEY = "official_forms_saved_data_v1";
 
@@ -4748,7 +4764,12 @@ function initOfficialFormsModule(){
   var searchRecordsInput=getEl("officialRecordsSearch");
   if(searchRecordsInput && !searchRecordsInput.dataset.recordBound){searchRecordsInput.dataset.recordBound="1";searchRecordsInput.addEventListener("input",renderOfficialRecords);}
   var recordsResults=getEl("officialRecordsResults");
-  if(recordsResults && !recordsResults.dataset.recordBound){recordsResults.dataset.recordBound="1";recordsResults.addEventListener("click",function(e){var b=e.target.closest("[data-load-official-record]");if(b)loadOfficialRecordById(b.getAttribute("data-load-official-record"));});}
+  if(recordsResults && !recordsResults.dataset.recordBound){recordsResults.dataset.recordBound="1";recordsResults.addEventListener("click",function(e){
+    var del=e.target.closest("[data-delete-official-record]");
+    if(del){deleteOfficialRecordById(del.getAttribute("data-delete-official-record"));return;}
+    var open=e.target.closest("[data-load-official-record]");
+    if(open)loadOfficialRecordById(open.getAttribute("data-load-official-record"));
+  });}
   window.addEventListener("official-records-loaded",renderOfficialRecords);
 
 
