@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#1e3a5f">
 <link rel="icon" href="data:,">
-<title>السجل المالي والمناقصات المدرسية — 2026/2027 — v61</title>
+<title>السجل المالي والمناقصات المدرسية — 2026/2027 — v62</title>
 <style>
 /* === إضافة النماذج الرسمية الثلاثة وسكان المناقصة والهوية والطباعة === */
 .official-suite-wrap {
@@ -1062,6 +1062,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" id="btnPrintOfficialForm" class="btn b2 s">🖨️ طباعة النموذج الحالي</button>
           <button type="button" id="btnExportOfficialPdf" class="btn s" title="يفتح نافذة الطباعة؛ اختاري حفظ كملف PDF" style="background:#0f766e;color:#fff">📄 تصدير النموذج PDF</button>
+          <button type="button" id="btnSaveOfficialRecord" class="btn s" style="background:#166534;color:#fff">💾 حفظ النموذج</button>
           <button type="button" id="btnResetOfficialForm" class="btn s" style="background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1">🔄 مسح الحقول</button>
         </div>
       </div>
@@ -1096,6 +1097,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         <button type="button" data-oform="completion" id="ofTabCompletion">3. شهادة حسن تنفيذ / إنجاز</button>
       </div>
       <div id="officialFormPreview"></div>
+      <div class="box np" id="officialRecordsPanel" style="margin-top:12px">
+        <h4 style="margin:0 0 8px;color:#1e3a5f">📚 النماذج المحفوظة على حساب المدرسة</h4>
+        <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+          <label>بحث برقم النموذج أو التاريخ أو اسم المستفيد
+            <input id="officialRecordsSearch" placeholder="مثال: OF-2026-0001 أو 24/12/2026 أو الاسم">
+          </label>
+          <button type="button" id="btnSearchOfficialRecords" class="btn b2 s">🔎 بحث</button>
+        </div>
+        <div id="officialRecordsResults" style="margin-top:8px"></div>
+      </div>
     </div>
   </div>
 
@@ -1306,6 +1317,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       activeTid:activeTid,
       sigs:sigs,
       cloudUrl:cloudUrl,
+      officialFormsRecords:window.officialFormsRecords || [],
       updatedAt:Date.now()
     };
   }
@@ -1332,6 +1344,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(saved.activeTid) activeTid = saved.activeTid;
     if(saved.sigs) Object.assign(sigs, saved.sigs);
     if(typeof saved.cloudUrl === "string") cloudUrl = saved.cloudUrl;
+    window.officialFormsRecords = Array.isArray(saved.officialFormsRecords) ? saved.officialFormsRecords : [];
+    window.dispatchEvent(new Event("official-records-loaded"));
   }
 
   function pushCloud(payload){
@@ -3994,6 +4008,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var _origBindAllEvents = bindAllEvents;
   bindAllEvents = function(){
     _origBindAllEvents();
+    window.addEventListener("official-record-save-request",function(){saveLocal();});
+
 
     if(g("btnUpdatePassword")){
       g("btnUpdatePassword").addEventListener("click", function(){
@@ -4555,7 +4571,53 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     }
   }
 
-  var OFFICIAL_FORMS_STORAGE_KEY = "official_forms_saved_data_v1";
+  window.officialFormsRecords = window.officialFormsRecords || [];
+function officialRecordFields(){
+  var fields={};
+  getOfficialFieldIds().forEach(function(id){var node=document.getElementById(id);if(node)fields[id]=node.value;});
+  return fields;
+}
+function renderOfficialRecords(){
+  var box=document.getElementById("officialRecordsResults"); if(!box)return;
+  var records=window.officialFormsRecords||[];
+  var query=((document.getElementById("officialRecordsSearch")||{}).value||"").trim().toLowerCase();
+  var filtered=records.filter(function(r){
+    var f=r.fields||{};
+    var hay=[r.recordNo,r.date,r.formLabel,f.ofBeneficiary,f.ofIdNo,f.ofReceiptNo].join(" ").toLowerCase();
+    return !query || hay.indexOf(query)!==-1;
+  }).sort(function(a,b){return String(b.savedAt||"").localeCompare(String(a.savedAt||""));});
+  if(!filtered.length){box.innerHTML='<div style="padding:10px;color:#64748b">لا توجد نماذج مطابقة. احفظي النموذج أولاً من زر «حفظ النموذج».</div>';return;}
+  box.innerHTML=filtered.map(function(r){
+    return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #cbd5e1;border-radius:7px;padding:8px;margin:6px 0;background:#fff">'+
+      '<div><b>'+String(r.recordNo||"").replace(/[&<>"]/g,"")+'</b> — '+String(r.formLabel||"").replace(/[&<>"]/g,"")+
+      '<div style="font-size:12px;color:#475569">التاريخ: '+String(r.date||"")+' | المستفيد: '+String((r.fields||{}).ofBeneficiary||"-").replace(/[&<>"]/g,"")+'</div></div>'+
+      '<button type="button" class="btn b2 s" data-load-official-record="'+String(r.id||"")+'">فتح النموذج</button></div>';
+  }).join("");
+}
+function saveCurrentOfficialRecord(){
+  var fields=officialRecordFields();
+  var form=window.activeOfficialForm||"moe009";
+  var labels={moe009:"إيصال دفع",claim:"مطالبة مالية",completion:"شهادة حسن تنفيذ"};
+  var date=String(fields.ofDate||"").trim();
+  if(!date){var now=new Date();date=String(now.getDate()).padStart(2,"0")+"/"+String(now.getMonth()+1).padStart(2,"0")+"/"+now.getFullYear();fields.ofDate=date;var dateNode=document.getElementById("ofDate");if(dateNode)dateNode.value=date;}
+  if(!fields.ofBeneficiary && !fields.ofReceiptNo){alert("أدخلي اسم المستفيد أو رقم الإيصال قبل الحفظ.");return;}
+  var records=window.officialFormsRecords||(window.officialFormsRecords=[]);
+  var next=records.reduce(function(max,r){var n=Number(String(r.recordNo||"").split("-").pop())||0;return Math.max(max,n);},0)+1;
+  var rec={id:"of_"+Date.now()+"_"+next,recordNo:"OF-"+(fields.ofYear||new Date().getFullYear())+"-"+String(next).padStart(4,"0"),formType:form,formLabel:labels[form]||form,date:date,fields:fields,savedAt:new Date().toISOString()};
+  records.push(rec);
+  saveOfficialFormsData();
+  window.dispatchEvent(new Event("official-record-save-request"));
+  renderOfficialRecords();
+  var search=document.getElementById("officialRecordsSearch");if(search)search.value=rec.recordNo;
+  alert("تم حفظ النموذج برقم "+rec.recordNo+". سيظهر على الأجهزة الأخرى بعد اكتمال المزامنة.");
+}
+function loadOfficialRecordById(id){
+  var rec=(window.officialFormsRecords||[]).find(function(r){return r.id===id;});if(!rec)return;
+  Object.keys(rec.fields||{}).forEach(function(key){var node=document.getElementById(key);if(node)node.value=rec.fields[key];});
+  window.renderOfficialForm(rec.formType||"moe009");
+  saveOfficialFormsData();renderOfficialRecords();
+}
+var OFFICIAL_FORMS_STORAGE_KEY = "official_forms_saved_data_v1";
 
   function saveOfficialFormsData(){
     var ids = ["ofYear","ofDate","ofReceiptNo","ofSchool","ofNationalId","ofAmount","ofBeneficiary","ofIdNo","ofPhone","ofCarNo","ofWorkDesc","ofMem1","ofMem2","ofMem3","ofMem4"];
@@ -4662,6 +4724,17 @@ function initOfficialFormsModule(){
   var getEl = function(id){ return document.getElementById(id); };
 
   loadOfficialFormsData();
+  renderOfficialRecords();
+  var saveRecordBtn=getEl("btnSaveOfficialRecord");
+  if(saveRecordBtn && !saveRecordBtn.dataset.recordBound){saveRecordBtn.dataset.recordBound="1";saveRecordBtn.addEventListener("click",saveCurrentOfficialRecord);}
+  var searchRecordsBtn=getEl("btnSearchOfficialRecords");
+  if(searchRecordsBtn && !searchRecordsBtn.dataset.recordBound){searchRecordsBtn.dataset.recordBound="1";searchRecordsBtn.addEventListener("click",renderOfficialRecords);}
+  var searchRecordsInput=getEl("officialRecordsSearch");
+  if(searchRecordsInput && !searchRecordsInput.dataset.recordBound){searchRecordsInput.dataset.recordBound="1";searchRecordsInput.addEventListener("input",renderOfficialRecords);}
+  var recordsResults=getEl("officialRecordsResults");
+  if(recordsResults && !recordsResults.dataset.recordBound){recordsResults.dataset.recordBound="1";recordsResults.addEventListener("click",function(e){var b=e.target.closest("[data-load-official-record]");if(b)loadOfficialRecordById(b.getAttribute("data-load-official-record"));});}
+  window.addEventListener("official-records-loaded",renderOfficialRecords);
+
 
   getOfficialFieldIds().forEach(function(id){
     var el = getEl(id);
@@ -6409,21 +6482,39 @@ function highlightTabs() {
     var fired=false;function go(){if(fired||w.closed)return;var x=w.document.querySelector('.print-order'),y=w.document.querySelector('.print-voucher');if(!x||!y)return;if(!x.innerText.trim()||!y.innerText.trim()){fired=true;alert('تعذر تجهيز أحد النموذجين للطباعة.');return;}fired=true;setTimeout(function(){try{w.focus();w.print();}catch(e){alert('تعذر فتح معاينة الطباعة.');}},350);}w.onload=go;setTimeout(go,500);
   }
   function printClaimCompletionTogether(){
-    var preview=document.getElementById('officialFormPreview');if(!preview||typeof window.switchInsideP6!=='function'){alert('تعذر تجهيز النموذجين معاً.');return;}
-    var active=document.querySelector('#p6 [data-oform].active');var previous=active?active.getAttribute('data-oform'):(window.activeOfficialForm||'moe009');
-    var map={moe009:0,claim:1,completion:2};
-    window.switchInsideP6(1);var claim=preview.innerHTML;
-    window.switchInsideP6(2);var completion=preview.innerHTML;
-    window.switchInsideP6(map[previous]===undefined?0:map[previous]);
-    if(!claim||!completion||claim.trim().length<30||completion.trim().length<30){alert('تأكدي من وجود بيانات المطالبة المالية وشهادة حسن التنفيذ أولاً.');return;}
-    var wrap=document.createElement('div');wrap.id='combinedClaimCompletion';wrap.style.cssText='zoom:0.78;width:100%;';
-    wrap.innerHTML='<section class="combined-part">'+claim+'</section><section class="combined-part">'+completion+'</section>';
-    var css='<style>@page{size:A4 portrait;margin:5mm}body{font-size:9px!important;line-height:1.2!important}#targetPrintDocument{zoom:.78!important;width:100%!important}.combined-part{display:block!important;break-inside:avoid!important;page-break-inside:avoid!important;margin:0 0 4mm!important;padding:0!important}.combined-part table{font-size:8.5px!important;margin:3px 0!important}.combined-part td,.combined-part th{padding:2px 3px!important}.combined-part h1,.combined-part h2,.combined-part h3{margin:2px 0!important;font-size:11px!important}.combined-part img{max-height:48px!important;object-fit:contain!important}</style>';
-    var assets=[];Array.prototype.forEach.call(document.head.querySelectorAll('style,link[rel="stylesheet"]'),function(n){var c=n.cloneNode(true);if(c.tagName==='LINK')c.href=n.href;assets.push(c.outerHTML);});
-    var w=window.open('','_blank');if(!w){alert('اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي المحاولة.');return;}
-    var awardFixCss="<style id=\"award-readable-font-final-fix\">\n/* Final targeted readability override: decision only; leave all other forms unchanged. */\n#awardSheetContainer .doc-sheet,\n#awardSheetContainer > div { font-size:18px !important; line-height:2.05 !important; }\n#awardSheetContainer > div > div { font-size:17px !important; line-height:2 !important; }\n#awardSheetContainer table { font-size:16px !important; }\n#awardSheetContainer table th,\n#awardSheetContainer table td { font-size:15px !important; line-height:1.85 !important; padding:9px 6px !important; }\n#awardSheetContainer table th { font-weight:800 !important; }\n#awardSheetContainer #awardPrintDate { font-size:17px !important; line-height:2 !important; }\n#awardSheetContainer table, #awardSheetContainer th, #awardSheetContainer td { border:1.5px solid #111827 !important; }\n@media print {\n  body.print-only-award #awardSheetContainer,\n  body.print-only-award #awardSheetContainer * { font-size:14pt !important; line-height:1.8 !important; }\n  body.print-only-award #awardSheetContainer > div { padding:8mm 7mm !important; }\n  body.print-only-award #awardSheetContainer table th,\n  body.print-only-award #awardSheetContainer table td { font-size:11.5pt !important; line-height:1.65 !important; padding:5px 4px !important; }\n  body.print-only-award #awardSheetContainer #awardPrintDate { font-size:13pt !important; }\n  body.print-only-award #awardSheetContainer table,\n  body.print-only-award #awardSheetContainer th,\n  body.print-only-award #awardSheetContainer td { border:1.5px solid #000 !important; }\n}\n</style>";
-    w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>المطالبة المالية وحسن التنفيذ</title>'+assets.join('')+css+awardFixCss+'</head><body>'+wrap.outerHTML+'</body></html>');w.document.close();
-    var fired=false;function go(){if(fired||w.closed)return;var t=w.document.getElementById('combinedClaimCompletion');if(!t)return;if(!t.innerText.trim()){fired=true;alert('تعذر نقل محتوى النموذجين إلى الطباعة.');return;}fired=true;setTimeout(function(){try{w.focus();w.print();}catch(e){alert('تعذر فتح معاينة الطباعة.');}},350);}w.onload=go;setTimeout(go,500);
+    var preview=document.getElementById("officialFormPreview");
+    if(!preview || typeof window.renderOfficialForm!=="function"){
+      alert("تعذر تجهيز النموذجين للطباعة. أعيدي تحديث الصفحة.");
+      return;
+    }
+    var previous=window.activeOfficialForm || "moe009";
+    window.renderOfficialForm("claim");
+    var claim=preview.innerHTML;
+    window.renderOfficialForm("completion");
+    var completion=preview.innerHTML;
+    window.renderOfficialForm(previous);
+    if(!claim || !completion || claim.trim().length<40 || completion.trim().length<40){
+      alert("تعذر إنشاء معاينة المطالبة المالية وشهادة حسن التنفيذ.");
+      return;
+    }
+    var assets=[];
+    Array.prototype.forEach.call(document.head.querySelectorAll("style,link[rel=stylesheet]"),function(n){
+      var c=n.cloneNode(true); if(c.tagName==="LINK") c.href=n.href; assets.push(c.outerHTML);
+    });
+    var css="<style>@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important;direction:rtl!important;font-family:Calibri,Arial,sans-serif!important}.print-form{width:100%;break-after:page;page-break-after:always;padding:0!important}.print-form:last-child{break-after:auto;page-break-after:auto}.print-form>div{width:100%!important;max-width:100%!important;margin:0!important;border:1.2px solid #111!important;border-radius:0!important;padding:7mm!important;font-family:Calibri,Arial,sans-serif!important;font-size:11pt!important;line-height:1.5!important}.print-form table{width:100%!important;border-collapse:collapse!important;font-size:10pt!important}.print-form td,.print-form th{border:1px solid #222!important;padding:4px!important}.print-form img{max-height:55px!important;object-fit:contain!important} .print-form b{font-weight:700!important}</style>";
+    var w=window.open("","_blank");
+    if(!w){alert("اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي المحاولة.");return;}
+    w.document.open();
+    w.document.write("<!doctype html><html lang=ar dir=rtl><head><meta charset=utf-8><title>المطالبة المالية وشهادة حسن التنفيذ</title>"+assets.join("")+css+"</head><body><section class=print-form>"+claim+"</section><section class=print-form>"+completion+"</section></body></html>");
+    w.document.close();
+    var fired=false;
+    function go(){
+      if(fired||w.closed)return;
+      var forms=w.document.querySelectorAll(".print-form");
+      if(forms.length!==2 || !forms[0].innerText.trim() || !forms[1].innerText.trim())return;
+      fired=true; setTimeout(function(){try{w.focus();w.print();}catch(e){alert("تعذر فتح معاينة الطباعة.");}},450);
+    }
+    w.onload=go; setTimeout(go,700);
   }
   function bind(){
     bindPrintButton('btnPrintAwardOnly',function(){return document.getElementById('awardSheetContainer');},'قرار الإحالة',false);
