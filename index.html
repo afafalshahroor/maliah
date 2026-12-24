@@ -1100,8 +1100,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <div class="box np" id="officialRecordsPanel" style="margin-top:12px">
         <h4 style="margin:0 0 8px;color:#1e3a5f">📚 النماذج المحفوظة على حساب المدرسة</h4>
         <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
-          <label>بحث برقم النموذج أو التاريخ أو اسم المستفيد
-            <input id="officialRecordsSearch" placeholder="مثال: OF-2026-0001 أو 24/12/2026 أو الاسم">
+          <label>بحث برقم الإيصال
+            <input id="officialRecordsSearch" inputmode="numeric" placeholder="أدخلي رقم الإيصال كما هو مسجل">
           </label>
           <button type="button" id="btnSearchOfficialRecords" class="btn b2 s">🔎 بحث</button>
         </div>
@@ -4593,8 +4593,8 @@ function renderOfficialRecords(){
   var query=((document.getElementById("officialRecordsSearch")||{}).value||"").trim().toLowerCase().replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));});
   var filtered=records.filter(function(r){
     var f=r.fields||{};
-    var hay=[r.recordNo,r.date,r.formLabel,f.ofBeneficiary,f.ofIdNo,f.ofReceiptNo].join(" ").toLowerCase().replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));});
-    return !query || hay.indexOf(query)!==-1;
+    var receiptNo=String(f.ofReceiptNo||"").toLowerCase().replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));}).trim();
+    return !query || receiptNo.indexOf(query)!==-1;
   }).sort(function(a,b){return String(b.savedAt||"").localeCompare(String(a.savedAt||""));});
   if(!filtered.length){box.innerHTML='<div style="padding:10px;color:#64748b">لا توجد نماذج مطابقة. احفظي النموذج أولاً من زر «حفظ النموذج».</div>';return;}
   box.innerHTML=filtered.map(function(r){
@@ -5063,11 +5063,15 @@ document.addEventListener("click", function (e) {
   }
 
   function wordsAmount(numStr) {
-    var clean = String(numStr || "").replace(/[^\d.]/g, "");
-    var n = parseFloat(clean);
-    if (isNaN(n) || n === 0) return "صفر شيكل";
-    if (Math.round(n) === 600) return "ستمائة شيكل";
-    return n.toLocaleString("ar-EG") + " شيكل";
+    var clean = String(numStr || "").trim()
+      .replace(/[٬,]/g, "")
+      .replace(/[٫]/g, ".")
+      .replace(/[^\d.]/g, "");
+    var n = Number(clean);
+    if (!isFinite(n) || n <= 0) return "—";
+    // استخدم المبلغ الفعلي المكتوب في خانة الإيصال، لا قيمة ثابتة.
+    if (typeof window.toWords === "function") return window.toWords(n);
+    return n.toLocaleString("ar-EG") + " شيكل فقط لا غير";
   }
 
   function squaresHtml(natId) {
