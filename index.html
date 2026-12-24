@@ -4166,7 +4166,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   function finCreateBlankSchoolPayload(sid,schoolName,email){
     var firstTender=blankTender(2);
     var zeroRevenues=Object.keys(DEF_REV).reduce(function(o,k){o[k]=0;return o;},{});
-    var zeroDeductions=Object.keys(DEF_DED).reduce(function(o,k){o[k]=0;return o;});
+    var zeroDeductions=Object.keys(DEF_DED).reduce(function(o,k){o[k]=0;return o;},{});
     return {
       meta:{
         sid:String(sid), sn:String(schoolName), dirAr:"", email:String(email),
