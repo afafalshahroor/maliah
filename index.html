@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#1e3a5f">
 <link rel="icon" href="data:,">
-<title>السجل المالي والمناقصات المدرسية — 2026/2027 — v60</title>
+<title>السجل المالي والمناقصات المدرسية — 2026/2027 — v61</title>
 <style>
 /* === إضافة النماذج الرسمية الثلاثة وسكان المناقصة والهوية والطباعة === */
 .official-suite-wrap {
@@ -5005,16 +5005,17 @@ document.addEventListener("click", function (e) {
   }
 
   function mountPersistentIdCamera() {
-    var preview = el("officialFormPreview");
-    var host = el("p6") || (preview && preview.parentElement);
-    if (!host || document.getElementById("btnPrintClaimCompletionTogether")) return;
+    var host = el("p6");
+    var actions = host && host.querySelector(".tbar > div");
+    if (!actions || document.getElementById("btnPrintClaimCompletionTogether")) return;
     var togetherBtn = document.createElement("button");
     togetherBtn.type = "button";
     togetherBtn.id = "btnPrintClaimCompletionTogether";
-    togetherBtn.textContent = "🖨️ طباعة المطالبة المالية + حسن التنفيذ معاً في A4";
-    togetherBtn.style.cssText = "padding:6px 12px;border:1px solid #1e3a5f;border-radius:6px;background:#1e3a5f;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;";
-    if (preview && preview.parentElement) preview.parentElement.insertBefore(togetherBtn, preview);
-    else host.appendChild(togetherBtn);
+    togetherBtn.className = "btn g2 s";
+    togetherBtn.textContent = "🖨️ طباعة المطالبة المالية + حسن التنفيذ معاً";
+    togetherBtn.title = "طباعة النموذجين معاً في ملف واحد";
+    togetherBtn.style.cssText = "background:#0f766e;color:#fff;white-space:normal;";
+    actions.appendChild(togetherBtn);
   }
 
   function normalizeArabicDigits(str) {
@@ -5358,8 +5359,9 @@ function highlightTabs() {
 
     preview.style.display = "block";
     preview.style.visibility = "visible";
+    var officialFont = (currentDoc === "claim" || currentDoc === "completion") ? "Calibri, Arial, sans-serif" : "Tahoma, Arial, sans-serif";
     preview.innerHTML =
-      '<div style="background:#fff;color:#0f172a;border:1.5px solid #1e293b;padding:14px;border-radius:6px;direction:rtl;">' +
+      '<div style="background:#fff;color:#0f172a;border:1.5px solid #1e293b;padding:14px;border-radius:6px;direction:rtl;font-family:' + officialFont + ';">' +
         topHeader +
         body +
       '</div>';
@@ -5906,8 +5908,9 @@ function highlightTabs() {
 
     preview.style.display = "block";
     preview.style.visibility = "visible";
+    var officialFont = (currentDoc === "claim" || currentDoc === "completion") ? "Calibri, Arial, sans-serif" : "Tahoma, Arial, sans-serif";
     preview.innerHTML =
-      '<div style="background:#fff;color:#0f172a;border:1.5px solid #1e293b;padding:14px;border-radius:6px;direction:rtl;">' +
+      '<div style="background:#fff;color:#0f172a;border:1.5px solid #1e293b;padding:14px;border-radius:6px;direction:rtl;font-family:' + officialFont + ';">' +
         topHeader +
         body +
       '</div>';
