@@ -4623,7 +4623,7 @@ function saveCurrentOfficialRecord(){
     catch(storageError) { records.pop(); alert("تعذر الحفظ على هذا الجهاز: "+storageError.message); return; }
     saveOfficialFormsData();
     window.dispatchEvent(new Event("official-record-save-request"));
-    var search=document.getElementById("officialRecordsSearch");if(search)search.value=rec.recordNo;
+    var search=document.getElementById("officialRecordsSearch");if(search)search.value=String(fields.ofReceiptNo||"").trim();
     renderOfficialRecords();
     alert("تم حفظ النموذج محلياً برقم "+rec.recordNo+". ستتم مزامنته مع الأجهزة الأخرى عند نجاح الاتصال بالسحابة.");
   } catch(err) {
