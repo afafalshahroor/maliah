@@ -4065,7 +4065,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   };
 
   window.addEventListener("error", function(e){
-    setMsg("⚠️ حدث خطأ برمجي: " + (e && e.message ? e.message : "غير معروف"));
+    var detail = (e && e.message ? e.message : "غير معروف");
+    if(e && e.filename) detail += " | " + e.filename.split("/").pop() + ":" + (e.lineno||0) + ":" + (e.colno||0);
+    if(e && e.error && e.error.stack) console.error("تفاصيل الخطأ أثناء التشغيل:", e.error.stack);
+    setMsg("⚠️ حدث خطأ برمجي: " + detail);
   });
 
 
