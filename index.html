@@ -1346,11 +1346,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(typeof saved.cloudUrl === "string") cloudUrl = saved.cloudUrl;
     var remoteOfficialRecords = Array.isArray(saved.officialFormsRecords) ? saved.officialFormsRecords : [];
     var localOfficialRecords = [];
-    try { var localOfficialRaw = localStorage.getItem("official_forms_records_v1_" + String(meta.sid || "default")); if(localOfficialRaw) localOfficialRecords = JSON.parse(localOfficialRaw) || []; } catch(e) {}
+    try { var localOfficialRaw = localStorage.getItem("official_forms_records_v1_" + String(window.currentOfficialSchoolSid || meta.sid || "default")); if(localOfficialRaw) localOfficialRecords = JSON.parse(localOfficialRaw) || []; } catch(e) {}
     var officialRecordMap = {};
     remoteOfficialRecords.concat(Array.isArray(localOfficialRecords) ? localOfficialRecords : []).forEach(function(r){ if(r && r.id) officialRecordMap[r.id] = r; });
     window.officialFormsRecords = Object.keys(officialRecordMap).map(function(k){ return officialRecordMap[k]; });
-    try { localStorage.setItem("official_forms_records_v1_" + String(meta.sid || "default"), JSON.stringify(window.officialFormsRecords)); } catch(e) {}
+    try { localStorage.setItem("official_forms_records_v1_" + String(window.currentOfficialSchoolSid || meta.sid || "default"), JSON.stringify(window.officialFormsRecords)); } catch(e) {}
     window.dispatchEvent(new Event("official-records-loaded"));
   }
 
@@ -4014,7 +4014,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var _origBindAllEvents = bindAllEvents;
   bindAllEvents = function(){
     _origBindAllEvents();
-    window.addEventListener("official-record-save-request",function(){try{var k="official_forms_records_v1_"+String(meta.sid||"default");localStorage.setItem(k,JSON.stringify(window.officialFormsRecords||[]));}catch(e){console.warn("تعذر حفظ سجل النماذج محلياً:",e);}saveLocal();});
+    window.addEventListener("official-record-save-request",function(){try{var sid=String(window.currentOfficialSchoolSid||meta.sid||"default");var k="official_forms_records_v1_"+sid;localStorage.setItem(k,JSON.stringify(window.officialFormsRecords||[]));}catch(e){console.warn("تعذر حفظ سجل النماذج محلياً:",e);}saveLocal();});
 
 
     if(g("btnUpdatePassword")){
@@ -4125,8 +4125,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   }
   function finOpenPayload(sid,payload){
     storeKey="school_fin_2627_"+sid; authKey=finSession.uid;
-    applyPayload(payload);
     meta.sid=String(sid);
+    window.currentOfficialSchoolSid=String(sid);
+    applyPayload(payload);
     finLastRemoteAt=Number(payload&&payload.updatedAt)||0;
     finLocalDirty=false;finPendingPayload=null;
     try{localStorage.setItem(storeKey,JSON.stringify(payload));}catch(e){}
@@ -4586,10 +4587,10 @@ function officialRecordFields(){
 function renderOfficialRecords(){
   var box=document.getElementById("officialRecordsResults"); if(!box)return;
   var records=window.officialFormsRecords||[];
-  var query=((document.getElementById("officialRecordsSearch")||{}).value||"").trim().toLowerCase();
+  var query=((document.getElementById("officialRecordsSearch")||{}).value||"").trim().toLowerCase().replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));});
   var filtered=records.filter(function(r){
     var f=r.fields||{};
-    var hay=[r.recordNo,r.date,r.formLabel,f.ofBeneficiary,f.ofIdNo,f.ofReceiptNo].join(" ").toLowerCase();
+    var hay=[r.recordNo,r.date,r.formLabel,f.ofBeneficiary,f.ofIdNo,f.ofReceiptNo].join(" ").toLowerCase().replace(/[٠-٩]/g,function(d){return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));}).replace(/[۰-۹]/g,function(d){return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d));});
     return !query || hay.indexOf(query)!==-1;
   }).sort(function(a,b){return String(b.savedAt||"").localeCompare(String(a.savedAt||""));});
   if(!filtered.length){box.innerHTML='<div style="padding:10px;color:#64748b">لا توجد نماذج مطابقة. احفظي النموذج أولاً من زر «حفظ النموذج».</div>';return;}
@@ -4612,13 +4613,13 @@ function saveCurrentOfficialRecord(){
     var next=records.reduce(function(max,r){var n=Number(String(r.recordNo||"").split("-").pop())||0;return Math.max(max,n);},0)+1;
     var rec={id:"of_"+Date.now()+"_"+next,recordNo:"OF-"+(fields.ofYear||new Date().getFullYear())+"-"+String(next).padStart(4,"0"),formType:form,formLabel:labels[form]||form,date:date,fields:fields,savedAt:new Date().toISOString()};
     records.push(rec);
-    var schoolKey=String((document.getElementById("ofNationalId")||{}).value||"default").trim();
+    var schoolKey=String(window.currentOfficialSchoolSid || (document.getElementById("ofNationalId")||{}).value || "default").trim();
     try { localStorage.setItem("official_forms_records_v1_"+schoolKey,JSON.stringify(records)); }
     catch(storageError) { records.pop(); alert("تعذر الحفظ على هذا الجهاز: "+storageError.message); return; }
     saveOfficialFormsData();
     window.dispatchEvent(new Event("official-record-save-request"));
-    renderOfficialRecords();
     var search=document.getElementById("officialRecordsSearch");if(search)search.value=rec.recordNo;
+    renderOfficialRecords();
     alert("تم حفظ النموذج محلياً برقم "+rec.recordNo+". ستتم مزامنته مع الأجهزة الأخرى عند نجاح الاتصال بالسحابة.");
   } catch(err) {
     console.error("Official record save failed:",err);
