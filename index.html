@@ -1302,6 +1302,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(fr) s+=" و"+d3(fr)+(fr<=10?" أغورة":" أغورات");
     return s+" فقط لا غير";
   }
+  // إتاحة تحويل المبلغ للنماذج الرسمية الموجودة في سكربت مستقل.
+  window.toWords = toWords;
 
   function getPayload(){
     return {
@@ -4410,7 +4412,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       nationalId: (g("ofNationalId") && g("ofNationalId").value) || "26111148",
       amount: amt,
       amountStr: amt > 0 ? f2(amt) : "-",
-      amountWords: amt > 0 ? (toWords(amt) + " شيكل") : "-",
+      amountWords: amt > 0 ? (window.toWords ? window.toWords(amt) : String(amt)) : "-",
       beneficiary: (g("ofBeneficiary") && g("ofBeneficiary").value) || "",
       idNo: (g("ofIdNo") && g("ofIdNo").value) || "",
       phone: (g("ofPhone") && g("ofPhone").value) || "-",
