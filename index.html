@@ -4879,11 +4879,14 @@ function initOfficialFormsModule(){
 
     if(typeof renderOfficialForm === "function") renderOfficialForm();
 
+}
+
   if(document.readyState === "loading"){
     document.addEventListener("DOMContentLoaded", initOfficialFormsModule);
   } else {
     initOfficialFormsModule();
   }
+
 function getDocIndex(labelText) {
   if (labelText.indexOf("إيصال") !== -1 || labelText.indexOf("MOE-009") !== -1) return 0;
   if (labelText.indexOf("مطالبة") !== -1) return 1;
@@ -4910,25 +4913,8 @@ function switchInsideP6(idx) {
       pane.style.display = (i === idx) ? "block" : "none";
     });
   }
-} {    var p6 = document.getElementById("p6");
-    if (!p6 || idx < 0) return;
+}
 
-   // نبحث عن حاوية تضم ٣ أقسام متتابعة (النماذج الثلاثة)
-    var groups = Array.from(p6.querySelectorAll("div, section")).filter(function (el) {
-      var kids = Array.from(el.children).filter(function (ch) {
-        return ch.offsetHeight > 40 || ch.style.display === "none";
-      });
-      return kids.length === 3;
-    });
-
-    if (groups.length > 0) {
-      var targetGroup = groups[groups.length - 1];
-      var panes = Array.from(targetGroup.children);
-      panes.forEach(function (pane, i) {
-        pane.style.display = (i === idx) ? "block" : "none";
-      });
-    }
-  }
 
 document.addEventListener("click", function (e) {
   var btn = e.target.closest("button");
@@ -4943,7 +4929,7 @@ document.addEventListener("click", function (e) {
     switchInsideP6(idx);
   }
 });
-}; </script>
+</script>
 <script>
 (function () {
   var SCHOOL_MAP_KEY = "afaf_moe_school_committee_map_v2";
