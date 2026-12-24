@@ -4191,6 +4191,12 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     finResetSchoolState();
     window.currentOfficialSchoolSid=finOfficialSchoolKey(sid,finSession.uid);
     applyPayload(payload);
+    // لا نسمح بانتقال المناقصة التجريبية الخاصة بياسر عمرو إلى أي حساب مدرسة آخر.
+    if(finSession.uid !== "CpMSQ6ZLjKeGaEBcf8HrrPrLTSX2"){
+      tenders = (Array.isArray(tenders) ? tenders : []).filter(function(t){ return t && t.id !== "t_1_2027_yasser_amr"; });
+      if(!tenders.length){ var cleanTender=blankTender(2); tenders=[cleanTender]; activeTid=cleanTender.id; }
+      else if(!tenders.some(function(t){return t.id===activeTid;})){ activeTid=tenders[0].id; }
+    }
     finLastRemoteAt=Number(payload&&payload.updatedAt)||0;
     finLocalDirty=false;finPendingPayload=null;
     try{localStorage.setItem(storeKey,JSON.stringify(payload));}catch(e){}
