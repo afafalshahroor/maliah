@@ -5743,11 +5743,14 @@ function highlightTabs() {
   }
 
   function wordsAmount(numStr) {
-    var clean = String(numStr || "").replace(/[^\d.]/g, "");
-    var n = parseFloat(clean);
-    if (isNaN(n) || n === 0) return "صفر شيكل";
-    if (Math.round(n) === 600) return "ستمائة شيكل";
-    return n.toLocaleString("ar-EG") + " شيكل";
+    var clean = String(numStr || "").trim()
+      .replace(/[٬,]/g, "")
+      .replace(/[٫]/g, ".")
+      .replace(/[^\d.]/g, "");
+    var n = Number(clean);
+    if (!isFinite(n) || n <= 0) return "—";
+    if (typeof window.toWords === "function") return window.toWords(n);
+    return n.toLocaleString("ar-EG") + " شيكل فقط لا غير";
   }
 
   function squaresHtml(natId) {
