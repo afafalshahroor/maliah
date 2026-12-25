@@ -7186,24 +7186,19 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
           alert("لم يكتمل إنشاء أحد النموذجين. تأكدي من تعبئة بياناتهما ثم أعيدي المحاولة.");
           return;
         }
-        var assets=[];
-        Array.prototype.forEach.call(document.head.querySelectorAll("style,link[rel='stylesheet']"),function(node){
-          var copy=node.cloneNode(true);
-          if(copy.tagName==="LINK") copy.href=node.href;
-          assets.push(copy.outerHTML);
-        });
+        /* لا ننسخ CSS التطبيق العام؛ محتوى النموذجين يعتمد على تنسيقات inline */
         var css='<style>'+
           '@page{size:A4 portrait;margin:8mm}'+
-          'html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important;direction:rtl!important;font-family:Calibri,Arial,sans-serif!important}'+
+          'html,body{display:block!important;visibility:visible!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important;direction:rtl!important;font-family:Calibri,Arial,sans-serif!important}'+
           '*,*:before,*:after{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
-          '.combined-page{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;background:#fff!important;break-after:page!important;page-break-after:always!important;overflow:visible!important}'+
+          'body{font-size:11pt!important}'+
+          '.combined-page{display:block!important;visibility:visible!important;position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important;break-after:page!important;page-break-after:always!important}'+
           '.combined-page:last-child{break-after:auto!important;page-break-after:auto!important}'+
-          '.combined-page>div{width:100%!important;max-width:100%!important;margin:0!important;border-radius:0!important;font-family:Calibri,Arial,sans-serif!important}'+
-          '.combined-page table{width:100%!important;border-collapse:collapse!important}'+
-          '.combined-page img{max-width:100%!important;object-fit:contain!important}'+
-          '@media print{.combined-page{break-after:page!important;page-break-after:always!important}.combined-page:last-child{break-after:auto!important;page-break-after:auto!important}}'+
+          '.combined-page>div{display:block!important;visibility:visible!important;width:100%!important;max-width:100%!important;height:auto!important;margin:0!important;border-radius:0!important;font-family:Calibri,Arial,sans-serif!important}'+
+          '.combined-page table{display:table!important;visibility:visible!important;width:100%!important;border-collapse:collapse!important}'+
+          '.combined-page img{display:inline-block!important;max-width:100%!important;object-fit:contain!important}'+
           '</style>';
-        var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المطالبة المالية وشهادة حسن التنفيذ</title>'+assets.join("")+css+'</head><body><section class="combined-page">'+claim+'</section><section class="combined-page">'+completion+'</section></body></html>';
+        var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المطالبة المالية وشهادة حسن التنفيذ</title>'+css+'</head><body><section class="combined-page">'+claim+'</section><section class="combined-page">'+completion+'</section></body></html>';
         w.document.open();
         w.document.write(html);
         w.document.close();
