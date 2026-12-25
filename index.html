@@ -5188,14 +5188,14 @@ document.addEventListener("click", function (e) {
         school: "ياسر عمرو الثانوية للبنات",
         mem1: "حنان يحيى داري أبو ارميلة",
         mem2: "فداء بركات يونس سدر",
-        mem3: "أسماء خيري شريف الدويك",
+        mem3: "أسماء خيري شريف سلهب",
         mem4: "عفاف عبد الله عواد البدوي"
       },
       "841111162": {
         school: "ياسر عمرو الثانوية للبنات",
         mem1: "حنان يحيى داري أبو ارميلة",
         mem2: "فداء بركات يونس سدر",
-        mem3: "أسماء خيري شريف الدويك",
+        mem3: "أسماء خيري شريف سلهب",
         mem4: "عفاف عبد الله عواد البدوي"
       }
     };
@@ -5234,6 +5234,13 @@ document.addEventListener("click", function (e) {
     if (rec.mem2) setVal("ofMem2", rec.mem2);
     if (rec.mem3) setVal("ofMem3", rec.mem3);
     if (rec.mem4) setVal("ofMem4", rec.mem4);
+    /* تثبيت أسماء لجنة مدرسة ياسر عمرو الصحيحة حتى لا تبقى بيانات قديمة محفوظة محلياً */
+    if (nat === "26111148") {
+      setVal("ofMem1", "حنان أبو ارميلة");
+      setVal("ofMem2", "فداء بركات يونس سدر");
+      setVal("ofMem3", "أسماء خيري شريف سلهب");
+      setVal("ofMem4", "عفاف عبد الله عواد البدوي");
+    }
   }
 
   function wordsAmount(numStr) {
@@ -5868,14 +5875,14 @@ function highlightTabs() {
         school: "ياسر عمرو الثانوية للبنات",
         mem1: "حنان يحيى داري أبو ارميلة",
         mem2: "فداء بركات يونس سدر",
-        mem3: "أسماء خيري شريف الدويك",
+        mem3: "أسماء خيري شريف سلهب",
         mem4: "عفاف عبد الله عواد البدوي"
       },
       "841111162": {
         school: "ياسر عمرو الثانوية للبنات",
         mem1: "حنان يحيى داري أبو ارميلة",
         mem2: "فداء بركات يونس سدر",
-        mem3: "أسماء خيري شريف الدويك",
+        mem3: "أسماء خيري شريف سلهب",
         mem4: "عفاف عبد الله عواد البدوي"
       }
     };
@@ -5914,6 +5921,13 @@ function highlightTabs() {
     if (rec.mem2) setVal("ofMem2", rec.mem2);
     if (rec.mem3) setVal("ofMem3", rec.mem3);
     if (rec.mem4) setVal("ofMem4", rec.mem4);
+    /* تثبيت أسماء لجنة مدرسة ياسر عمرو الصحيحة حتى لا تبقى بيانات قديمة محفوظة محلياً */
+    if (nat === "26111148") {
+      setVal("ofMem1", "حنان أبو ارميلة");
+      setVal("ofMem2", "فداء بركات يونس سدر");
+      setVal("ofMem3", "أسماء خيري شريف سلهب");
+      setVal("ofMem4", "عفاف عبد الله عواد البدوي");
+    }
   }
 
   function wordsAmount(numStr) {
@@ -7192,7 +7206,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
           'html,body{display:block!important;visibility:visible!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important;direction:rtl!important;font-family:Calibri,Arial,sans-serif!important}'+
           '*,*:before,*:after{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
           'body{font-size:inherit!important}'+
-          '.combined-page{display:block!important;visibility:visible!important;position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important;break-after:auto!important;page-break-after:auto!important;break-inside:avoid!important;page-break-inside:avoid!important}'+
+          '.combined-page{display:block!important;visibility:visible!important;position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0 0 6mm 0!important;padding:0!important;background:#fff!important;overflow:visible!important;break-after:auto!important;page-break-after:auto!important;break-inside:avoid!important;page-break-inside:avoid!important}'+
           '.combined-page:last-child{break-after:auto!important;page-break-after:auto!important;margin-bottom:0!important}'+
           '.combined-page>div{display:block!important;visibility:visible!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;border-radius:0!important}'+
           '.combined-page table{display:table!important;visibility:visible!important;width:100%!important;border-collapse:collapse!important}'+
