@@ -479,6 +479,7 @@
   #moe004FormSheet #moeAdvanceMetaLines{line-height:1.65}
   #moe004FormSheet #moeAdvanceMetaLines div{margin:2px 0}
 
+.password-wrap{display:flex;align-items:center;gap:6px}.password-wrap input{flex:1;min-width:0}.password-toggle{flex:0 0 auto;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 </style>
 <style id="schoolHeaderSpacingFix">
 .doc-head{display:grid!important;grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)!important;align-items:center!important;gap:10px!important;min-width:0!important}
@@ -573,7 +574,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <input id="lEmail" type="email" autocomplete="username" placeholder="أدخلي البريد الإلكتروني" dir="ltr">
     </label>
     <label style="margin-bottom:14px">كلمة المرور الخاصة بالتطبيق
-      <input id="lPw" type="password" autocomplete="current-password" value="" placeholder="كلمة مرور حساب المدرسة">
+      <div class="password-wrap"><input id="lPw" type="password" autocomplete="current-password" value="" placeholder="كلمة مرور حساب المدرسة"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('lPw',this)">إظهار</button></div>
     </label>
     <button type="button" id="btnDoLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
     <button type="button" id="btnResetFirebasePassword" class="btn s" style="width:100%;margin-top:8px;background:#64748b">نسيت كلمة المرور؟ إرسال رابط استعادة للبريد</button>
@@ -593,10 +594,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <input id="rEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com">
     </label>
     <label style="margin-bottom:10px">كلمة مرور الحساب
-      <input id="rPw" type="password" autocomplete="new-password" placeholder="ستة أحرف على الأقل">
+      <div class="password-wrap"><input id="rPw" type="password" autocomplete="new-password" placeholder="ستة أحرف على الأقل"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('rPw',this)">إظهار</button></div>
     </label>
     <label style="margin-bottom:14px">تأكيد كلمة المرور
-      <input id="rConfirmPw" type="password" autocomplete="new-password" placeholder="أعيدي كتابة كلمة المرور">
+      <div class="password-wrap"><input id="rConfirmPw" type="password" autocomplete="new-password" placeholder="أعيدي كتابة كلمة المرور"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('rConfirmPw',this)">إظهار</button></div>
     </label>
     <button type="button" id="btnDoRegister" class="btn" style="width:100%">إنشاء حساب المدرسة</button>
     <p style="font-size:12px;color:#64748b;line-height:1.7;margin:10px 0 0">لا نرسل رسالة تأكيد. استخدمي بريداً تستطيع المدرسة الوصول إليه لاستعادة كلمة المرور لاحقاً.</p>
@@ -1061,10 +1062,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <h3 style="margin-top:0;color:#1e3a5f">🔐 تغيير كلمة سر المدرسة للحساب</h3>
       <div class="g">
         <label>كلمة السر الجديدة (4 أحرف أو أرقام على الأقل)
-          <input id="newPwInput" type="password" autocomplete="new-password" placeholder="أدخل كلمة السر الجديدة">
+          <div class="password-wrap"><input id="newPwInput" type="password" autocomplete="new-password" placeholder="أدخل كلمة السر الجديدة"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('newPwInput',this)">إظهار</button></div>
         </label>
         <label>تأكيد كلمة السر الجديدة
-          <input id="confirmPwInput" type="password" autocomplete="new-password" placeholder="أعد إدخال كلمة السر الجديدة">
+          <div class="password-wrap"><input id="confirmPwInput" type="password" autocomplete="new-password" placeholder="أعد إدخال كلمة السر الجديدة"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('confirmPwInput',this)">إظهار</button></div>
         </label>
       </div>
       <div style="margin-top:10px">
@@ -4079,6 +4080,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var finSession = null, finSyncTimer = null, finSyncBusy = false, finLastLocalEdit = 0;
   var finPendingPayload=null, finLocalDirty=false, finLastRemoteAt=0, finAutoPoll=null;
 
+  function togglePasswordVisibility(inputId,button){var field=document.getElementById(inputId);if(!field)return;var showing=field.type==="password";field.type=showing?"text":"password";if(button)button.textContent=showing?"إخفاء":"إظهار";}
   function finDecodeRecord(value){
     if(value && value.format === "school-fin-json-v1" && typeof value.data === "string"){
       return JSON.parse(value.data);
