@@ -479,7 +479,7 @@
   #moe004FormSheet #moeAdvanceMetaLines{line-height:1.65}
   #moe004FormSheet #moeAdvanceMetaLines div{margin:2px 0}
 
-.password-wrap{display:flex;align-items:center;gap:6px}.password-wrap input{flex:1;min-width:0}.password-toggle{flex:0 0 auto;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.password-wrap{display:flex;align-items:center;gap:6px}.password-wrap input{flex:1;min-width:0}.password-toggle{flex:0 0 38px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;border-radius:10px;padding:0;cursor:pointer;transition:background .18s,border-color .18s}.password-toggle:hover{background:#dbeafe;border-color:#60a5fa}.password-toggle svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style id="schoolHeaderSpacingFix">
 .doc-head{display:grid!important;grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)!important;align-items:center!important;gap:10px!important;min-width:0!important}
@@ -574,7 +574,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <input id="lEmail" type="email" autocomplete="username" placeholder="أدخلي البريد الإلكتروني" dir="ltr">
     </label>
     <label style="margin-bottom:14px">كلمة المرور الخاصة بالتطبيق
-      <div class="password-wrap"><input id="lPw" type="password" autocomplete="current-password" value="" placeholder="كلمة مرور حساب المدرسة"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('lPw',this)">إظهار</button></div>
+      <div class="password-wrap"><input id="lPw" type="password" autocomplete="current-password" value="" placeholder="كلمة مرور حساب المدرسة"><button type="button" class="password-toggle" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور" onclick="togglePasswordVisibility('lPw',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     </label>
     <button type="button" id="btnDoLogin" class="btn" style="width:100%">دخول إلى السجل المالي</button>
     <button type="button" id="btnResetFirebasePassword" class="btn s" style="width:100%;margin-top:8px;background:#64748b">نسيت كلمة المرور؟ إرسال رابط استعادة للبريد</button>
@@ -594,10 +594,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <input id="rEmail" type="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com">
     </label>
     <label style="margin-bottom:10px">كلمة مرور الحساب
-      <div class="password-wrap"><input id="rPw" type="password" autocomplete="new-password" placeholder="ستة أحرف على الأقل"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('rPw',this)">إظهار</button></div>
+      <div class="password-wrap"><input id="rPw" type="password" autocomplete="new-password" placeholder="ستة أحرف على الأقل"><button type="button" class="password-toggle" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور" onclick="togglePasswordVisibility('rPw',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     </label>
     <label style="margin-bottom:14px">تأكيد كلمة المرور
-      <div class="password-wrap"><input id="rConfirmPw" type="password" autocomplete="new-password" placeholder="أعيدي كتابة كلمة المرور"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('rConfirmPw',this)">إظهار</button></div>
+      <div class="password-wrap"><input id="rConfirmPw" type="password" autocomplete="new-password" placeholder="أعيدي كتابة كلمة المرور"><button type="button" class="password-toggle" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور" onclick="togglePasswordVisibility('rConfirmPw',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     </label>
     <button type="button" id="btnDoRegister" class="btn" style="width:100%">إنشاء حساب المدرسة</button>
     <p style="font-size:12px;color:#64748b;line-height:1.7;margin:10px 0 0">لا نرسل رسالة تأكيد. استخدمي بريداً تستطيع المدرسة الوصول إليه لاستعادة كلمة المرور لاحقاً.</p>
@@ -1062,10 +1062,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       <h3 style="margin-top:0;color:#1e3a5f">🔐 تغيير كلمة سر المدرسة للحساب</h3>
       <div class="g">
         <label>كلمة السر الجديدة (4 أحرف أو أرقام على الأقل)
-          <div class="password-wrap"><input id="newPwInput" type="password" autocomplete="new-password" placeholder="أدخل كلمة السر الجديدة"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('newPwInput',this)">إظهار</button></div>
+          <div class="password-wrap"><input id="newPwInput" type="password" autocomplete="new-password" placeholder="أدخل كلمة السر الجديدة"><button type="button" class="password-toggle" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور" onclick="togglePasswordVisibility('newPwInput',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         </label>
         <label>تأكيد كلمة السر الجديدة
-          <div class="password-wrap"><input id="confirmPwInput" type="password" autocomplete="new-password" placeholder="أعد إدخال كلمة السر الجديدة"><button type="button" class="password-toggle" onclick="togglePasswordVisibility('confirmPwInput',this)">إظهار</button></div>
+          <div class="password-wrap"><input id="confirmPwInput" type="password" autocomplete="new-password" placeholder="أعد إدخال كلمة السر الجديدة"><button type="button" class="password-toggle" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور" onclick="togglePasswordVisibility('confirmPwInput',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         </label>
       </div>
       <div style="margin-top:10px">
@@ -4080,7 +4080,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var finSession = null, finSyncTimer = null, finSyncBusy = false, finLastLocalEdit = 0;
   var finPendingPayload=null, finLocalDirty=false, finLastRemoteAt=0, finAutoPoll=null;
 
-  window.togglePasswordVisibility = function(inputId,button){var field=document.getElementById(inputId);if(!field)return;var showing=field.type==="password";field.type=showing?"text":"password";if(button)button.textContent=showing?"إخفاء":"إظهار";};
+  window.togglePasswordVisibility = function(inputId,button){var field=document.getElementById(inputId);if(!field)return;var showing=field.type==="password";field.type=showing?"text":"password";if(button){button.innerHTML=showing?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';button.setAttribute("aria-label",showing?"إخفاء كلمة المرور":"إظهار كلمة المرور");button.title=showing?"إخفاء كلمة المرور":"إظهار كلمة المرور";}};
   function finDecodeRecord(value){
     if(value && value.format === "school-fin-json-v1" && typeof value.data === "string"){
       return JSON.parse(value.data);
