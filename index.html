@@ -1138,6 +1138,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         <h3 style="margin:0;color:#1e3a5f">📑 النماذج الرسمية: إيصال دفع (MOE-009) • مطالبة مالية • شهادة حسن تنفيذ / إنجاز</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" id="btnPrintOfficialForm" class="btn b2 s">🖨️ طباعة النموذج الحالي</button>
+          <button type="button" id="btnPrintClaimAndCompletion" class="btn s" style="background:#155e75;color:#fff">🖨️ طباعة المطالبة وحسن التنفيذ معًا</button>
           <button type="button" id="btnExportOfficialPdf" class="btn s" title="يفتح نافذة الطباعة؛ اختاري حفظ كملف PDF" style="background:#0f766e;color:#fff">📄 تصدير النموذج PDF</button>
           <button type="button" id="btnSaveOfficialRecord" class="btn s" style="background:#166534;color:#fff">💾 حفظ النموذج</button>
           <button type="button" id="btnResetOfficialForm" class="btn s" style="background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1">🔄 مسح الحقول</button>
@@ -7144,6 +7145,51 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
   else init();
+})();
+</script>
+<script>
+/* طباعة المطالبة المالية وشهادة حسن التنفيذ في عملية واحدة */
+(function(){
+  function bindCombinedOfficialPrint(){
+    var btn=document.getElementById("btnPrintClaimAndCompletion");
+    if(!btn || btn.dataset.combinedPrintBound==="1") return;
+    btn.dataset.combinedPrintBound="1";
+    btn.addEventListener("click",function(){
+      var preview=document.getElementById("officialFormPreview");
+      if(typeof window.renderOfficialForm!=="function" || !preview){
+        alert("تعذر تجهيز النماذج للطباعة. حدّثي الصفحة وحاولي مرة أخرى.");
+        return;
+      }
+      var printWindow=window.open("","_blank");
+      if(!printWindow){
+        alert("يرجى السماح بالنوافذ المنبثقة لهذا الموقع حتى نطبع النموذجين معًا.");
+        return;
+      }
+      var previous=window.activeOfficialForm||"moe009";
+      try{
+        if(typeof window.saveOfficialFormsData==="function") window.saveOfficialFormsData();
+        window.renderOfficialForm("claim");
+        var claimHtml=preview.innerHTML;
+        window.renderOfficialForm("completion");
+        var completionHtml=preview.innerHTML;
+        window.renderOfficialForm(previous);
+        var styles=Array.prototype.map.call(document.querySelectorAll("style"),function(st){return st.outerHTML;}).join("\n");
+        var doc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>المطالبة المالية وشهادة حسن التنفيذ</title>'+styles+
+          '<style>html,body{background:#fff!important;margin:0;padding:0;color:#111}body{font-family:Calibri,Arial,sans-serif}.combined-page{width:100%;box-sizing:border-box;padding:8mm;background:#fff}.combined-page:last-child{break-after:auto;page-break-after:auto}@media print{.combined-page{break-after:page;page-break-after:always}.combined-page:last-child{break-after:auto;page-break-after:auto}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}@page{size:A4 portrait;margin:8mm}</style>'+
+          '</head><body><section class="combined-page">'+claimHtml+'</section><section class="combined-page">'+completionHtml+'</section></body></html>';
+        printWindow.document.open();
+        printWindow.document.write(doc);
+        printWindow.document.close();
+        printWindow.onload=function(){setTimeout(function(){printWindow.focus();printWindow.print();},350);};
+      }catch(err){
+        try{printWindow.close();}catch(e){}
+        window.renderOfficialForm(previous);
+        alert("حدث خطأ أثناء تجهيز النموذجين للطباعة. حاولي تحديث الصفحة ثم أعيدي المحاولة.");
+      }
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bindCombinedOfficialPrint);
+  else bindCombinedOfficialPrint();
 })();
 </script>
 </body>
