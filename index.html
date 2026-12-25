@@ -448,7 +448,7 @@
 
 /* === النماذج الرسمية الثلاثة: MOE-009 / مطالبة مالية / شهادة حسن تنفيذ === */
 .official-workspace{display:flex;direction:rtl;align-items:flex-start;gap:16px}
-.forms-subtabs{display:flex;flex-direction:column;gap:9px;flex:0 0 238px;width:238px;margin:0;padding:10px;background:linear-gradient(180deg,#f8fbff,#eef4fb);border:1px solid #d9e4f1;border-radius:16px;position:sticky;top:12px}
+.forms-subtabs{display:flex;flex-direction:column;gap:9px;flex:0 0 238px;width:238px;margin:0;padding:10px;background:linear-gradient(180deg,#f8fbff,#eef4fb);border:1px solid #d9e4f1;border-radius:16px;position:sticky;top:8px;align-self:flex-start}
 .forms-subtabs button{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:10px 12px;border:1px solid #d6e2ef;border-radius:12px;background:#fff;color:#243b53;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;text-align:right;line-height:1.5;box-shadow:0 2px 5px rgba(23,45,70,.04);transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
 .forms-subtabs button:hover{transform:translateX(-3px);border-color:#8db6e3;background:#f5faff;box-shadow:0 7px 16px rgba(37,99,235,.11)}
 .forms-subtabs button:active{transform:scale(.975)}
@@ -489,6 +489,13 @@
   #moe004FormSheet #moeAdvanceMetaLines div{margin:2px 0}
 
 .password-wrap{display:flex;align-items:center;gap:6px}.password-wrap input{flex:1;min-width:0}.password-toggle{flex:0 0 38px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;border-radius:10px;padding:0;cursor:pointer;transition:background .18s,border-color .18s}.password-toggle:hover{background:#dbeafe;border-color:#60a5fa}.password-toggle svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* لمسات تفاعلية موحدة للأزرار دون تغيير ألوانها أو وظائفها */
+button,.btn,nav button,.nav-btn,.tab-btn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease,border-color .18s ease!important;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):hover,.btn:not(:disabled):hover,nav button:not(:disabled):hover,.nav-btn:not(:disabled):hover,.tab-btn:not(:disabled):hover{filter:brightness(1.035);box-shadow:0 5px 13px rgba(23,45,70,.13)}
+button:not(:disabled):active,.btn:not(:disabled):active,nav button:not(:disabled):active,.nav-btn:not(:disabled):active,.tab-btn:not(:disabled):active{transform:translateY(1px) scale(.975);box-shadow:0 1px 4px rgba(23,45,70,.12)}
+button:focus-visible,.btn:focus-visible,nav button:focus-visible,.nav-btn:focus-visible,.tab-btn:focus-visible{outline:3px solid rgba(59,130,246,.35)!important;outline-offset:2px}
+button:disabled,.btn:disabled{cursor:not-allowed;filter:saturate(.65);opacity:.7}
 </style>
 <style id="schoolHeaderSpacingFix">
 .doc-head{display:grid!important;grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)!important;align-items:center!important;gap:10px!important;min-width:0!important}
