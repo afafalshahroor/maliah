@@ -496,6 +496,44 @@ button:not(:disabled):hover,.btn:not(:disabled):hover,nav button:not(:disabled):
 button:not(:disabled):active,.btn:not(:disabled):active,nav button:not(:disabled):active,.nav-btn:not(:disabled):active,.tab-btn:not(:disabled):active{transform:translateY(1px) scale(.975);box-shadow:0 1px 4px rgba(23,45,70,.12)}
 button:focus-visible,.btn:focus-visible,nav button:focus-visible,.nav-btn:focus-visible,.tab-btn:focus-visible{outline:3px solid rgba(59,130,246,.35)!important;outline-offset:2px}
 button:disabled,.btn:disabled{cursor:not-allowed;filter:saturate(.65);opacity:.7}
+
+/* === الهوية البصرية التركوازية === */
+:root{
+  --bg:#f3f8f8;
+  --surface:#ffffff;
+  --primary:#168b8b;
+  --primary-dark:#106b70;
+  --border:#c9dddd;
+  --text:#18343b;
+  --muted:#587078;
+}
+body{background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#155b68 0%,#168b8b 58%,#36a9a1 100%)}
+nav{background:#e1f0ef;border-bottom-color:#c4dddd}
+nav button{border-color:#b8d7d5;color:#155b68}
+nav button.on{background:#168b8b;border-color:#106b70;color:#fff}
+.btn{background:#168b8b}
+.btn:hover{background:#117779}
+.btn.b2{background:#286d86}
+.btn.g2{background:#27866b}
+.dash-icon{background:#e0f1ef;color:#155b68}
+.dash-title,.prep-credit{color:#155b68}
+.dash-card:hover{border-color:#168b8b}
+th{background:#e3f0ef;color:#155b68}
+.kpi b{color:#155b68}
+.kpi.bal b{color:#155b68}
+.auth-tabs{background:#e4f1f0}
+.auth-tabs button{color:#155b68}
+.auth-tabs button.active{background:#168b8b;color:#fff}
+.forms-subtabs{background:linear-gradient(180deg,#f2f9f8,#e4f2f0);border-color:#c5dfdc}
+.forms-subtabs button{border-color:#c5dfdc;color:#155b68}
+.forms-subtabs button:hover{border-color:#62b8b0;background:#f1fbf9}
+.forms-subtabs button.active{background:linear-gradient(135deg,#155b68,#168b8b);border-color:#126e73;color:#fff}
+.forms-subtabs button .of-icon{background:#e0f1ef;color:#168b8b}
+.official-form-bar{background:#e3f1ef}
+.official-form-title{color:#155b68}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(22,139,139,.18);border-color:#168b8b}
+
 </style>
 <style id="schoolHeaderSpacingFix">
 .doc-head{display:grid!important;grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr)!important;align-items:center!important;gap:10px!important;min-width:0!important}
