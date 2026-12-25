@@ -4667,9 +4667,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       box.innerHTML =
         '<div class="official-form-sheet">' +
           officialHeaderHtml(true) +
-          '<table class="official-form-table" style="width:260px;margin:0 0 8px auto;text-align:left">' +
-            '<tr><td class="lbl" style="text-align:left">مرفق مع إيصال رقم:</td><td style="font-weight:bold;text-align:left">' + esc(d.receiptNo) + '</td></tr>' +
-          '</table>' +
+          '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;width:calc(100% - 12mm);margin:0 0 8px 12mm;font-size:12px;direction:rtl;text-align:left">' +
+            '<span>مرفق مع إيصال رقم:</span>' +
+            '<span style="display:inline-block;min-width:72px;padding:3px 10px;border:1px solid #334155;border-radius:3px;text-align:center;font-weight:bold">(' + esc(d.receiptNo || "     ") + ')</span>' +
+          '</div>' +
           '<div class="official-form-title">مطالبة مالية</div>' +
           '<table class="official-form-table">' +
             '<tr>' +
@@ -4713,9 +4714,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       box.innerHTML =
         '<div class="official-form-sheet">' +
           officialHeaderHtml(true) +
-          '<table class="official-form-table" style="width:260px;margin:0 0 8px auto;text-align:left">' +
-            '<tr><td class="lbl" style="text-align:left">مرفق مع إيصال رقم:</td><td style="font-weight:bold;text-align:left">' + esc(d.receiptNo) + '</td></tr>' +
-          '</table>' +
+          '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;width:calc(100% - 12mm);margin:0 0 8px 12mm;font-size:12px;direction:rtl;text-align:left">' +
+            '<span>مرفق مع إيصال رقم:</span>' +
+            '<span style="display:inline-block;min-width:72px;padding:3px 10px;border:1px solid #334155;border-radius:3px;text-align:center;font-weight:bold">(' + esc(d.receiptNo || "     ") + ')</span>' +
+          '</div>' +
           '<div class="official-form-title green-top">شهادة حسن تنفيذ / إنجاز</div>' +
           '<table class="official-form-table">' +
             '<tr>' +
@@ -5577,7 +5579,7 @@ function highlightTabs() {
         '<div style="margin-top:8px;font-size:11.5px;font-weight:bold;">ختم المدرسة</div>';
     } else if (currentDoc === "claim") {
       body =
-        '<div style="font-size:12px;margin:0 0 6px;text-align:left;direction:rtl;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
+        '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;width:calc(100% - 12mm);margin:0 0 6px 12mm;font-size:12px;direction:rtl;text-align:left;">مرفق مع إيصال رقم: <span style="display:inline-block;min-width:72px;padding:3px 10px;border:1px solid #334155;border-radius:3px;text-align:center;font-weight:bold;">(' + (receiptNo || "     ") + ')</span></div>' +
         '<div style="text-align:center;font-size:15px;font-weight:bold;background:#e2e8f0;border:1px solid #334155;padding:5px;margin-bottom:8px;">مطالبة مالية</div>' +
         '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;">' +
           '<tr>' +
@@ -5611,7 +5613,7 @@ function highlightTabs() {
         '</div>';
     } else {
       body =
-        '<div style="font-size:12px;margin:0 0 6px;text-align:left;direction:rtl;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
+        '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;width:calc(100% - 12mm);margin:0 0 6px 12mm;font-size:12px;direction:rtl;text-align:left;">مرفق مع إيصال رقم: <span style="display:inline-block;min-width:72px;padding:3px 10px;border:1px solid #334155;border-radius:3px;text-align:center;font-weight:bold;">(' + (receiptNo || "     ") + ')</span></div>' +
         '<div style="text-align:center;font-size:15px;font-weight:bold;background:#e2e8f0;border:1px solid #334155;padding:5px;margin-bottom:8px;">شهادة حسن تنفيذ / إنجاز</div>' +
         '<div style="font-size:12.5px;line-height:1.85;margin-bottom:8px;">' +
           'نحن الموقعون أدناه إدارة مدرسة <b>' + school + '</b> وأعضاء اللجنة المالية والمختص فيها نشهد بأن السيد/ة: ' +
@@ -6136,7 +6138,7 @@ function highlightTabs() {
         '<div style="margin-top:8px;font-size:11.5px;font-weight:bold;">ختم المدرسة</div>';
     } else if (currentDoc === "claim") {
       body =
-        '<div style="font-size:12px;margin:0 0 6px;text-align:left;direction:rtl;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
+        '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;width:calc(100% - 12mm);margin:0 0 6px 12mm;font-size:12px;direction:rtl;text-align:left;">مرفق مع إيصال رقم: <span style="display:inline-block;min-width:72px;padding:3px 10px;border:1px solid #334155;border-radius:3px;text-align:center;font-weight:bold;">(' + (receiptNo || "     ") + ')</span></div>' +
         '<div style="text-align:center;font-size:15px;font-weight:bold;background:#e2e8f0;border:1px solid #334155;padding:5px;margin-bottom:8px;">مطالبة مالية</div>' +
         '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;">' +
           '<tr>' +
@@ -6170,7 +6172,7 @@ function highlightTabs() {
         '</div>';
     } else {
       body =
-        '<div style="font-size:12px;margin:0 0 6px;text-align:left;direction:rtl;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
+        '<div style="display:flex;justify-content:flex-start;align-items:center;gap:8px;width:calc(100% - 12mm);margin:0 0 6px 12mm;font-size:12px;direction:rtl;text-align:left;">مرفق مع إيصال رقم: <span style="display:inline-block;min-width:72px;padding:3px 10px;border:1px solid #334155;border-radius:3px;text-align:center;font-weight:bold;">(' + (receiptNo || "     ") + ')</span></div>' +
         '<div style="text-align:center;font-size:15px;font-weight:bold;background:#e2e8f0;border:1px solid #334155;padding:5px;margin-bottom:8px;">شهادة حسن تنفيذ / إنجاز</div>' +
         '<div style="font-size:12.5px;line-height:1.85;margin-bottom:8px;">' +
           'نحن الموقعون أدناه إدارة مدرسة <b>' + school + '</b> وأعضاء اللجنة المالية والمختص فيها نشهد بأن السيد/ة: ' +
