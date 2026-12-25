@@ -7189,6 +7189,20 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       }
       var previous=window.activeOfficialForm || "moe009";
       try{
+        /* تعبئة أسماء لجنة مدرسة ياسر عمرو مباشرة قبل إنشاء نسختي الطباعة */
+        var schoolNat = document.getElementById("ofNationalId");
+        if (schoolNat && String(schoolNat.value).trim() === "26111148") {
+          var committeeValues = {
+            ofMem1: "حنان أبو ارميلة",
+            ofMem2: "فداء بركات يونس سدر",
+            ofMem3: "أسماء خيري شريف سلهب",
+            ofMem4: "عفاف عبد الله عواد البدوي"
+          };
+          Object.keys(committeeValues).forEach(function(id) {
+            var field = document.getElementById(id);
+            if (field) field.value = committeeValues[id];
+          });
+        }
         if(typeof window.saveOfficialFormsData==="function") window.saveOfficialFormsData();
         window.renderOfficialForm("claim");
         var claim=preview.innerHTML;
