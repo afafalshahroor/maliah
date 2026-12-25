@@ -4080,7 +4080,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var finSession = null, finSyncTimer = null, finSyncBusy = false, finLastLocalEdit = 0;
   var finPendingPayload=null, finLocalDirty=false, finLastRemoteAt=0, finAutoPoll=null;
 
-  function togglePasswordVisibility(inputId,button){var field=document.getElementById(inputId);if(!field)return;var showing=field.type==="password";field.type=showing?"text":"password";if(button)button.textContent=showing?"إخفاء":"إظهار";}
+  window.togglePasswordVisibility = function(inputId,button){var field=document.getElementById(inputId);if(!field)return;var showing=field.type==="password";field.type=showing?"text":"password";if(button)button.textContent=showing?"إخفاء":"إظهار";};
   function finDecodeRecord(value){
     if(value && value.format === "school-fin-json-v1" && typeof value.data === "string"){
       return JSON.parse(value.data);
