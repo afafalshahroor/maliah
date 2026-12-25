@@ -7148,68 +7148,99 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
 })();
 </script>
 <script>
-/* طباعة المطالبة المالية وشهادة حسن التنفيذ معاً عبر إطار طباعة مستقل */
+/* طباعة المطالبة المالية وشهادة حسن التنفيذ معاً — معالج موحد للزرين */
 (function(){
-  function removePrintRules(css){
-    var out="",i=0;
-    while(i<css.length){
-      var m=css.slice(i).match(/@media\\s+print\\s*\\{/i);
-      if(!m){out+=css.slice(i);break;}
-      var at=i+m.index, open=css.indexOf("{",at), depth=0, j=open;
-      out+=css.slice(i,at);
-      for(;j<css.length;j++){
-        if(css[j]==="{") depth++;
-        else if(css[j]==="}"){depth--;if(depth===0){j++;break;}}
-      }
-      i=j;
-    }
-    return out;
-  }
-  function bindCombinedOfficialPrint(){
-    var btn=document.getElementById("btnPrintClaimAndCompletion");
-    if(!btn || btn.dataset.combinedPrintBound==="2") return;
-    btn.dataset.combinedPrintBound="2";
-    btn.addEventListener("click",function(){
+  var busy=false;
+  function bind(){
+    document.addEventListener("click",function(e){
+      var btn=e.target && e.target.closest ? e.target.closest("#btnPrintClaimAndCompletion, #btnPrintClaimCompletionTogether") : null;
+      if(!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      if(busy) return;
+      busy=true;
       var preview=document.getElementById("officialFormPreview");
       if(typeof window.renderOfficialForm!=="function" || !preview){
-        alert("تعذر تجهيز النماذج للطباعة. حدّثي الصفحة وحاولي مرة أخرى.");return;
+        busy=false;
+        alert("تعذر تجهيز النموذجين للطباعة. حدّثي الصفحة وحاولي مرة أخرى.");
+        return;
       }
-      var previous=window.activeOfficialForm||"moe009";
-      var frame=document.createElement("iframe");
-      frame.setAttribute("title","معاينة طباعة المطالبة وحسن التنفيذ");
-      frame.style.cssText="position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+      /* فتح النافذة مباشرة من نقرة المستخدم لتجنب حظر النوافذ المنبثقة */
+      var w=window.open("","_blank");
+      if(!w){
+        busy=false;
+        alert("اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي المحاولة.");
+        return;
+      }
+      var previous=window.activeOfficialForm || "moe009";
       try{
         if(typeof window.saveOfficialFormsData==="function") window.saveOfficialFormsData();
         window.renderOfficialForm("claim");
-        var claimHtml=preview.innerHTML;
+        var claim=preview.innerHTML;
         window.renderOfficialForm("completion");
-        var completionHtml=preview.innerHTML;
+        var completion=preview.innerHTML;
         window.renderOfficialForm(previous);
-        var links=Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"]'),function(x){return x.outerHTML;}).join("\\n");
-        var styles=Array.prototype.map.call(document.querySelectorAll("style"),function(x){return "<style>"+removePrintRules(x.textContent||"")+"</style>";}).join("\\n");
-        var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>المطالبة المالية وشهادة حسن التنفيذ</title>'+links+styles+
-          '<style>html,body{background:#fff!important;margin:0!important;padding:0!important;color:#111!important}body{font-family:Calibri,Arial,sans-serif!important}.combined-page{display:block;width:100%;box-sizing:border-box;padding:0;background:#fff;break-after:page;page-break-after:always}.combined-page:last-child{break-after:auto;page-break-after:auto}@page{size:A4 portrait;margin:8mm}@media print{html,body{height:auto!important;overflow:visible!important}.combined-page{break-after:page;page-break-after:always}.combined-page:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>'+
-          '</head><body><section class="combined-page">'+claimHtml+'</section><section class="combined-page">'+completionHtml+'</section></body></html>';
-        document.body.appendChild(frame);
-        var printed=false;
-        function doPrint(){
-          if(printed)return;printed=true;
-          try{frame.contentWindow.focus();frame.contentWindow.print();}
-          catch(e){alert("تعذر فتح الطباعة. حاولي السماح بالطباعة والنوافذ المنبثقة.");}
+        if(!claim || !completion || claim.trim().length<40 || completion.trim().length<40){
+          w.close(); busy=false;
+          alert("لم يكتمل إنشاء أحد النموذجين. تأكدي من تعبئة بياناتهما ثم أعيدي المحاولة.");
+          return;
         }
-        frame.onload=function(){setTimeout(doPrint,500);};
-        frame.srcdoc=html;
-        setTimeout(doPrint,1800);
-        frame.contentWindow.onafterprint=function(){setTimeout(function(){if(frame.parentNode)frame.parentNode.removeChild(frame);},500);};
+        var assets=[];
+        Array.prototype.forEach.call(document.head.querySelectorAll("style,link[rel='stylesheet']"),function(node){
+          var copy=node.cloneNode(true);
+          if(copy.tagName==="LINK") copy.href=node.href;
+          assets.push(copy.outerHTML);
+        });
+        var css='<style>'+
+          '@page{size:A4 portrait;margin:8mm}'+
+          'html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important;direction:rtl!important;font-family:Calibri,Arial,sans-serif!important}'+
+          '*,*:before,*:after{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
+          '.combined-page{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;background:#fff!important;break-after:page!important;page-break-after:always!important;overflow:visible!important}'+
+          '.combined-page:last-child{break-after:auto!important;page-break-after:auto!important}'+
+          '.combined-page>div{width:100%!important;max-width:100%!important;margin:0!important;border-radius:0!important;font-family:Calibri,Arial,sans-serif!important}'+
+          '.combined-page table{width:100%!important;border-collapse:collapse!important}'+
+          '.combined-page img{max-width:100%!important;object-fit:contain!important}'+
+          '@media print{.combined-page{break-after:page!important;page-break-after:always!important}.combined-page:last-child{break-after:auto!important;page-break-after:auto!important}}'+
+          '</style>';
+        var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المطالبة المالية وشهادة حسن التنفيذ</title>'+assets.join("")+css+'</head><body><section class="combined-page">'+claim+'</section><section class="combined-page">'+completion+'</section></body></html>';
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
+        var printed=false;
+        function finish(){
+          if(printed || w.closed) return;
+          var d=w.document;
+          var pages=d.querySelectorAll(".combined-page");
+          if(pages.length!==2 || !pages[0].innerText.trim() || !pages[1].innerText.trim()) return;
+          printed=true;
+          var imgs=Array.prototype.map.call(d.images,function(img){
+            if(img.complete) return Promise.resolve();
+            return new Promise(function(resolve){img.onload=img.onerror=resolve;setTimeout(resolve,5000);});
+          });
+          var fonts=d.fonts && d.fonts.ready ? d.fonts.ready.catch(function(){}) : Promise.resolve();
+          Promise.all(imgs.concat([fonts])).then(function(){
+            setTimeout(function(){
+              try{w.focus();w.print();}
+              catch(err){alert("تعذر تشغيل معاينة الطباعة. أعيدي المحاولة.");}
+              busy=false;
+            },400);
+          });
+        }
+        w.onload=finish;
+        setTimeout(finish,900);
+        setTimeout(function(){if(!printed){busy=false;alert("لم تكتمل معاينة النموذجين. أغلقي نافذة الطباعة وأعيدي المحاولة.");}},9000);
       }catch(err){
-        if(frame.parentNode)frame.parentNode.removeChild(frame);
-        try{window.renderOfficialForm(previous);}catch(e){}
-        alert("حدث خطأ أثناء تجهيز النموذجين للطباعة. حدّثي الصفحة ثم حاولي مرة أخرى.");
+        try{window.renderOfficialForm(previous);}catch(ignore){}
+        try{w.close();}catch(ignore2){}
+        busy=false;
+        console.error("Combined official forms print error:",err);
+        alert("حدث خطأ أثناء تجهيز النموذجين للطباعة. أرسلي صورة رسالة الخطأ إذا تكررت المشكلة.");
       }
-    });
+    },true);
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bindCombinedOfficialPrint);
-  else bindCombinedOfficialPrint();
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bind);
+  else bind();
 })();
 </script>
 </body>
