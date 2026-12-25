@@ -448,7 +448,7 @@
 
 /* === النماذج الرسمية الثلاثة: MOE-009 / مطالبة مالية / شهادة حسن تنفيذ === */
 .official-workspace{display:flex;direction:rtl;align-items:flex-start;gap:16px}
-.forms-subtabs{display:flex;flex-direction:column;gap:9px;flex:0 0 238px;width:238px;margin:0;padding:10px;background:linear-gradient(180deg,#f8fbff,#eef4fb);border:1px solid #d9e4f1;border-radius:16px;position:sticky;top:8px;align-self:flex-start}
+.forms-subtabs{display:flex;flex-direction:column;gap:9px;width:100%;margin:0 0 14px;padding:10px;background:linear-gradient(180deg,#f8fbff,#eef4fb);border:1px solid #d9e4f1;border-radius:16px;position:static;align-self:stretch}
 .forms-subtabs button{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:58px;padding:10px 12px;border:1px solid #d6e2ef;border-radius:12px;background:#fff;color:#243b53;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;text-align:right;line-height:1.5;box-shadow:0 2px 5px rgba(23,45,70,.04);transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
 .forms-subtabs button:hover{transform:translateX(-3px);border-color:#8db6e3;background:#f5faff;box-shadow:0 7px 16px rgba(37,99,235,.11)}
 .forms-subtabs button:active{transform:scale(.975)}
@@ -458,7 +458,7 @@
 .forms-subtabs button .of-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .forms-subtabs button .of-label{flex:1}
 .official-workspace #officialFormPreview{flex:1;min-width:0}
-@media(max-width:760px){.official-workspace{flex-direction:column;gap:12px}.forms-subtabs{position:static;width:100%;flex:0 0 auto;flex-direction:row;overflow-x:auto;padding:8px}.forms-subtabs button{min-width:170px;max-width:220px;min-height:54px}.forms-subtabs button:hover{transform:translateY(-2px)}}
+@media(max-width:760px){.official-workspace{flex-direction:column;gap:12px}.forms-subtabs{position:static;width:100%;flex:0 0 auto;flex-direction:column;padding:8px}.forms-subtabs button{width:100%;min-height:54px}.forms-subtabs button:hover{transform:translateY(-2px)}}
 .official-form-sheet{background:#ffffff;border:1.5px solid #334155;padding:18px 22px;color:#0f172a;font-family:"Tahoma","Segoe UI",Arial,sans-serif;max-width:860px;margin:0 auto;box-shadow:0 2px 10px rgba(15,23,42,0.08)}
 .official-form-basmala{text-align:center;font-family:"Traditional Arabic","Amiri",Tahoma,serif;font-size:19px;font-weight:bold;margin-bottom:6px;color:#0f172a}
 .official-form-header{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;gap:8px}
@@ -1101,6 +1101,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
           <button type="button" id="btnResetOfficialForm" class="btn s" style="background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1">🔄 مسح الحقول</button>
         </div>
       </div>
+      <div class="forms-subtabs np" aria-label="اختيار النموذج الرسمي">
+          <button type="button" class="active" data-oform="moe009" id="ofTabMoe009"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg></span><span class="of-label">إيصال دفع (MOE-009)</span></button>
+          <button type="button" data-oform="claim" id="ofTabClaim"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M4 6v14"/></svg></span><span class="of-label">مطالبة مالية</span></button>
+          <button type="button" data-oform="completion" id="ofTabCompletion"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6z"/><path d="m8.5 11.5 2.2 2.2 4.8-5"/></svg></span><span class="of-label">شهادة حسن تنفيذ / إنجاز</span></button>
+      </div>
 
       <div class="g" style="margin-bottom:10px">
         <label>العام الدراسي<input id="ofYear" value="2025/2026"></label>
@@ -1127,11 +1132,6 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
     <div class="box">
       <div class="official-workspace">
-        <div class="forms-subtabs np" aria-label="اختيار النموذج الرسمي">
-          <button type="button" class="active" data-oform="moe009" id="ofTabMoe009"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg></span><span class="of-label">إيصال دفع (MOE-009)</span></button>
-          <button type="button" data-oform="claim" id="ofTabClaim"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M4 6v14"/></svg></span><span class="of-label">مطالبة مالية</span></button>
-          <button type="button" data-oform="completion" id="ofTabCompletion"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6z"/><path d="m8.5 11.5 2.2 2.2 4.8-5"/></svg></span><span class="of-label">شهادة حسن تنفيذ / إنجاز</span></button>
-        </div>
         <div id="officialFormPreview"></div>
       </div>
       <div class="box np" id="officialRecordsPanel" style="margin-top:12px">
