@@ -4667,8 +4667,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       box.innerHTML =
         '<div class="official-form-sheet">' +
           officialHeaderHtml(true) +
-          '<table class="official-form-table" style="width:260px;margin-bottom:8px">' +
-            '<tr><td class="lbl">مرفق مع إيصال رقم:</td><td style="font-weight:bold">' + esc(d.receiptNo) + '</td></tr>' +
+          '<table class="official-form-table" style="width:260px;margin:0 0 8px auto;text-align:left">' +
+            '<tr><td class="lbl" style="text-align:left">مرفق مع إيصال رقم:</td><td style="font-weight:bold;text-align:left">' + esc(d.receiptNo) + '</td></tr>' +
           '</table>' +
           '<div class="official-form-title">مطالبة مالية</div>' +
           '<table class="official-form-table">' +
@@ -4713,8 +4713,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       box.innerHTML =
         '<div class="official-form-sheet">' +
           officialHeaderHtml(true) +
-          '<table class="official-form-table" style="width:260px;margin-bottom:8px">' +
-            '<tr><td class="lbl">مرفق مع إيصال رقم:</td><td style="font-weight:bold">' + esc(d.receiptNo) + '</td></tr>' +
+          '<table class="official-form-table" style="width:260px;margin:0 0 8px auto;text-align:left">' +
+            '<tr><td class="lbl" style="text-align:left">مرفق مع إيصال رقم:</td><td style="font-weight:bold;text-align:left">' + esc(d.receiptNo) + '</td></tr>' +
           '</table>' +
           '<div class="official-form-title green-top">شهادة حسن تنفيذ / إنجاز</div>' +
           '<table class="official-form-table">' +
@@ -5288,17 +5288,7 @@ document.addEventListener("click", function (e) {
   }
 
   function mountPersistentIdCamera() {
-    var host = el("p6");
-    var actions = host && host.querySelector(".tbar > div");
-    if (!actions || document.getElementById("btnPrintClaimCompletionTogether")) return;
-    var togetherBtn = document.createElement("button");
-    togetherBtn.type = "button";
-    togetherBtn.id = "btnPrintClaimCompletionTogether";
-    togetherBtn.className = "btn g2 s";
-    togetherBtn.textContent = "🖨️ طباعة المطالبة المالية + حسن التنفيذ معاً";
-    togetherBtn.title = "طباعة النموذجين معاً في ملف واحد";
-    togetherBtn.style.cssText = "background:#0f766e;color:#fff;white-space:normal;";
-    actions.appendChild(togetherBtn);
+    /* زر الطباعة الموحّدة موجود مرة واحدة في شريط النماذج الرسمي. */
   }
 
   function normalizeArabicDigits(str) {
@@ -5587,7 +5577,7 @@ function highlightTabs() {
         '<div style="margin-top:8px;font-size:11.5px;font-weight:bold;">ختم المدرسة</div>';
     } else if (currentDoc === "claim") {
       body =
-        '<div style="font-size:12px;margin-bottom:6px;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
+        '<div style="font-size:12px;margin:0 0 6px;text-align:left;direction:rtl;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
         '<div style="text-align:center;font-size:15px;font-weight:bold;background:#e2e8f0;border:1px solid #334155;padding:5px;margin-bottom:8px;">مطالبة مالية</div>' +
         '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;">' +
           '<tr>' +
@@ -5621,7 +5611,7 @@ function highlightTabs() {
         '</div>';
     } else {
       body =
-        '<div style="font-size:12px;margin-bottom:6px;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
+        '<div style="font-size:12px;margin:0 0 6px;text-align:left;direction:rtl;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
         '<div style="text-align:center;font-size:15px;font-weight:bold;background:#e2e8f0;border:1px solid #334155;padding:5px;margin-bottom:8px;">شهادة حسن تنفيذ / إنجاز</div>' +
         '<div style="font-size:12.5px;line-height:1.85;margin-bottom:8px;">' +
           'نحن الموقعون أدناه إدارة مدرسة <b>' + school + '</b> وأعضاء اللجنة المالية والمختص فيها نشهد بأن السيد/ة: ' +
@@ -6146,7 +6136,7 @@ function highlightTabs() {
         '<div style="margin-top:8px;font-size:11.5px;font-weight:bold;">ختم المدرسة</div>';
     } else if (currentDoc === "claim") {
       body =
-        '<div style="font-size:12px;margin-bottom:6px;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
+        '<div style="font-size:12px;margin:0 0 6px;text-align:left;direction:rtl;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
         '<div style="text-align:center;font-size:15px;font-weight:bold;background:#e2e8f0;border:1px solid #334155;padding:5px;margin-bottom:8px;">مطالبة مالية</div>' +
         '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;">' +
           '<tr>' +
@@ -6180,7 +6170,7 @@ function highlightTabs() {
         '</div>';
     } else {
       body =
-        '<div style="font-size:12px;margin-bottom:6px;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
+        '<div style="font-size:12px;margin:0 0 6px;text-align:left;direction:rtl;">مرفق مع إيصال رقم: <b>' + (receiptNo || "-") + '</b></div>' +
         '<div style="text-align:center;font-size:15px;font-weight:bold;background:#e2e8f0;border:1px solid #334155;padding:5px;margin-bottom:8px;">شهادة حسن تنفيذ / إنجاز</div>' +
         '<div style="font-size:12.5px;line-height:1.85;margin-bottom:8px;">' +
           'نحن الموقعون أدناه إدارة مدرسة <b>' + school + '</b> وأعضاء اللجنة المالية والمختص فيها نشهد بأن السيد/ة: ' +
