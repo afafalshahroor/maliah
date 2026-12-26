@@ -1631,7 +1631,7 @@ function drawTable(){
 function previewHtml(){
  var d=fields();
  var trs=rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.day)+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.from)+'</td><td>'+esc(r.to)+'</td><td>'+esc(r.fare)+'</td><td>'+esc(r.details)+'</td></tr>';}).join("");
- while(rows.length<22) trs+='<tr><td>'+(rows.length+1)+'</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+ for(var blankIndex=rows.length;blankIndex<22;blankIndex++) trs+='<tr><td>'+(blankIndex+1)+'</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
  var committee=[d.committee1,d.committee2,d.committee3];
  return '<div id="taPrintSheet" dir="rtl" style="font-family:Calibri,Arial,sans-serif;color:#111;background:#fff;border:1px solid #111;padding:10px;font-size:11px;line-height:1.45">'+
  '<div style="text-align:center;font-weight:bold">بسم الله الرحمن الرحيم</div>'+
