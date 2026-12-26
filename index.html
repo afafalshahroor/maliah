@@ -7345,7 +7345,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     var box=el("transportAllowanceRecords");if(!box)return;
     var list=allRecords().filter(function(r){return r.formType==="transport";}).sort(function(a,b){return String(b.savedAt||"").localeCompare(String(a.savedAt||""));});
     if(!list.length){box.innerHTML='<div style="color:#64748b;font-size:12px">لا توجد نماذج محفوظة بعد.</div>';return;}
-    box.innerHTML=list.map(function(r){var f=r.fields||{};return '<div class="tr-record"><span><b>'+esc(r.recordNo)+'</b> — '+esc(f.trEmployee||"")+' — '+esc(f.trPeriod||"")+'</span><span><button type="button" class="tr-btn light" data-tr-open="'+esc(r.id)+'">فتح / تعديل</button> <button type="button" class="tr-btn light" data-tr-delete="'+esc(r.id)+'">حذف</button></span></div>';}).join("");
+    box.innerHTML=list.map(function(r){var f=r.fields||{};return '<div class="tr-record"><span><b>'+esc(r.recordNo)+'</b> — '+esc(f.trEmployee||"")+' — '+esc(f.trBookDate||f.trPeriod||"")+'</span><span><button type="button" class="tr-btn light" data-tr-open="'+esc(r.id)+'">فتح / تعديل</button> <button type="button" class="tr-btn light" data-tr-delete="'+esc(r.id)+'">حذف</button></span></div>';}).join("");
   }
   function loadRecord(id){
     var rec=allRecords().find(function(r){return r.id===id&&r.formType==="transport";});if(!rec)return;
@@ -7389,7 +7389,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       '<section class="recipient-data"><div><b>اسم المستفيد:</b> '+esc(f.trEmployee)+'</div><div><b>رقم الهوية:</b> '+esc(f.trNationalId)+'</div>'+
       '<div><b>رقم الكتاب:</b> '+esc(f.trBookNo)+'</div><div><b>تاريخه:</b> '+esc(f.trBookDate)+'</div>'+
       '<div class="purpose"><b>بخصوص:</b> '+esc(f.trPurpose)+'</div></section>'+
-      '<table class="travel-table"><thead><tr><th rowspan="2">الرقم</th><th rowspan="2">اليوم</th><th rowspan="2">التاريخ</th><th colspan="2">خطوط السفريات</th><th colspan="2">أجرة مقعد في سيارة ذهاباً وإياباً</th><th rowspan="2">تفصيل مهام السفريات والمرفقات</th></tr><tr><th>من</th><th>إلى</th><th>أغورة</th><th>شيكل</th></tr></thead><tbody>'+
+      '<table class="travel-table"><colgroup><col style="width:4%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:7%"><col style="width:8%"><col style="width:45%"></colgroup><thead><tr><th rowspan="2">الرقم</th><th rowspan="2">اليوم</th><th rowspan="2">التاريخ</th><th colspan="2">خطوط السفريات</th><th colspan="2">أجرة مقعد في سيارة ذهاباً وإياباً</th><th rowspan="2">تفصيل مهام السفريات والمرفقات</th></tr><tr><th>من</th><th>إلى</th><th>أغورة</th><th>شيكل</th></tr></thead><tbody>'+
       f.trRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+[0,1,2,3,4,5,6].map(function(j){return '<td>'+esc(r[j]||"")+'</td>';}).join("")+'</tr>';}).join("")+
       '</tbody><tfoot><tr><th colspan="7">المجموع</th><th>'+Number(f.trTotal||0).toFixed(2)+' شيكل</th></tr></tfoot></table>'+
       '<section class="signatures"><div class="declaration">وبناءً على ذلك أوقّع، ويكتب الاسم والتوقيع بخط يد المستلم ولا يجوز الكتابة نيابةً عنه.</div>'+
