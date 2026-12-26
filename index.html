@@ -6918,40 +6918,33 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
         var heading=document.createElement('h2');
         heading.textContent='استكمال كشف إغلاق نفقات السلفة — الفواتير من رقم 11 فما بعد';
         continuation.appendChild(heading);
-        var table=originalOuter.cloneNode(false);
-        var thead=originalOuter.querySelector('thead');
-        if(thead){
-          var thClone=thead.cloneNode(true);
-          thClone.querySelectorAll('.np').forEach(function(n){n.remove();});
-          table.appendChild(thClone);
-        }
-        var tb=document.createElement('tbody');
-        overflow.forEach(function(row){
-          var rowClone=cleanPrintClone(row);
-          rowClone.style.setProperty('display','table-row','important');
-          rowClone.querySelectorAll('td').forEach(function(cell){
-            cell.style.setProperty('display','table-cell','important');
-            cell.style.setProperty('border','1px solid #222','important');
-            cell.style.setProperty('padding','5px 4px','important');
-            cell.style.setProperty('text-align','center','important');
-            cell.style.setProperty('vertical-align','middle','important');
-            cell.style.setProperty('white-space','normal','important');
-            cell.style.setProperty('overflow-wrap','anywhere','important');
+        // Preserve the exact original table markup and column definitions.
+        var table=originalOuter.cloneNode(true);
+        var oldBody=table.querySelector('#expTb') || table.querySelector('tbody');
+        if(oldBody){
+          oldBody.innerHTML='';
+          overflow.forEach(function(row){
+            var rowClone=cleanPrintClone(row);
+            oldBody.appendChild(rowClone);
           });
-          tb.appendChild(rowClone);
-        });
-        table.appendChild(tb);
-        table.style.cssText='display:table!important;width:100%!important;max-width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;border-spacing:0!important;margin:0!important;';
-        table.querySelectorAll('thead,tbody').forEach(function(group){group.style.setProperty('display',group.tagName==='THEAD'?'table-header-group':'table-row-group','important');});
-        table.querySelectorAll('tr').forEach(function(row){row.style.setProperty('display','table-row','important');});
-        table.querySelectorAll('th,td').forEach(function(cell){
-          cell.style.setProperty('display','table-cell','important');
-          cell.style.setProperty('border','1px solid #222','important');
-          cell.style.setProperty('padding','5px 4px','important');
-          cell.style.setProperty('text-align','center','important');
-          cell.style.setProperty('vertical-align','middle','important');
-          cell.style.setProperty('white-space','normal','important');
-          cell.style.setProperty('overflow-wrap','anywhere','important');
+        }
+        table.removeAttribute('id');
+        table.style.setProperty('display','table','important');
+        table.style.setProperty('width','100%','important');
+        table.style.setProperty('max-width','100%','important');
+        table.style.setProperty('table-layout','fixed','important');
+        table.style.setProperty('border-collapse','collapse','important');
+        table.querySelectorAll('thead').forEach(function(el){el.style.setProperty('display','table-header-group','important');});
+        table.querySelectorAll('tbody').forEach(function(el){el.style.setProperty('display','table-row-group','important');});
+        table.querySelectorAll('tr').forEach(function(el){el.style.setProperty('display','table-row','important');});
+        table.querySelectorAll('th,td').forEach(function(el){
+          el.style.setProperty('display','table-cell','important');
+          el.style.setProperty('border','1px solid #222','important');
+          el.style.setProperty('padding','5px 3px','important');
+          el.style.setProperty('text-align','center','important');
+          el.style.setProperty('vertical-align','middle','important');
+          el.style.setProperty('white-space','normal','important');
+          el.style.setProperty('overflow-wrap','anywhere','important');
         });
         continuation.appendChild(table);
         pages+=continuation.outerHTML;
