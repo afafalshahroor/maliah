@@ -7381,13 +7381,26 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   }
   function printForm(){
     var f=collect(), w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة.");return;}
-    var body='<div class="head"><h2>وزارة التربية والتعليم العالي</h2><h3>مديرية التربية والتعليم</h3><h3>'+esc(f.trSchool)+'</h3><h2>بدل المواصلات الدورية والمهام الميدانية والدورات الرسمية</h2></div>'+
-      '<div class="meta"><span>اسم الموظف: '+esc(f.trEmployee)+'</span><span>رقم الهوية: '+esc(f.trNationalId)+'</span><span>المسمى الوظيفي: '+esc(f.trJob)+'</span><span>الفترة: '+esc(f.trPeriod)+'</span><span>العام الدراسي: '+esc(f.trYear)+'</span></div>'+
+    var officialHeader=document.querySelector("#moe004FormSheet .moe-top-sheet-header");
+    var headerHtml="";
+    if(officialHeader){
+      var headerClone=officialHeader.cloneNode(true);
+      var schoolLabel=headerClone.querySelector("#moeSchoolName");
+      if(schoolLabel)schoolLabel.textContent=f.trSchool||"ياسر عمرو الثانوية للبنات";
+      headerHtml='<div class="moe-top-sheet-header">'+headerClone.innerHTML+'</div>';
+    }else{
+      headerHtml='<div class="moe-top-sheet-header"><div class="doc-head"><div class="doc-head-right"><div><b>دولة فلسطين</b></div><div><b>وزارة التربية والتعليم العالي</b></div><div>مديرية التربية والتعليم</div><div>مدرسة : <b>'+esc(f.trSchool)+'</b></div></div><div class="doc-head-center"><b>شعار دولة فلسطين</b></div><div class="doc-head-left">State of Palestine<br>Ministry of Education</div></div></div>';
+    }
+    var body=headerHtml+
+      '<div class="receipt-intro"><div class="receipt-line"><b>المدرسة:</b> '+esc(f.trSchool)+' <span class="receipt-date"><b>التاريخ:</b> ....................</span></div>'+
+      '<p>أنا الموقع اسمي أدناه: <b>أسيل عماد داوود النتشة</b>، بالإضافة إلى الطالبة <b>سارة شبانه</b>، حامل هوية رقم: <b>(854465879)</b>.</p>'+
+      '<p>استلمت المبلغ المبين أدناه وقدره <b>........................ شيكل جديد</b> بدل مواصلات بناءً على كتاب التكليف الرسمي المرفق رقم <b>....................</b>، والمتعلق بـ <b>تنفيذ المرحلة الأخيرة من مسابقة التقييم الموسع لمهارات اللغة الإنجليزية</b> بتاريخ <b>.................... م</b>.</p></div>'+
+      '<div class="transport-print-title">كشف تفاصيل بدل المواصلات والمهام</div>'+
       '<table><thead><tr><th>م</th><th>التاريخ</th><th>المهمة / سبب التنقل</th><th>خط السير (من – إلى)</th><th>المسافة / كم</th><th>بدل المواصلات (شيكل)</th><th>ملاحظات</th></tr></thead><tbody>'+
       f.trRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join("")+'</tr>';}).join("")+
       '</tbody><tfoot><tr><th colspan="5">الإجمالي</th><th>'+Number(f.trTotal).toFixed(2)+'</th><th>شيكل</th></tr></tfoot></table>'+
       '<p><b>ملاحظات عامة:</b> '+esc(f.trNotes)+'</p><div class="sign"><div>مديرة المدرسة<br>'+esc(f.trManager)+'<br><br>التوقيع: ................</div><div>عضو اللجنة<br>'+esc(f.trMember1)+'<br><br>التوقيع: ................</div><div>عضو اللجنة<br>'+esc(f.trMember2)+'<br><br>التوقيع: ................</div><div>العضو المختص<br>'+esc(f.trMember3)+'<br><br>التوقيع: ................</div></div>';
-    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بدل المواصلات</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Calibri,Tahoma,Arial,sans-serif;color:#111;font-size:11px}.head{text-align:center;line-height:1.25;margin-bottom:12px}.head h2,.head h3{margin:2px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:5px;text-align:center;overflow-wrap:anywhere}th{background:#edf2f7}.sign{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px;text-align:center;font-weight:bold}p{margin-top:12px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+body+'</body></html>');
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بدل المواصلات</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Calibri,Tahoma,Arial,sans-serif;color:#111;font-size:11px}.moe-top-sheet-header{border:1.5px solid #334155;background:#f8fafc;padding:8px 12px;margin-bottom:10px;border-radius:8px}.doc-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border-bottom:1.5px solid #475569;padding-bottom:8px;margin-bottom:8px}.doc-head-right{text-align:right;line-height:1.7;font-size:12px}.doc-head-center{text-align:center;display:flex;align-items:center;justify-content:center}.doc-head-center .eagle-emblem{width:90px;height:76px}.doc-head-center img{max-width:100%;max-height:100%;object-fit:contain}.doc-head-left{text-align:left;direction:ltr;line-height:1.7;font-size:11px;font-weight:bold}.receipt-intro{font-size:12px;line-height:1.9;margin:8px 0 10px;border:1px solid #64748b;padding:8px 10px}.receipt-intro p{margin:5px 0}.receipt-line{font-weight:600}.receipt-date{float:left}.transport-print-title{text-align:center;font-weight:bold;font-size:13px;background:#e2e8f0;border:1px solid #475569;padding:5px;margin:8px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:5px;text-align:center;overflow-wrap:anywhere}th{background:#edf2f7}.sign{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px;text-align:center;font-weight:bold}p{margin-top:12px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+body+'</body></html>');
     w.document.close();w.onload=function(){setTimeout(function(){w.focus();w.print();},350);};
   }
   function showTransport(){
