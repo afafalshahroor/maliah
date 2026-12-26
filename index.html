@@ -7355,7 +7355,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     var rec=allRecords().find(function(r){return r.id===id&&r.formType==="transport";});if(!rec)return;
     editingId=id;var f=rec.fields||{};
     fieldIds.forEach(function(k){if(el(k))el(k).value=f[k]||"";});
-    el(rowBodyId).innerHTML="";(f.trRows||[]).forEach(addRow);if(!el(rowBodyId).children.length)for(var i=0;i<12;i++)addRow();
+    el(rowBodyId).innerHTML="";(f.trRows||[]).forEach(addRow);if(!el(rowBodyId).children.length)for(var i=0;i<10;i++)addRow();
     el("trSave").textContent="💾 تحديث النموذج المحفوظ";updateTotal();
     el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -7373,7 +7373,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   function clearForm(){
     fieldIds.forEach(function(id){if(el(id))el(id).value="";});
     el("trSchool").value=val("ofSchool")||"ياسر عمرو الثانوية للبنات";
-    el(rowBodyId).innerHTML="";for(var i=0;i<12;i++)addRow();
+    el(rowBodyId).innerHTML="";for(var i=0;i<10;i++)addRow();
     editingId=null;el("trSave").textContent="💾 حفظ النموذج";
   }
   function printForm(){
@@ -7442,7 +7442,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       if(open)loadRecord(open.getAttribute("data-tr-open"));
       if(del){var id=del.getAttribute("data-tr-delete");if(confirm("هل تريدين حذف هذا النموذج؟")){window.officialFormsRecords=allRecords().filter(function(r){return r.id!==id;});persistRecords();if(editingId===id)clearForm();}}
     });
-    for(var i=0;i<12;i++)addRow();renderRecords();
+    for(var i=0;i<10;i++)addRow();renderRecords();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
 })();
