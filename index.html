@@ -1294,7 +1294,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     "مكالمات الجوال",
     "نشاطات ترفيهية وتعليمية للصفوف التمهيدية",
     "أدوات وأجهزة تعليمية للصفوف التمهيدية",
-    "نفقات التعليم المساني",
+    "نفقات التعليم المسائي",
     "اجور العاملين في المقاصف المدارة ذاتياً",
     "اعفاءات المقاصف"
   ];
@@ -1316,7 +1316,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     "مكالمات الجوال": 0.0,
     "نشاطات ترفيهية وتعليمية للصفوف التمهيدية": 0.0,
     "أدوات وأجهزة تعليمية للصفوف التمهيدية": 0.0,
-    "نفقات التعليم المساني": 0.0,
+    "نفقات التعليم المسائي": 0.0,
     "اجور العاملين في المقاصف المدارة ذاتياً": 0.0,
     "اعفاءات المقاصف": 0.0
   };
@@ -1477,6 +1477,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       Object.keys(budgets).forEach(function(k){ if(CATS.indexOf(k) === -1 && !isPhoneOrDeductionBudgetCategory(k)) CATS.push(k); });
     }
     if(budgets["فواتير الجوال"] != null && budgets["مكالمات الجوال"] == null) budgets["مكالمات الجوال"] = Number(budgets["فواتير الجوال"])||0;
+    if(budgets["نفقات التعليم المساني"] != null && budgets["نفقات التعليم المسائي"] == null) budgets["نفقات التعليم المسائي"] = Number(budgets["نفقات التعليم المساني"])||0;
+    CATS = CATS.map(function(k){ return k === "نفقات التعليم المساني" ? "نفقات التعليم المسائي" : k; });
     CATS = CATS.filter(function(k){ return k !== "فواتير الجوال" && k !== "مكالمات الجوال"; });
     CATS.splice(Math.min(13,CATS.length),0,"مكالمات الجوال");
     if(Array.isArray(saved.tenders) && saved.tenders.length) tenders = saved.tenders;
