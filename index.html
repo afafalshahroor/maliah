@@ -1187,10 +1187,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     #transportAllowanceModule label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
     #transportAllowanceModule input,#transportAllowanceModule textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:6px;padding:7px;font:inherit;background:#fff}
     #transportAllowanceModule .tr-scroll{overflow-x:auto}
-    #transportAllowanceModule table{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}
-    #transportAllowanceModule th,#transportAllowanceModule td{border:1px solid #94a3b8;padding:5px;text-align:center}
+    #transportAllowanceModule table{width:100%;border-collapse:collapse;min-width:900px;font-size:12px}
+    #transportAllowanceModule th,#transportAllowanceModule td{border:1px solid #94a3b8;padding:4px;text-align:center}
     #transportAllowanceModule th{background:#eaf1f7}
-    #transportAllowanceModule td input{border:0;border-radius:0;padding:5px;text-align:center}
+    #transportAllowanceModule td input{border:0;border-radius:0;padding:4px;text-align:center}
     #transportAllowanceModule .tr-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
     #transportAllowanceModule .tr-btn{border:0;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer;background:#1e3a5f;color:white}
     #transportAllowanceModule .tr-btn.alt{background:#0f766e}
@@ -1199,20 +1199,23 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     #transportAllowanceModule .tr-record{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:8px;border:1px solid #dbe3ec;border-radius:7px;margin:6px 0}
     @media print{#transportAllowanceModule .np{display:none!important}}
   </style>
-  <h3 style="margin:0 0 12px;color:#1e3a5f">نموذج بدل المواصلات الدورية والمهام الميدانية والدورات الرسمية للعاملين في المدرسة</h3>
+  <h3 style="margin:0 0 12px;color:#1e3a5f">نموذج المواصلات الدورية</h3>
   <div class="tr-grid">
-    <label>اسم الموظف / الموظفة<input id="trEmployee" type="text" autocomplete="off"></label>
+    <label>اسم المستفيد<input id="trEmployee" type="text" autocomplete="off"></label>
     <label>رقم الهوية<input id="trNationalId" type="text" inputmode="numeric" dir="ltr"></label>
-    <label>المسمى الوظيفي<input id="trJob" type="text"></label>
-    <label>الفترة / الشهر<input id="trPeriod" type="text" placeholder="مثال: كانون الأول 2026"></label>
-    <label>العام الدراسي<input id="trYear" type="text" value="2026/2027"></label>
+    <label>رقم كتاب التكليف<input id="trBookNo" type="text"></label>
+    <label>تاريخ الكتاب<input id="trBookDate" type="text" placeholder="يوم/شهر/سنة" dir="ltr"></label>
+    <label style="grid-column:1/-1">بخصوص ماذا؟ / موضوع التكليف<input id="trPurpose" type="text"></label>
     <label>المدرسة<input id="trSchool" type="text" value="ياسر عمرو الثانوية للبنات"></label>
   </div>
   <div class="tr-scroll">
     <table id="transportAllowanceTable">
-      <thead><tr><th style="width:38px">م</th><th>التاريخ</th><th>المهمة / سبب التنقل</th><th>خط السير (من – إلى)</th><th>المسافة / كم</th><th>بدل المواصلات (شيكل)</th><th>ملاحظات</th></tr></thead>
+      <thead>
+        <tr><th rowspan="2" style="width:38px">الرقم</th><th rowspan="2">اليوم</th><th rowspan="2">التاريخ</th><th colspan="2">خطوط السفريات</th><th colspan="2">أجرة مقعد في سيارة ذهاباً وإياباً</th><th rowspan="2">تفصيل مهام السفريات والمرفقات</th></tr>
+        <tr><th>من</th><th>إلى</th><th>أغورة</th><th>شيكل</th></tr>
+      </thead>
       <tbody id="transportAllowanceRows"></tbody>
-      <tfoot><tr><th colspan="5">إجمالي بدل المواصلات</th><th id="transportAllowanceTotal" class="tr-total">0.00</th><th>شيكل</th></tr></tfoot>
+      <tfoot><tr><th colspan="7">المجموع</th><th id="transportAllowanceTotal" class="tr-total">0.00</th></tr></tfoot>
     </table>
   </div>
   <div class="tr-actions np">
@@ -1221,16 +1224,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <button type="button" class="tr-btn" id="trPrint">🖨️ طباعة A4</button>
     <button type="button" class="tr-btn light" id="trClear">مسح الحقول</button>
   </div>
-  <div class="tr-grid">
-    <label>ملاحظات عامة<textarea id="trNotes" rows="2"></textarea></label>
-    <label>اسم المسؤول / المديرة<input id="trManager" type="text" value="حنان أبو ارميلة"></label>
-    <label>اسم عضو اللجنة<input id="trMember1" type="text" value="فداء بركات يونس سدر"></label>
-    <label>اسم عضو اللجنة<input id="trMember2" type="text" value="أسماء خيري شريف سلهب"></label>
-    <label>العضو المختص<input id="trMember3" type="text" value="عفاف عبد الله عواد البدوي"></label>
-  </div>
   <div class="np" style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px">
     <b>النماذج المحفوظة</b><div id="transportAllowanceRecords" style="margin-top:7px"></div>
   </div>
+
 </div>
       </div>
       <div class="box np" id="officialRecordsPanel" style="margin-top:12px">
@@ -7315,7 +7312,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
 (function(){
   "use strict";
   var moduleId="transportAllowanceModule", rowBodyId="transportAllowanceRows";
-  var fieldIds=["trEmployee","trNationalId","trJob","trPeriod","trYear","trSchool","trNotes","trManager","trMember1","trMember2","trMember3"];
+  var fieldIds=["trEmployee","trNationalId","trBookNo","trBookDate","trPurpose","trSchool"];
   var editingId=null;
   function el(id){return document.getElementById(id);}
   function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -7324,11 +7321,11 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   function addRow(data){
     var n=el(rowBodyId).children.length+1, r=data||[];
     var tr=document.createElement("tr");
-    tr.innerHTML='<td>'+n+'</td><td><input type="text" placeholder="يوم/شهر/سنة" dir="ltr" value="'+esc(r[0])+'"></td><td><input type="text" value="'+esc(r[1])+'"></td><td><input type="text" value="'+esc(r[2])+'"></td><td><input type="number" min="0" step="0.1" value="'+esc(r[3])+'"></td><td><input type="number" min="0" step="0.01" value="'+esc(r[4])+'"></td><td><input type="text" value="'+esc(r[5])+'"></td>';
+    tr.innerHTML='<td>'+n+'</td>'+[0,1,2,3,4,5,6].map(function(i){var typ=(i===4||i===5)?'number':'text';var ph=i===0?'اسم اليوم':(i===1?'يوم/شهر/سنة':'');return '<td><input type="'+typ+'" '+(i===1?'dir="ltr" ':'')+(typ==='number'?'min="0" step="1" ':'')+'placeholder="'+ph+'" value="'+esc(r[i]||'')+'"></td>';}).join('');
     el(rowBodyId).appendChild(tr); updateTotal();
   }
   function updateTotal(){
-    var sum=rows().reduce(function(a,r){return a+(Number(r[4])||0);},0);
+    var sum=rows().reduce(function(a,r){return a+(Number(r[5])||0)+(Number(r[4])||0)/100;},0);
     el("transportAllowanceTotal").textContent=sum.toFixed(2);
   }
   function schoolKey(){return String(window.currentOfficialSchoolSid||(el("ofNationalId")&&el("ofNationalId").value)||"default").trim();}
@@ -7359,65 +7356,59 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
   }
   function save(){
-    if(!val("trEmployee")){alert("أدخلي اسم الموظف قبل الحفظ.");return;}
+    if(!val("trEmployee")){alert("أدخلي اسم المستفيد قبل الحفظ.");return;}
     var f=collect(), list=allRecords(), rec=editingId&&list.find(function(r){return r.id===editingId;});
-    if(rec){rec.fields=f;rec.date=val("trPeriod");rec.savedAt=new Date().toISOString();}
+    if(rec){rec.fields=f;rec.date=val("trBookDate");rec.savedAt=new Date().toISOString();}
     else{
       var next=list.filter(function(r){return r.formType==="transport";}).length+1;
-      rec={id:"tr_"+Date.now(),recordNo:"TR-"+(val("trYear")||"2026/2027")+"-"+String(next).padStart(4,"0"),formType:"transport",formLabel:"بدل المواصلات والمهام الميدانية والدورات الرسمية",date:val("trPeriod"),fields:f,savedAt:new Date().toISOString()};
+      rec={id:"tr_"+Date.now(),recordNo:"TR-"+(val("trYear")||"2026/2027")+"-"+String(next).padStart(4,"0"),formType:"transport",formLabel:"بدل المواصلات والمهام الميدانية والدورات الرسمية",date:val("trBookDate"),fields:f,savedAt:new Date().toISOString()};
       list.push(rec);
     }
     if(persistRecords()){editingId=rec.id;el("trSave").textContent="💾 تحديث النموذج المحفوظ";alert("تم حفظ النموذج بنجاح.");}
   }
   function clearForm(){
     fieldIds.forEach(function(id){if(el(id))el(id).value="";});
-    el("trYear").value="2026/2027";el("trSchool").value=val("ofSchool")||"ياسر عمرو الثانوية للبنات";
-    el("trManager").value=val("ofMem1")||"حنان أبو ارميلة";
-    el("trMember1").value=val("ofMem2")||"فداء بركات يونس سدر";
-    el("trMember2").value=val("ofMem3")||"أسماء خيري شريف سلهب";
-    el("trMember3").value=val("ofMem4")||"عفاف عبد الله عواد البدوي";
+    el("trSchool").value=val("ofSchool")||"ياسر عمرو الثانوية للبنات";
     el(rowBodyId).innerHTML="";for(var i=0;i<22;i++)addRow();
     editingId=null;el("trSave").textContent="💾 حفظ النموذج";
   }
   function printForm(){
-    var f=collect(), w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة.");return;}
-    var officialHeader=document.querySelector("#moe004FormSheet .moe-top-sheet-header");
-    var headerHtml="";
+    var f=collect(), w=window.open("","_blank");
+    if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة.");return;}
+    var officialHeader=document.querySelector("#moe004FormSheet .moe-top-sheet-header"),headerHtml="";
     if(officialHeader){
       var headerClone=officialHeader.cloneNode(true);
       var schoolLabel=headerClone.querySelector("#moeSchoolName");
-      if(schoolLabel)schoolLabel.textContent=f.trSchool||"ياسر عمرو الثانوية للبنات";
+      if(schoolLabel)schoolLabel.textContent=f.trSchool||"";
       headerHtml='<div class="moe-top-sheet-header">'+headerClone.innerHTML+'</div>';
     }else{
-      headerHtml='<div class="moe-top-sheet-header"><div class="doc-head"><div class="doc-head-right"><div><b>دولة فلسطين</b></div><div><b>وزارة التربية والتعليم العالي</b></div><div>مديرية التربية والتعليم</div><div>مدرسة : <b>'+esc(f.trSchool)+'</b></div></div><div class="doc-head-center"><b>شعار دولة فلسطين</b></div><div class="doc-head-left">State of Palestine<br>Ministry of Education</div></div></div>';
+      headerHtml='<div class="moe-top-sheet-header"><div class="doc-head"><div class="doc-head-right"><b>دولة فلسطين<br>وزارة التربية والتعليم العالي<br>مديرية التربية والتعليم<br>مدرسة: '+esc(f.trSchool)+'</b></div><div class="doc-head-center">شعار دولة فلسطين</div><div class="doc-head-left">State of Palestine<br>Ministry of Education</div></div></div>';
     }
-    var body=headerHtml+
-      '<div class="receipt-intro"><div class="receipt-line"><b>المدرسة:</b> '+esc(f.trSchool)+' <span class="receipt-date"><b>التاريخ:</b> ....................</span></div>'+
-      '<p>أنا الموقع اسمي أدناه: <b>أسيل عماد داوود النتشة</b>، بالإضافة إلى الطالبة <b>سارة شبانه</b>، حامل هوية رقم: <b>(854465879)</b>.</p>'+
-      '<p>استلمت المبلغ المبين أدناه وقدره <b>........................ شيكل جديد</b> بدل مواصلات بناءً على كتاب التكليف الرسمي المرفق رقم <b>....................</b>، والمتعلق بـ <b>تنفيذ المرحلة الأخيرة من مسابقة التقييم الموسع لمهارات اللغة الإنجليزية</b> بتاريخ <b>.................... م</b>.</p></div>'+
-      '<div class="transport-print-title">كشف تفاصيل بدل المواصلات والمهام</div>'+
-      '<table><thead><tr><th>م</th><th>التاريخ</th><th>المهمة / سبب التنقل</th><th>خط السير (من – إلى)</th><th>المسافة / كم</th><th>بدل المواصلات (شيكل)</th><th>ملاحظات</th></tr></thead><tbody>'+
-      f.trRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join("")+'</tr>';}).join("")+
-      '</tbody><tfoot><tr><th colspan="5">الإجمالي</th><th>'+Number(f.trTotal).toFixed(2)+'</th><th>شيكل</th></tr></tfoot></table>'+
-      '<div class="receipt-signoff"><div class="receiver-declaration">وبناءً على ذلك أوقّع: <b>الاسم والتوقيع يكتبان بخط يد المستلم، ولا يجوز الكتابة نيابةً عنه.</b></div>'+
-      '<div class="approval-heading"><b>مصدّق / أعضاء اللجنة المالية:</b><b>اسم المستلم: أسيل عماد داوود النتشة</b></div>'+
-      '<table class="approval-table"><thead><tr><th style="width:9%">الرقم</th><th style="width:38%">الاسم</th><th style="width:25%">التوقيع</th><th style="width:28%">اعتماد المدرسة</th></tr></thead><tbody>'+
-      '<tr><td>1-</td><td>نجلاء عصافرة</td><td></td><td rowspan="3">توقيعه: __________________<br><br>اسم مديرة المدرسة<br>خلود أبو خلف</td></tr>'+
-      '<tr><td>2-</td><td>إكرام داوود</td><td></td></tr><tr><td>3-</td><td>أسيل النتشة</td><td></td></tr>'+
-      '<tr><td colspan="2">توقيع العضو المختص (سكرتير، مسؤول مختبر / مكتبة / رياضة / كشافة / صحة / مسابقات / غيرها)</td><td>توقيعه: __________</td><td></td></tr></tbody></table>'+
-      '<div class="stamp-area">الخاتم الرسمي</div>'+
-      '<div class="important-notes"><b>ملاحظات هامة:</b>'+
+    var body='<main class="transport-page">'+headerHtml+
+      '<h2 class="transport-title">مواصلات دورية</h2>'+
+      '<section class="recipient-data"><div><b>اسم المستفيد:</b> '+esc(f.trEmployee)+'</div><div><b>رقم الهوية:</b> '+esc(f.trNationalId)+'</div>'+
+      '<div><b>رقم الكتاب:</b> '+esc(f.trBookNo)+'</div><div><b>تاريخه:</b> '+esc(f.trBookDate)+'</div>'+
+      '<div class="purpose"><b>بخصوص:</b> '+esc(f.trPurpose)+'</div></section>'+
+      '<table class="travel-table"><thead><tr><th rowspan="2">الرقم</th><th rowspan="2">اليوم</th><th rowspan="2">التاريخ</th><th colspan="2">خطوط السفريات</th><th colspan="2">أجرة مقعد في سيارة ذهاباً وإياباً</th><th rowspan="2">تفصيل مهام السفريات والمرفقات</th></tr><tr><th>من</th><th>إلى</th><th>أغورة</th><th>شيكل</th></tr></thead><tbody>'+
+      f.trRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+[0,1,2,3,4,5,6].map(function(j){return '<td>'+esc(r[j]||"")+'</td>';}).join("")+'</tr>';}).join("")+
+      '</tbody><tfoot><tr><th colspan="7">المجموع</th><th>'+Number(f.trTotal||0).toFixed(2)+' شيكل</th></tr></tfoot></table>'+
+      '<section class="signatures"><div class="declaration">وبناءً على ذلك أوقّع، ويكتب الاسم والتوقيع بخط يد المستلم ولا يجوز الكتابة نيابةً عنه.</div>'+
+      '<div class="signature-grid"><div>اسم المستلم: __________________<br><br>التوقيع: __________________</div><div>تصديق اللجنة المالية:<br><br>الاسم: __________________<br>التوقيع: __________________</div><div>اعتماد مديرة المدرسة:<br><br>الاسم: __________________<br>التوقيع: __________________</div></div>'+
+      '<div class="stamp">الخاتم الرسمي</div></section>'+
+      '<section class="notes"><b>ملاحظات هامة:</b>'+
       '<p>1- يرفق مع هذا النموذج مطالبة مالية موقعة بخط يد المستلم للمبلغ.</p>'+
-      '<p>2- لا يستخدم هذا الإيصال لدفع أجرة عمل أو صيانة أو نقل وسائل وخدمات (أثاث، معدات، كتب، ...)، وإنما يستخدم لأجور دورات وتكليف رسمي للمعلمين والطلبة، ويرفق معه كتاب التكليف للمعلم/ة ووثائق المركبة والسائق وقائمة بأسماء المشاركين من الطلبة في فعاليات وأنشطة تربوية مختلفة.</p>'+
-      '<p>3- يمكن استخدامه أيضاً في نهاية كل شهر كخلاصة لسفريات المدير/ة، السكرتير/ة، آذن/ة، مع ضرورة تفصيل مهام السفريات وإرفاق المعززات معها (نسخة عن كتاب التكليف أو بعض الوثائق والمراسلات الصادرة أو الواردة)، مع مراعاة التقنين (التقليص) من السفريات الدورية قدر الإمكان إلا للضرورة القصوى وبما تسمح به إمكانيات المدرسة المادية (الميزانية)، تجنباً لاستنفاذ الميزانية.</p>'+
-      '<p>4- يكتب المبلغ الإجمالي لكل سفرة (ذهاباً وإياباً) في الخانة المخصصة، وفي حالة وجود أكثر من سفرة مثل (السهلة – باب الزاوية / باب الزاوية – مبنى المديرية) تستخدم الخانة الفارغة بعد كل رقم لإجمالي السفرية الثانية.</p>'+
+      '<p>2- لا يستخدم هذا الإيصال لدفع أجرة عمل أو صيانة أو نقل وسائل وخدمات (أثاث، معدات، كتب، ...)، وإنما يستخدم لأجور دورات وتكليف رسمي للمعلمين والطلبة، ويرفق معه كتاب التكليف ووثائق المركبة والسائق وقائمة المشاركين.</p>'+
+      '<p>3- يمكن استخدامه في نهاية الشهر كخلاصة للسفريات، مع تفصيل المهام وإرفاق المعززات، والتقنين من السفريات الدورية إلا للضرورة القصوى وبما تسمح به ميزانية المدرسة.</p>'+
+      '<p>4- يكتب المبلغ الإجمالي لكل سفرة ذهاباً وإياباً، وتستخدم الخانة الفارغة لإجمالي سفرة ثانية عند تعدد السفريات.</p>'+
       '<p>5- تستخدم التسعيرة الفعلية للأجور (مقعد في سيارة)، ولا تستخدم تسعيرة الطلبات في سيارة أجرة.</p>'+
-      '<p>6- يعتمد هذا النموذج رسمياً ولا يعتمد غيره؛ لذا يحتفظ بنسخة منه في الأرشيف للتصوير عنها عند الحاجة.</p>'+
-      '<p>7- يجب أن تتطابق التواقيع أعلاه للجنة المالية مع التواقيع على نموذج اللجنة المالية الرسمي.</p>'+
-      '<p>8- يستثنى النائب/ة والسكرتير/ة من أعضاء اللجنة المالية إلا إذا كان أي منهما عضواً مختصاً، فيوقع في الخانة المخصصة (3) كما هو أعلاه.</p></div>'+
-      '<div class="jurisdiction"><b>جهة الاختصاص: قسم الرقابة الداخلية</b><br>عبد الرحمن المغالسة<br>ر.د/ع.م/</div>';
-    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بدل المواصلات</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Calibri,Tahoma,Arial,sans-serif;color:#111;font-size:11px}.moe-top-sheet-header{border:1.5px solid #334155;background:#f8fafc;padding:8px 12px;margin-bottom:10px;border-radius:8px}.doc-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;border-bottom:1.5px solid #475569;padding-bottom:8px;margin-bottom:8px}.doc-head-right{text-align:right;line-height:1.7;font-size:12px}.doc-head-center{text-align:center;display:flex;align-items:center;justify-content:center}.doc-head-center .eagle-emblem{width:90px;height:76px}.doc-head-center img{max-width:100%;max-height:100%;object-fit:contain}.doc-head-left{text-align:left;direction:ltr;line-height:1.7;font-size:11px;font-weight:bold}.receipt-intro{font-size:12px;line-height:1.9;margin:8px 0 10px;border:1px solid #64748b;padding:8px 10px}.receipt-intro p{margin:5px 0}.receipt-line{font-weight:600}.receipt-date{float:left}.transport-print-title{text-align:center;font-weight:bold;font-size:13px;background:#e2e8f0;border:1px solid #475569;padding:5px;margin:8px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:5px;text-align:center;overflow-wrap:anywhere}th{background:#edf2f7}.receipt-signoff{margin-top:10px;font-size:10.5px;line-height:1.55}.receiver-declaration{text-align:center;font-weight:bold;margin:7px 0}.approval-heading{display:flex;justify-content:space-between;gap:12px;margin:8px 0 5px;font-size:11px}.approval-table{font-size:10px;margin-bottom:7px}.approval-table th,.approval-table td{padding:4px}.stamp-area{height:42px;text-align:left;padding:8px 30px;font-weight:bold}.important-notes{font-size:9.5px;line-height:1.45;margin-top:6px}.important-notes p{margin:2px 0;text-align:justify}.jurisdiction{text-align:left;font-size:9.5px;font-weight:bold;line-height:1.45;margin-top:5px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+body+'</body></html>');
-    w.document.close();w.onload=function(){setTimeout(function(){w.focus();w.print();},350);};
+      '<p>6- يعتمد هذا النموذج رسمياً ويحتفظ بنسخة منه في الأرشيف.</p>'+
+      '<p>7- يجب أن تتطابق تواقيع اللجنة المالية مع التواقيع على نموذج اللجنة المالية الرسمي.</p>'+
+      '<p>8- يستثنى النائب/ة والسكرتير/ة من أعضاء اللجنة إلا إذا كان أحدهما عضواً مختصاً فيوقع في الخانة المخصصة (3).</p></section>'+
+      '<div class="jurisdiction"><b>جهة الاختصاص: قسم الرقابة الداخلية</b> — عبد الرحمن المغالسة — ر.د/ع.م/</div></main>';
+    var css='@page{size:A4 portrait;margin:4mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;width:100%;font-family:Calibri,Tahoma,Arial,sans-serif;color:#111}body{font-size:8px;line-height:1.15}.transport-page{width:100%;height:289mm;max-height:289mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}.moe-top-sheet-header{border:1px solid #334155;background:#f8fafc;padding:3px 6px;margin:0 0 3px;border-radius:3px}.doc-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;border-bottom:1px solid #475569;padding-bottom:3px;margin-bottom:2px}.doc-head-right{font-size:8px;line-height:1.25}.doc-head-center{display:flex;align-items:center;justify-content:center}.doc-head-center .eagle-emblem{width:48px;height:42px}.doc-head-center img{max-width:100%;max-height:100%;object-fit:contain}.doc-head-left{text-align:left;direction:ltr;font-size:7px;line-height:1.2}.transport-title{text-align:center;font-size:11px;margin:3px 0;padding:3px;border:1px solid #334155;background:#e8eef5}.recipient-data{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:3px 8px;border:1px solid #64748b;padding:4px 6px;margin-bottom:4px;font-size:8.5px}.recipient-data .purpose{grid-column:1/-1}.travel-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.5px;margin:0}.travel-table th,.travel-table td{border:1px solid #444;padding:1px 2px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}.travel-table th{background:#edf2f7;font-weight:bold;height:8mm}.travel-table td{height:4.5mm}.travel-table th:nth-child(1){width:5%}.travel-table th:nth-child(2){width:7%}.travel-table th:nth-child(3){width:10%}.travel-table th:nth-child(4),.travel-table th:nth-child(5){width:10%}.travel-table th:nth-child(6),.travel-table th:nth-child(7){width:7%}.travel-table th:nth-child(8){width:44%}.travel-table tfoot th{height:6mm;background:#e2e8f0}.signatures{margin-top:4px;font-size:7.5px}.declaration{text-align:center;font-weight:bold;margin:2px 0 3px}.signature-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.signature-grid>div{border:1px solid #555;padding:3px 5px;min-height:12mm}.stamp{text-align:left;padding:2px 18px;font-weight:bold}.notes{font-size:6.8px;line-height:1.12;margin-top:2px;text-align:justify}.notes p{margin:1px 0}.jurisdiction{text-align:left;font-size:7px;font-weight:bold;margin-top:2px}@media print{.transport-page{height:289mm;max-height:289mm;overflow:hidden}}';
+    w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مواصلات دورية</title><style>'+css+'</style></head><body>'+body+'</body></html>');w.document.close();
+    var printed=false;function go(){if(printed)return;printed=true;var imgs=Array.prototype.map.call(w.document.images,function(im){return im.complete?Promise.resolve():new Promise(function(res){im.onload=im.onerror=res;setTimeout(res,3000);});});Promise.all(imgs).then(function(){setTimeout(function(){w.focus();w.print();},250);});}
+    w.onload=go;setTimeout(go,700);
   }
   function showTransport(){
     var p=el("p6");if(!p)return;
