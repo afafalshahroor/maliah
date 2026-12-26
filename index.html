@@ -6568,17 +6568,38 @@ function highlightTabs() {
       continuation.appendChild(heading);
       var originalTable=source.querySelector('#expTb');
       if(originalTable){
-        var table=originalTable.closest('table').cloneNode(false);
-        var thead=originalTable.closest('table').querySelector('thead');
-        if(thead) table.appendChild(thead.cloneNode(true));
-        var tbody=document.createElement('tbody');
-        overflowRows.forEach(function(row){
-          var clean=row.cloneNode(true);
-          clean.querySelectorAll('.np,button,input,select,textarea').forEach(function(el){el.remove();});
-          clean.querySelectorAll('td.np').forEach(function(el){el.remove();});
-          tbody.appendChild(clean);
+        // Clone the complete source table so its original column sizing, classes,
+        // colgroup, borders and cell structure are preserved on the continuation page.
+        var sourceTable=originalTable.closest('table');
+        var table=sourceTable.cloneNode(true);
+        var oldBody=table.querySelector('#expTb') || table.querySelector('tbody');
+        if(oldBody){
+          oldBody.innerHTML='';
+          overflowRows.forEach(function(row){
+            var clean=row.cloneNode(true);
+            clean.querySelectorAll('.np,button,input,select,textarea,[data-no-print]').forEach(function(el){el.remove();});
+            clean.querySelectorAll('td.np,th.np').forEach(function(el){el.remove();});
+            oldBody.appendChild(clean);
+          });
+        }
+        table.removeAttribute('id');
+        table.style.setProperty('display','table','important');
+        table.style.setProperty('width','100%','important');
+        table.style.setProperty('max-width','100%','important');
+        table.style.setProperty('table-layout','fixed','important');
+        table.style.setProperty('border-collapse','collapse','important');
+        table.querySelectorAll('thead').forEach(function(el){el.style.setProperty('display','table-header-group','important');});
+        table.querySelectorAll('tbody').forEach(function(el){el.style.setProperty('display','table-row-group','important');});
+        table.querySelectorAll('tr').forEach(function(el){el.style.setProperty('display','table-row','important');});
+        table.querySelectorAll('th,td').forEach(function(el){
+          el.style.setProperty('display','table-cell','important');
+          el.style.setProperty('border','1px solid #334155','important');
+          el.style.setProperty('padding','5px 3px','important');
+          el.style.setProperty('text-align','center','important');
+          el.style.setProperty('vertical-align','middle','important');
+          el.style.setProperty('white-space','normal','important');
+          el.style.setProperty('overflow-wrap','anywhere','important');
         });
-        table.appendChild(tbody);
         continuation.appendChild(table);
       }
       wrapper.appendChild(continuation);
@@ -6601,10 +6622,11 @@ function highlightTabs() {
       '.adv-print-first-page .stamp-box{font-size:7px!important}'+
       '.adv-print-continuation{break-before:page!important;page-break-before:always!important;width:100%!important;padding:5mm 2mm!important;min-height:250mm!important}'+
       '.adv-print-continuation-title{font-family:Tahoma,Arial,sans-serif!important;font-size:13pt!important;font-weight:bold!important;text-align:center!important;margin:0 0 10mm!important;padding:5mm!important;border:1px solid #334155!important;background:#f1f5f9!important}'+
-      '.adv-print-continuation table{width:100%!important;border-collapse:collapse!important;font-size:10pt!important}'+
+      '.adv-print-continuation table{display:table!important;width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:10pt!important;margin:0!important}'+
       '.adv-print-continuation thead{display:table-header-group!important}'+
-      '.adv-print-continuation th,.adv-print-continuation td{border:1px solid #334155!important;padding:5px 4px!important;text-align:center!important}'+
-      '.adv-print-continuation tr{break-inside:avoid!important;page-break-inside:avoid!important}'+
+      '.adv-print-continuation tbody{display:table-row-group!important}'+
+      '.adv-print-continuation tr{display:table-row!important;break-inside:avoid!important;page-break-inside:avoid!important}'+
+      '.adv-print-continuation th,.adv-print-continuation td{display:table-cell!important;float:none!important;border:1px solid #334155!important;padding:5px 3px!important;text-align:center!important;vertical-align:middle!important;white-space:normal!important;overflow-wrap:anywhere!important}'+
     '}';
     wrapper.appendChild(style);
     cloneIntoPrintWindow(wrapper,'كشف إغلاق السلفة MOE-004',false);
