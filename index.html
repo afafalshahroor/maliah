@@ -7355,7 +7355,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     var rec=allRecords().find(function(r){return r.id===id&&r.formType==="transport";});if(!rec)return;
     editingId=id;var f=rec.fields||{};
     fieldIds.forEach(function(k){if(el(k))el(k).value=f[k]||"";});
-    el(rowBodyId).innerHTML="";(f.trRows||[]).forEach(addRow);if(!el(rowBodyId).children.length)for(var i=0;i<22;i++)addRow();
+    el(rowBodyId).innerHTML="";(f.trRows||[]).forEach(addRow);if(!el(rowBodyId).children.length)for(var i=0;i<12;i++)addRow();
     el("trSave").textContent="💾 تحديث النموذج المحفوظ";updateTotal();
     el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -7373,7 +7373,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   function clearForm(){
     fieldIds.forEach(function(id){if(el(id))el(id).value="";});
     el("trSchool").value=val("ofSchool")||"ياسر عمرو الثانوية للبنات";
-    el(rowBodyId).innerHTML="";for(var i=0;i<22;i++)addRow();
+    el(rowBodyId).innerHTML="";for(var i=0;i<12;i++)addRow();
     editingId=null;el("trSave").textContent="💾 حفظ النموذج";
   }
   function printForm(){
@@ -7410,7 +7410,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       '<p>7- يجب أن تتطابق تواقيع اللجنة المالية مع التواقيع على نموذج اللجنة المالية الرسمي.</p>'+
       '<p>8- يستثنى النائب/ة والسكرتير/ة من أعضاء اللجنة إلا إذا كان أحدهما عضواً مختصاً فيوقع في الخانة المخصصة (3).</p></section>'+
       '<div class="jurisdiction"><b>جهة الاختصاص: قسم الرقابة الداخلية</b> — عبد الرحمن المغالسة — ر.د/ع.م/</div></main>';
-    var css='@page{size:A4 portrait;margin:4mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;width:100%;font-family:Calibri,Tahoma,Arial,sans-serif;color:#111}body{font-size:8px;line-height:1.12}.transport-page{width:100%;height:289mm;max-height:289mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}.moe-top-sheet-header{border:1px solid #334155;background:#f8fafc;padding:2px 5px;margin:0 0 2px;border-radius:3px}.transport-title{text-align:center;font-size:9px;line-height:1.15;margin:2px 0;padding:3px;border:1px solid #334155;background:#e8eef5}.receipt-intro{border:1px solid #64748b;padding:3px 6px;margin-bottom:3px;font-size:8px;line-height:1.18}.intro-line{margin:2px 0}.date-label{margin-right:12px}.travel-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.5px;margin:0}.travel-table th,.travel-table td{border:1px solid #444;padding:1px 2px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}.travel-table th{background:#edf2f7;font-weight:bold;height:7mm}.travel-table td{height:4.1mm}.travel-table tfoot th{height:5mm;background:#e2e8f0}.signatures{margin-top:3px;font-size:7px}.declaration{text-align:center;font-weight:bold;margin:2px 0}.signature-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.signature-grid>div{border:1px solid #555;padding:2px 4px;min-height:10mm}.stamp{text-align:left;padding:1px 18px;font-weight:bold}.notes{font-size:6.4px;line-height:1.08;margin-top:1px;text-align:justify}.notes p{margin:1px 0}.jurisdiction{text-align:left;font-size:6.5px;font-weight:bold;margin-top:1px}@media print{.transport-page{height:289mm;max-height:289mm;overflow:hidden}}';
+    var css='@page{size:A4 portrait;margin:7mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;width:100%;font-family:Calibri,Tahoma,Arial,sans-serif;color:#111}body{font-size:9.5px;line-height:1.28}.transport-page{width:100%;height:289mm;max-height:289mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}.moe-top-sheet-header{border:1px solid #334155;background:#f8fafc;padding:4px 7px;margin:0 0 5px;border-radius:3px;overflow:hidden}.moe-top-sheet-header .eagle-emblem{width:48px!important;height:42px!important;min-width:48px!important}.moe-top-sheet-header .eagle-emblem img{max-width:42px!important;max-height:38px!important}.moe-top-sheet-header .doc-head{gap:5px;padding-bottom:4px;margin-bottom:4px}.moe-top-sheet-header .doc-head-right,.moe-top-sheet-header .doc-head-left{font-size:8.5px!important;line-height:1.3!important}.moe-top-sheet-header .moe-basmala{font-size:11px!important;margin-bottom:2px!important}.moe-top-sheet-header .moe-meta-strip{font-size:8px!important;gap:4px;padding:3px 5px!important}.transport-title{text-align:center;font-size:12px;line-height:1.35;margin:5px 0;padding:5px 7px;border:1px solid #334155;background:#e8eef5;overflow-wrap:anywhere}.receipt-intro{border:1px solid #64748b;padding:6px 8px;margin-bottom:6px;font-size:9.5px;line-height:1.4}.intro-line{margin:4px 0;overflow-wrap:anywhere}.date-label{margin-right:12px}.travel-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px;margin:0}.travel-table th,.travel-table td{border:1px solid #444;padding:3px 3px;text-align:center;vertical-align:middle;overflow-wrap:anywhere;line-height:1.25}.travel-table th{background:#edf2f7;font-weight:bold;height:8mm}.travel-table td{height:7mm}.travel-table tfoot th{height:7mm;background:#e2e8f0}.signatures{margin-top:6px;font-size:9px}.declaration{text-align:center;font-weight:bold;margin:4px 0;line-height:1.35}.signature-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.signature-grid>div{border:1px solid #555;padding:5px 6px;min-height:15mm;line-height:1.45}.stamp{text-align:left;padding:1px 18px;font-weight:bold}.notes{font-size:7.8px;line-height:1.28;margin-top:4px;text-align:justify}.notes p{margin:2px 0}.jurisdiction{text-align:left;font-size:8px;font-weight:bold;margin-top:4px}@media print{.transport-page{height:289mm;max-height:289mm;overflow:hidden}}';
     w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إيصال دفع لمواصلات دورية</title><style>'+css+'</style></head><body>'+body+'</body></html>');w.document.close();
     var printed=false;function go(){if(printed)return;printed=true;var imgs=Array.prototype.map.call(w.document.images,function(im){return im.complete?Promise.resolve():new Promise(function(res){im.onload=im.onerror=res;setTimeout(res,3000);});});Promise.all(imgs).then(function(){setTimeout(function(){w.focus();w.print();},250);});}
     w.onload=go;setTimeout(go,700);
@@ -7443,7 +7443,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       if(open)loadRecord(open.getAttribute("data-tr-open"));
       if(del){var id=del.getAttribute("data-tr-delete");if(confirm("هل تريدين حذف هذا النموذج؟")){window.officialFormsRecords=allRecords().filter(function(r){return r.id!==id;});persistRecords();if(editingId===id)clearForm();}}
     });
-    for(var i=0;i<22;i++)addRow();renderRecords();
+    for(var i=0;i<12;i++)addRow();renderRecords();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
 })();
