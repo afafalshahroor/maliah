@@ -1576,10 +1576,12 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       var actual = expenses.filter(function(e){ return e.cat === c; }).reduce(function(s,e){ return s + (Number(e.amt)||0); }, 0);
       var est = Number(budgets[c]||0);
       var row = '<tr><td class="txt-r">' + esc(c) + '</td><td class="num">' + f2(est) + '</td><td class="num">' + f2(actual) + '</td></tr>';
-      if(String(c).trim() === 'اعفاءات المقاصف') row += '<tr class="deduction-budget-row"><td class="txt-r">فواتير الجوال</td><td class="num">' + f2(phoneBillsTotal) + '</td><td class="num">' + f2(phoneBillsTotal) + '</td></tr>';
+      if(String(c).trim() === 'صيانة المقاصف المدرسية والمرافق الصحية') row += '<tr class="deduction-budget-row"><td class="txt-r">فواتير الجوال</td><td class="num">' + f2(phoneBillsTotal) + '</td><td class="num">' + f2(phoneBillsTotal) + '</td></tr>';
       return row;
     }).join("") +
-      '<tr class="deduction-budget-row"><td class="txt-r">إجمالي الحسميات</td><td class="num">' + f2(ledgerCDeductions) + '</td><td class="num">' + f2(ledgerCDeductions) + '</td></tr>' +
+      '<tr class="tot"><td class="txt-r">مجموع المصروفات</td><td class="num">' + f2(visibleBudgetCats.reduce(function(sum,c){return sum+(Number(budgets[c])||0);},0)+phoneBillsTotal) + '</td><td class="num">' + f2(expenses.reduce(function(sum,e){return sum+(Number(e.amt)||0);},0)+phoneBillsTotal) + '</td></tr>' +
+      '<tr class="deduction-budget-row"><td class="txt-r">المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)</td><td class="num">' + f2(Number(deductions.carry_5)||0) + '</td><td class="num">' + f2(Number(deductions.carry_5)||0) + '</td></tr>' +
+      '<tr class="deduction-budget-row"><td class="txt-r">مجموع الحسميات</td><td class="num">' + f2(ledgerCDeductions-(Number(deductions.carry_5)||0)) + '</td><td class="num">' + f2(ledgerCDeductions-(Number(deductions.carry_5)||0)) + '</td></tr>' +
       '<tr class="tot"><td class="txt-r">إجمالي الموازنة والمصروفات في دفتر C</td><td class="num">' + f2(visibleBudgetCats.reduce(function(sum,c){return sum+(Number(budgets[c])||0);},0)+phoneBillsTotal+ledgerCDeductions) + '</td><td class="num">' + f2(expenses.reduce(function(sum,e){return sum+(Number(e.amt)||0);},0)+phoneBillsTotal+ledgerCDeductions) + '</td></tr>';
 
     var bankBal = t.budgetRemaining;
@@ -3084,10 +3086,12 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         var est = Number(budgets[c]||0);
         budgetActualTotal += actual; budgetEstimateTotal += est;
         var row = '<tr><td style="text-align:right"><b>'+esc(c)+'</b></td><td>'+f2(est)+'</td><td><b>'+f2(actual)+'</b></td></tr>';
-        if(String(c).trim() === 'اعفاءات المقاصف') row += '<tr class="deduction-budget-row"><td style="text-align:right"><b>فواتير الجوال</b></td><td style="text-align:center"><b>'+f2(phoneBillsTotal)+'</b></td><td style="text-align:center"><b>'+f2(phoneBillsTotal)+'</b></td></tr>';
+        if(String(c).trim() === 'صيانة المقاصف المدرسية والمرافق الصحية') row += '<tr class="deduction-budget-row"><td style="text-align:right"><b>فواتير الجوال</b></td><td style="text-align:center"><b>'+f2(phoneBillsTotal)+'</b></td><td style="text-align:center"><b>'+f2(phoneBillsTotal)+'</b></td></tr>';
         return row;
       }).join("") +
-      '<tr class="deduction-budget-row"><td style="text-align:right"><b>إجمالي الحسميات</b></td><td style="text-align:center"><b>'+f2(ledgerCDeductions)+'</b></td><td style="text-align:center"><b>'+f2(ledgerCDeductions)+'</b></td></tr>' +
+      '<tr style="font-weight:bold;background:#f1f5f9"><td>مجموع المصروفات</td><td>'+f2(budgetEstimateTotal+phoneBillsTotal)+'</td><td>'+f2(budgetActualTotal+phoneBillsTotal)+'</td></tr>' +
+      '<tr class="deduction-budget-row"><td style="text-align:right"><b>المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)</b></td><td style="text-align:center"><b>'+f2(Number(deductions.carry_5)||0)+'</b></td><td style="text-align:center"><b>'+f2(Number(deductions.carry_5)||0)+'</b></td></tr>' +
+      '<tr class="deduction-budget-row"><td style="text-align:right"><b>مجموع الحسميات</b></td><td style="text-align:center"><b>'+f2(ledgerCDeductions-(Number(deductions.carry_5)||0))+'</b></td><td style="text-align:center"><b>'+f2(ledgerCDeductions-(Number(deductions.carry_5)||0))+'</b></td></tr>' +
       '<tr style="font-weight:bold;background:#f1f5f9"><td>المجموع</td><td>'+f2(budgetEstimateTotal+phoneBillsTotal+ledgerCDeductions)+'</td><td>'+f2(budgetActualTotal+phoneBillsTotal+ledgerCDeductions)+'</td></tr>';
     }
     renderBudgetEditor();
