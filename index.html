@@ -1272,8 +1272,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     { no: 20, key: "basic_10", label: "حسميات المرحلة الأساسية 10 شيكل", def: 3700.0 },
     { no: 21, key: "dir_20", label: "حصة المديرية من التبرعات المدرسية 20%", def: 2712.0 },
     { no: 22, key: "min_10", label: "حصة الوزارة من التبرعات المدرسية 10%", def: 1356.0 },
-    { no: 23, key: "carry_5", label: "المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)", def: 0.0 },
-    { no: 24, key: "phone_bills", label: "فواتير الجوال", def: 0.0 }
+    { no: 23, key: "carry_5", label: "المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)", def: 0.0 }
   ];
 
   var DEF_DED = { basic_10: 3700.0, dir_20: 2712.0, min_10: 1356.0, carry_5: 0.0, phone_bills: 0.0 };
@@ -2024,7 +2023,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
   function getTotals(){
     var revTotal = REV_CATS.reduce(function(s,c){ return s + (Number(revenues[c.key])||0); }, 0);
-    var dedTotal = DED_CATS.reduce(function(s,c){ return s + (Number(deductions[c.key])||0); }, 0);
+    var dedTotal = DED_CATS.reduce(function(s,c){ return s + (Number(deductions[c.key])||0); }, 0) + getPhoneBillsTotal();
     var netBudget = Math.max(0, revTotal - dedTotal);
     var checksIssued = totalCashboxChecksIssued();
     // جميع أذون الصرف، للصندوق وللمستفيدين، تخصم من الإيرادات مرة واحدة.
@@ -2991,10 +2990,12 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     var host = g("budgetEditorRows");
     if(!host) return;
     host.innerHTML = CATS.map(function(cat, idx){
-      return '<tr data-budget-row="'+idx+'">' +
+      var row = '<tr data-budget-row="'+idx+'">' +
         '<td><input class="budget-cat-name" data-budget-index="'+idx+'" value="'+esc(cat)+'" style="width:100%;min-width:220px"></td>' +
         '<td><input class="budget-cat-amount" data-budget-index="'+idx+'" type="number" min="0" step="0.01" value="'+(Number(budgets[cat])||0)+'" style="width:150px"></td>' +
         '<td><button type="button" class="btn r2 s" data-remove-budget="'+idx+'">🗑️ حذف</button></td></tr>';
+      if(idx === 12) row += '<tr class="phone-bills-budget-row"><td><b>فواتير الجوال</b></td><td><input class="phone-bill-budget-amount" type="number" min="0" step="0.01" value="'+(Number(deductions.phone_bills)||0)+'" style="width:150px" aria-label="مبلغ فواتير الجوال"></td><td><span style="font-size:11px;color:#64748b">تُخصم فوراً من الموازنة</span></td></tr>';
+      return row;
     }).join("");
   }
 
@@ -3776,7 +3777,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         var idx = Number(e.target.getAttribute("data-budget-index"));
         if(!Number.isInteger(idx) || idx < 0 || idx >= CATS.length) return;
         var oldName = CATS[idx];
-        if(e.target.classList.contains("budget-cat-amount")){
+        if(e.target.classList.contains("phone-bill-budget-amount")){
+          deductions.phone_bills = Math.max(0, Number(e.target.value) || 0);
+        } else if(e.target.classList.contains("budget-cat-amount")){
           budgets[oldName] = Math.max(0, Number(e.target.value) || 0);
         } else if(e.target.classList.contains("budget-cat-name")){
           var newName = String(e.target.value || "").trim();
