@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#1e3a5f">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%231e3a5f%22/%3E%3Cstop offset=%221%22 stop-color=%22%230f9b8e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M13 48V16l19 21 19-21v32%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <title>السجل المالي والمناقصات المدرسية — 2026/2027 — v62</title>
 <style>
 /* === إضافة النماذج الرسمية الثلاثة وسكان المناقصة والهوية والطباعة === */
@@ -1149,6 +1149,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
           <button type="button" class="active" data-oform="moe009" id="ofTabMoe009"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg></span><span class="of-label">إيصال دفع (MOE-009)</span></button>
           <button type="button" data-oform="claim" id="ofTabClaim"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M4 6v14"/></svg></span><span class="of-label">مطالبة مالية</span></button>
           <button type="button" data-oform="completion" id="ofTabCompletion"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6z"/><path d="m8.5 11.5 2.2 2.2 4.8-5"/></svg></span><span class="of-label">شهادة حسن تنفيذ / إنجاز</span></button>
+          <button type="button" data-oform="transport" id="ofTabTransport"><span class="of-icon"><svg viewBox="0 0 24 24"><path d="M3 16l2-7h14l2 7v3h-3v-2H6v2H3z"/><path d="M7 9l1-4h8l1 4M7 13h.01M17 13h.01"/></svg></span><span class="of-label">بدل المواصلات والمهام</span></button>
         </div>
         <div class="official-data-fields">
       <div class="g" style="margin-bottom:10px">
@@ -1179,6 +1180,58 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <div class="box">
       <div class="official-workspace">
         <div id="officialFormPreview"></div>
+<div id="transportAllowanceModule" class="np" style="display:none;margin-top:12px;border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#fff;direction:rtl">
+  <style>
+    #transportAllowanceModule{font-family:Calibri,Tahoma,Arial,sans-serif;color:#1e293b}
+    #transportAllowanceModule .tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px;margin-bottom:10px}
+    #transportAllowanceModule label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+    #transportAllowanceModule input,#transportAllowanceModule textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:6px;padding:7px;font:inherit;background:#fff}
+    #transportAllowanceModule .tr-scroll{overflow-x:auto}
+    #transportAllowanceModule table{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}
+    #transportAllowanceModule th,#transportAllowanceModule td{border:1px solid #94a3b8;padding:5px;text-align:center}
+    #transportAllowanceModule th{background:#eaf1f7}
+    #transportAllowanceModule td input{border:0;border-radius:0;padding:5px;text-align:center}
+    #transportAllowanceModule .tr-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+    #transportAllowanceModule .tr-btn{border:0;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer;background:#1e3a5f;color:white}
+    #transportAllowanceModule .tr-btn.alt{background:#0f766e}
+    #transportAllowanceModule .tr-btn.light{background:#e2e8f0;color:#1e293b}
+    #transportAllowanceModule .tr-total{font-size:16px;font-weight:800;color:#0f766e}
+    #transportAllowanceModule .tr-record{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:8px;border:1px solid #dbe3ec;border-radius:7px;margin:6px 0}
+    @media print{#transportAllowanceModule .np{display:none!important}}
+  </style>
+  <h3 style="margin:0 0 12px;color:#1e3a5f">نموذج بدل المواصلات الدورية والمهام الميدانية والدورات الرسمية للعاملين في المدرسة</h3>
+  <div class="tr-grid">
+    <label>اسم الموظف / الموظفة<input id="trEmployee" type="text" autocomplete="off"></label>
+    <label>رقم الهوية<input id="trNationalId" type="text" inputmode="numeric" dir="ltr"></label>
+    <label>المسمى الوظيفي<input id="trJob" type="text"></label>
+    <label>الفترة / الشهر<input id="trPeriod" type="text" placeholder="مثال: كانون الأول 2026"></label>
+    <label>العام الدراسي<input id="trYear" type="text" value="2026/2027"></label>
+    <label>المدرسة<input id="trSchool" type="text" value="ياسر عمرو الثانوية للبنات"></label>
+  </div>
+  <div class="tr-scroll">
+    <table id="transportAllowanceTable">
+      <thead><tr><th style="width:38px">م</th><th>التاريخ</th><th>المهمة / سبب التنقل</th><th>خط السير (من – إلى)</th><th>المسافة / كم</th><th>بدل المواصلات (شيكل)</th><th>ملاحظات</th></tr></thead>
+      <tbody id="transportAllowanceRows"></tbody>
+      <tfoot><tr><th colspan="5">إجمالي بدل المواصلات</th><th id="transportAllowanceTotal" class="tr-total">0.00</th><th>شيكل</th></tr></tfoot>
+    </table>
+  </div>
+  <div class="tr-actions np">
+    <button type="button" class="tr-btn light" id="trAddRow">＋ إضافة سطر</button>
+    <button type="button" class="tr-btn alt" id="trSave">💾 حفظ النموذج</button>
+    <button type="button" class="tr-btn" id="trPrint">🖨️ طباعة A4</button>
+    <button type="button" class="tr-btn light" id="trClear">مسح الحقول</button>
+  </div>
+  <div class="tr-grid">
+    <label>ملاحظات عامة<textarea id="trNotes" rows="2"></textarea></label>
+    <label>اسم المسؤول / المديرة<input id="trManager" type="text" value="حنان أبو ارميلة"></label>
+    <label>اسم عضو اللجنة<input id="trMember1" type="text" value="فداء بركات يونس سدر"></label>
+    <label>اسم عضو اللجنة<input id="trMember2" type="text" value="أسماء خيري شريف سلهب"></label>
+    <label>العضو المختص<input id="trMember3" type="text" value="عفاف عبد الله عواد البدوي"></label>
+  </div>
+  <div class="np" style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px">
+    <b>النماذج المحفوظة</b><div id="transportAllowanceRecords" style="margin-top:7px"></div>
+  </div>
+</div>
       </div>
       <div class="box np" id="officialRecordsPanel" style="margin-top:12px">
         <h4 style="margin:0 0 8px;color:#1e3a5f">📚 النماذج المحفوظة على حساب المدرسة</h4>
@@ -1577,7 +1630,120 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       '</div>' +
       '</td>' +
       '</tr></table>' +
-      '</body></html>';
+      '
+<script>
+(function(){
+  "use strict";
+  var moduleId="transportAllowanceModule", rowBodyId="transportAllowanceRows";
+  var fieldIds=["trEmployee","trNationalId","trJob","trPeriod","trYear","trSchool","trNotes","trManager","trMember1","trMember2","trMember3"];
+  var editingId=null;
+  function el(id){return document.getElementById(id);}
+  function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function val(id){return el(id)?String(el(id).value||"").trim():"";}
+  function rows(){return Array.prototype.map.call(el(rowBodyId).querySelectorAll("tr"),function(tr){return Array.prototype.map.call(tr.querySelectorAll("input"),function(x){return x.value||"";});});}
+  function addRow(data){
+    var n=el(rowBodyId).children.length+1, r=data||[];
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td>'+n+'</td><td><input type="text" placeholder="يوم/شهر/سنة" dir="ltr" value="'+esc(r[0])+'"></td><td><input type="text" value="'+esc(r[1])+'"></td><td><input type="text" value="'+esc(r[2])+'"></td><td><input type="number" min="0" step="0.1" value="'+esc(r[3])+'"></td><td><input type="number" min="0" step="0.01" value="'+esc(r[4])+'"></td><td><input type="text" value="'+esc(r[5])+'"></td>';
+    el(rowBodyId).appendChild(tr); updateTotal();
+  }
+  function updateTotal(){
+    var sum=rows().reduce(function(a,r){return a+(Number(r[4])||0);},0);
+    el("transportAllowanceTotal").textContent=sum.toFixed(2);
+  }
+  function schoolKey(){return String(window.currentOfficialSchoolSid||(el("ofNationalId")&&el("ofNationalId").value)||"default").trim();}
+  function allRecords(){window.officialFormsRecords=window.officialFormsRecords||[];return window.officialFormsRecords;}
+  function persistRecords(){
+    try{localStorage.setItem("official_forms_records_v1_"+schoolKey(),JSON.stringify(allRecords()));}
+    catch(e){alert("تعذر حفظ سجل النموذج على هذا الجهاز: "+e.message);return false;}
+    window.dispatchEvent(new Event("official-record-save-request"));
+    renderRecords();return true;
+  }
+  function collect(){
+    var f={};fieldIds.forEach(function(id){f[id]=val(id);});
+    f.trRows=rows();f.trTotal=Number(el("transportAllowanceTotal").textContent)||0;
+    return f;
+  }
+  function renderRecords(){
+    var box=el("transportAllowanceRecords");if(!box)return;
+    var list=allRecords().filter(function(r){return r.formType==="transport";}).sort(function(a,b){return String(b.savedAt||"").localeCompare(String(a.savedAt||""));});
+    if(!list.length){box.innerHTML='<div style="color:#64748b;font-size:12px">لا توجد نماذج محفوظة بعد.</div>';return;}
+    box.innerHTML=list.map(function(r){var f=r.fields||{};return '<div class="tr-record"><span><b>'+esc(r.recordNo)+'</b> — '+esc(f.trEmployee||"")+' — '+esc(f.trPeriod||"")+'</span><span><button type="button" class="tr-btn light" data-tr-open="'+esc(r.id)+'">فتح / تعديل</button> <button type="button" class="tr-btn light" data-tr-delete="'+esc(r.id)+'">حذف</button></span></div>';}).join("");
+  }
+  function loadRecord(id){
+    var rec=allRecords().find(function(r){return r.id===id&&r.formType==="transport";});if(!rec)return;
+    editingId=id;var f=rec.fields||{};
+    fieldIds.forEach(function(k){if(el(k))el(k).value=f[k]||"";});
+    el(rowBodyId).innerHTML="";(f.trRows||[]).forEach(addRow);if(!el(rowBodyId).children.length)for(var i=0;i<22;i++)addRow();
+    el("trSave").textContent="💾 تحديث النموذج المحفوظ";updateTotal();
+    el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function save(){
+    if(!val("trEmployee")){alert("أدخلي اسم الموظف قبل الحفظ.");return;}
+    var f=collect(), list=allRecords(), rec=editingId&&list.find(function(r){return r.id===editingId;});
+    if(rec){rec.fields=f;rec.date=val("trPeriod");rec.savedAt=new Date().toISOString();}
+    else{
+      var next=list.filter(function(r){return r.formType==="transport";}).length+1;
+      rec={id:"tr_"+Date.now(),recordNo:"TR-"+(val("trYear")||"2026/2027")+"-"+String(next).padStart(4,"0"),formType:"transport",formLabel:"بدل المواصلات والمهام الميدانية والدورات الرسمية",date:val("trPeriod"),fields:f,savedAt:new Date().toISOString()};
+      list.push(rec);
+    }
+    if(persistRecords()){editingId=rec.id;el("trSave").textContent="💾 تحديث النموذج المحفوظ";alert("تم حفظ النموذج بنجاح.");}
+  }
+  function clearForm(){
+    fieldIds.forEach(function(id){if(el(id))el(id).value="";});
+    el("trYear").value="2026/2027";el("trSchool").value=val("ofSchool")||"ياسر عمرو الثانوية للبنات";
+    el("trManager").value=val("ofMem1")||"حنان أبو ارميلة";
+    el("trMember1").value=val("ofMem2")||"فداء بركات يونس سدر";
+    el("trMember2").value=val("ofMem3")||"أسماء خيري شريف سلهب";
+    el("trMember3").value=val("ofMem4")||"عفاف عبد الله عواد البدوي";
+    el(rowBodyId).innerHTML="";for(var i=0;i<22;i++)addRow();
+    editingId=null;el("trSave").textContent="💾 حفظ النموذج";
+  }
+  function printForm(){
+    var f=collect(), w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة.");return;}
+    var body='<div class="head"><h2>وزارة التربية والتعليم العالي</h2><h3>مديرية التربية والتعليم</h3><h3>'+esc(f.trSchool)+'</h3><h2>بدل المواصلات الدورية والمهام الميدانية والدورات الرسمية</h2></div>'+
+      '<div class="meta"><span>اسم الموظف: '+esc(f.trEmployee)+'</span><span>رقم الهوية: '+esc(f.trNationalId)+'</span><span>المسمى الوظيفي: '+esc(f.trJob)+'</span><span>الفترة: '+esc(f.trPeriod)+'</span><span>العام الدراسي: '+esc(f.trYear)+'</span></div>'+
+      '<table><thead><tr><th>م</th><th>التاريخ</th><th>المهمة / سبب التنقل</th><th>خط السير (من – إلى)</th><th>المسافة / كم</th><th>بدل المواصلات (شيكل)</th><th>ملاحظات</th></tr></thead><tbody>'+
+      f.trRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join("")+'</tr>';}).join("")+
+      '</tbody><tfoot><tr><th colspan="5">الإجمالي</th><th>'+Number(f.trTotal).toFixed(2)+'</th><th>شيكل</th></tr></tfoot></table>'+
+      '<p><b>ملاحظات عامة:</b> '+esc(f.trNotes)+'</p><div class="sign"><div>مديرة المدرسة<br>'+esc(f.trManager)+'<br><br>التوقيع: ................</div><div>عضو اللجنة<br>'+esc(f.trMember1)+'<br><br>التوقيع: ................</div><div>عضو اللجنة<br>'+esc(f.trMember2)+'<br><br>التوقيع: ................</div><div>العضو المختص<br>'+esc(f.trMember3)+'<br><br>التوقيع: ................</div></div>';
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بدل المواصلات</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Calibri,Tahoma,Arial,sans-serif;color:#111;font-size:11px}.head{text-align:center;line-height:1.25;margin-bottom:12px}.head h2,.head h3{margin:2px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:5px;text-align:center;overflow-wrap:anywhere}th{background:#edf2f7}.sign{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px;text-align:center;font-weight:bold}p{margin-top:12px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+body+'</body></html>');
+    w.document.close();w.onload=function(){setTimeout(function(){w.focus();w.print();},350);};
+  }
+  function showTransport(){
+    var p=el("p6");if(!p)return;
+    var layout=p.querySelector(".official-entry-layout"), workspace=p.querySelector(".official-workspace"), records=p.querySelector("#officialRecordsPanel");
+    if(layout)layout.style.display="none";if(workspace)workspace.style.display="none";if(records)records.style.display="none";
+    el(moduleId).style.display="block";
+    p.querySelectorAll(".forms-subtabs button").forEach(function(b){b.classList.toggle("active",b.id==="ofTabTransport");});
+    renderRecords();el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function hideTransport(){
+    var p=el("p6");if(!p)return;
+    var layout=p.querySelector(".official-entry-layout"), workspace=p.querySelector(".official-workspace"), records=p.querySelector("#officialRecordsPanel");
+    if(layout)layout.style.display="";if(workspace)workspace.style.display="";if(records)records.style.display="";
+    el(moduleId).style.display="none";
+  }
+  function bind(){
+    var tab=el("ofTabTransport");if(!tab)return;
+    tab.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();showTransport();},true);
+    ["ofTabMoe009","ofTabClaim","ofTabCompletion"].forEach(function(id){var b=el(id);if(b)b.addEventListener("click",hideTransport,true);});
+    el("trAddRow").addEventListener("click",function(){addRow();});
+    el("trSave").addEventListener("click",save);
+    el("trPrint").addEventListener("click",printForm);
+    el("trClear").addEventListener("click",clearForm);
+    el(rowBodyId).addEventListener("input",updateTotal);
+    el("transportAllowanceRecords").addEventListener("click",function(e){
+      var open=e.target.closest("[data-tr-open]"),del=e.target.closest("[data-tr-delete]");
+      if(open)loadRecord(open.getAttribute("data-tr-open"));
+      if(del){var id=del.getAttribute("data-tr-delete");if(confirm("هل تريدين حذف هذا النموذج؟")){window.officialFormsRecords=allRecords().filter(function(r){return r.id!==id;});persistRecords();if(editingId===id)clearForm();}}
+    });
+    for(var i=0;i<22;i++)addRow();renderRecords();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
+})();
+</script>
+</body></html>';
   }
 
   function downloadMoe004Xls(){
