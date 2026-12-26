@@ -1630,120 +1630,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       '</div>' +
       '</td>' +
       '</tr></table>' +
-      '
-<script>
-(function(){
-  "use strict";
-  var moduleId="transportAllowanceModule", rowBodyId="transportAllowanceRows";
-  var fieldIds=["trEmployee","trNationalId","trJob","trPeriod","trYear","trSchool","trNotes","trManager","trMember1","trMember2","trMember3"];
-  var editingId=null;
-  function el(id){return document.getElementById(id);}
-  function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-  function val(id){return el(id)?String(el(id).value||"").trim():"";}
-  function rows(){return Array.prototype.map.call(el(rowBodyId).querySelectorAll("tr"),function(tr){return Array.prototype.map.call(tr.querySelectorAll("input"),function(x){return x.value||"";});});}
-  function addRow(data){
-    var n=el(rowBodyId).children.length+1, r=data||[];
-    var tr=document.createElement("tr");
-    tr.innerHTML='<td>'+n+'</td><td><input type="text" placeholder="يوم/شهر/سنة" dir="ltr" value="'+esc(r[0])+'"></td><td><input type="text" value="'+esc(r[1])+'"></td><td><input type="text" value="'+esc(r[2])+'"></td><td><input type="number" min="0" step="0.1" value="'+esc(r[3])+'"></td><td><input type="number" min="0" step="0.01" value="'+esc(r[4])+'"></td><td><input type="text" value="'+esc(r[5])+'"></td>';
-    el(rowBodyId).appendChild(tr); updateTotal();
-  }
-  function updateTotal(){
-    var sum=rows().reduce(function(a,r){return a+(Number(r[4])||0);},0);
-    el("transportAllowanceTotal").textContent=sum.toFixed(2);
-  }
-  function schoolKey(){return String(window.currentOfficialSchoolSid||(el("ofNationalId")&&el("ofNationalId").value)||"default").trim();}
-  function allRecords(){window.officialFormsRecords=window.officialFormsRecords||[];return window.officialFormsRecords;}
-  function persistRecords(){
-    try{localStorage.setItem("official_forms_records_v1_"+schoolKey(),JSON.stringify(allRecords()));}
-    catch(e){alert("تعذر حفظ سجل النموذج على هذا الجهاز: "+e.message);return false;}
-    window.dispatchEvent(new Event("official-record-save-request"));
-    renderRecords();return true;
-  }
-  function collect(){
-    var f={};fieldIds.forEach(function(id){f[id]=val(id);});
-    f.trRows=rows();f.trTotal=Number(el("transportAllowanceTotal").textContent)||0;
-    return f;
-  }
-  function renderRecords(){
-    var box=el("transportAllowanceRecords");if(!box)return;
-    var list=allRecords().filter(function(r){return r.formType==="transport";}).sort(function(a,b){return String(b.savedAt||"").localeCompare(String(a.savedAt||""));});
-    if(!list.length){box.innerHTML='<div style="color:#64748b;font-size:12px">لا توجد نماذج محفوظة بعد.</div>';return;}
-    box.innerHTML=list.map(function(r){var f=r.fields||{};return '<div class="tr-record"><span><b>'+esc(r.recordNo)+'</b> — '+esc(f.trEmployee||"")+' — '+esc(f.trPeriod||"")+'</span><span><button type="button" class="tr-btn light" data-tr-open="'+esc(r.id)+'">فتح / تعديل</button> <button type="button" class="tr-btn light" data-tr-delete="'+esc(r.id)+'">حذف</button></span></div>';}).join("");
-  }
-  function loadRecord(id){
-    var rec=allRecords().find(function(r){return r.id===id&&r.formType==="transport";});if(!rec)return;
-    editingId=id;var f=rec.fields||{};
-    fieldIds.forEach(function(k){if(el(k))el(k).value=f[k]||"";});
-    el(rowBodyId).innerHTML="";(f.trRows||[]).forEach(addRow);if(!el(rowBodyId).children.length)for(var i=0;i<22;i++)addRow();
-    el("trSave").textContent="💾 تحديث النموذج المحفوظ";updateTotal();
-    el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
-  }
-  function save(){
-    if(!val("trEmployee")){alert("أدخلي اسم الموظف قبل الحفظ.");return;}
-    var f=collect(), list=allRecords(), rec=editingId&&list.find(function(r){return r.id===editingId;});
-    if(rec){rec.fields=f;rec.date=val("trPeriod");rec.savedAt=new Date().toISOString();}
-    else{
-      var next=list.filter(function(r){return r.formType==="transport";}).length+1;
-      rec={id:"tr_"+Date.now(),recordNo:"TR-"+(val("trYear")||"2026/2027")+"-"+String(next).padStart(4,"0"),formType:"transport",formLabel:"بدل المواصلات والمهام الميدانية والدورات الرسمية",date:val("trPeriod"),fields:f,savedAt:new Date().toISOString()};
-      list.push(rec);
-    }
-    if(persistRecords()){editingId=rec.id;el("trSave").textContent="💾 تحديث النموذج المحفوظ";alert("تم حفظ النموذج بنجاح.");}
-  }
-  function clearForm(){
-    fieldIds.forEach(function(id){if(el(id))el(id).value="";});
-    el("trYear").value="2026/2027";el("trSchool").value=val("ofSchool")||"ياسر عمرو الثانوية للبنات";
-    el("trManager").value=val("ofMem1")||"حنان أبو ارميلة";
-    el("trMember1").value=val("ofMem2")||"فداء بركات يونس سدر";
-    el("trMember2").value=val("ofMem3")||"أسماء خيري شريف سلهب";
-    el("trMember3").value=val("ofMem4")||"عفاف عبد الله عواد البدوي";
-    el(rowBodyId).innerHTML="";for(var i=0;i<22;i++)addRow();
-    editingId=null;el("trSave").textContent="💾 حفظ النموذج";
-  }
-  function printForm(){
-    var f=collect(), w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة.");return;}
-    var body='<div class="head"><h2>وزارة التربية والتعليم العالي</h2><h3>مديرية التربية والتعليم</h3><h3>'+esc(f.trSchool)+'</h3><h2>بدل المواصلات الدورية والمهام الميدانية والدورات الرسمية</h2></div>'+
-      '<div class="meta"><span>اسم الموظف: '+esc(f.trEmployee)+'</span><span>رقم الهوية: '+esc(f.trNationalId)+'</span><span>المسمى الوظيفي: '+esc(f.trJob)+'</span><span>الفترة: '+esc(f.trPeriod)+'</span><span>العام الدراسي: '+esc(f.trYear)+'</span></div>'+
-      '<table><thead><tr><th>م</th><th>التاريخ</th><th>المهمة / سبب التنقل</th><th>خط السير (من – إلى)</th><th>المسافة / كم</th><th>بدل المواصلات (شيكل)</th><th>ملاحظات</th></tr></thead><tbody>'+
-      f.trRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join("")+'</tr>';}).join("")+
-      '</tbody><tfoot><tr><th colspan="5">الإجمالي</th><th>'+Number(f.trTotal).toFixed(2)+'</th><th>شيكل</th></tr></tfoot></table>'+
-      '<p><b>ملاحظات عامة:</b> '+esc(f.trNotes)+'</p><div class="sign"><div>مديرة المدرسة<br>'+esc(f.trManager)+'<br><br>التوقيع: ................</div><div>عضو اللجنة<br>'+esc(f.trMember1)+'<br><br>التوقيع: ................</div><div>عضو اللجنة<br>'+esc(f.trMember2)+'<br><br>التوقيع: ................</div><div>العضو المختص<br>'+esc(f.trMember3)+'<br><br>التوقيع: ................</div></div>';
-    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بدل المواصلات</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Calibri,Tahoma,Arial,sans-serif;color:#111;font-size:11px}.head{text-align:center;line-height:1.25;margin-bottom:12px}.head h2,.head h3{margin:2px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:5px;text-align:center;overflow-wrap:anywhere}th{background:#edf2f7}.sign{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px;text-align:center;font-weight:bold}p{margin-top:12px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+body+'</body></html>');
-    w.document.close();w.onload=function(){setTimeout(function(){w.focus();w.print();},350);};
-  }
-  function showTransport(){
-    var p=el("p6");if(!p)return;
-    var fields=p.querySelector(".official-data-fields"), preview=el("officialFormPreview"), records=p.querySelector("#officialRecordsPanel");
-    if(fields)fields.style.display="none";if(preview)preview.style.display="none";if(records)records.style.display="none";
-    el(moduleId).style.display="block";
-    p.querySelectorAll(".forms-subtabs button").forEach(function(b){b.classList.toggle("active",b.id==="ofTabTransport");});
-    renderRecords();el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
-  }
-  function hideTransport(){
-    var p=el("p6");if(!p)return;
-    var fields=p.querySelector(".official-data-fields"), preview=el("officialFormPreview"), records=p.querySelector("#officialRecordsPanel");
-    if(fields)fields.style.display="";if(preview)preview.style.display="";if(records)records.style.display="";
-    el(moduleId).style.display="none";
-  }
-  function bind(){
-    var tab=el("ofTabTransport");if(!tab)return;
-    tab.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();showTransport();},true);
-    ["ofTabMoe009","ofTabClaim","ofTabCompletion"].forEach(function(id){var b=el(id);if(b)b.addEventListener("click",hideTransport,true);});
-    el("trAddRow").addEventListener("click",function(){addRow();});
-    el("trSave").addEventListener("click",save);
-    el("trPrint").addEventListener("click",printForm);
-    el("trClear").addEventListener("click",clearForm);
-    el(rowBodyId).addEventListener("input",updateTotal);
-    el("transportAllowanceRecords").addEventListener("click",function(e){
-      var open=e.target.closest("[data-tr-open]"),del=e.target.closest("[data-tr-delete]");
-      if(open)loadRecord(open.getAttribute("data-tr-open"));
-      if(del){var id=del.getAttribute("data-tr-delete");if(confirm("هل تريدين حذف هذا النموذج؟")){window.officialFormsRecords=allRecords().filter(function(r){return r.id!==id;});persistRecords();if(editingId===id)clearForm();}}
-    });
-    for(var i=0;i<22;i++)addRow();renderRecords();
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
-})();
-</script>
-</body></html>';
+      '</body></html>';
   }
 
   function downloadMoe004Xls(){
@@ -7422,6 +7309,118 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bind);
   else bind();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var moduleId="transportAllowanceModule", rowBodyId="transportAllowanceRows";
+  var fieldIds=["trEmployee","trNationalId","trJob","trPeriod","trYear","trSchool","trNotes","trManager","trMember1","trMember2","trMember3"];
+  var editingId=null;
+  function el(id){return document.getElementById(id);}
+  function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function val(id){return el(id)?String(el(id).value||"").trim():"";}
+  function rows(){return Array.prototype.map.call(el(rowBodyId).querySelectorAll("tr"),function(tr){return Array.prototype.map.call(tr.querySelectorAll("input"),function(x){return x.value||"";});});}
+  function addRow(data){
+    var n=el(rowBodyId).children.length+1, r=data||[];
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td>'+n+'</td><td><input type="text" placeholder="يوم/شهر/سنة" dir="ltr" value="'+esc(r[0])+'"></td><td><input type="text" value="'+esc(r[1])+'"></td><td><input type="text" value="'+esc(r[2])+'"></td><td><input type="number" min="0" step="0.1" value="'+esc(r[3])+'"></td><td><input type="number" min="0" step="0.01" value="'+esc(r[4])+'"></td><td><input type="text" value="'+esc(r[5])+'"></td>';
+    el(rowBodyId).appendChild(tr); updateTotal();
+  }
+  function updateTotal(){
+    var sum=rows().reduce(function(a,r){return a+(Number(r[4])||0);},0);
+    el("transportAllowanceTotal").textContent=sum.toFixed(2);
+  }
+  function schoolKey(){return String(window.currentOfficialSchoolSid||(el("ofNationalId")&&el("ofNationalId").value)||"default").trim();}
+  function allRecords(){window.officialFormsRecords=window.officialFormsRecords||[];return window.officialFormsRecords;}
+  function persistRecords(){
+    try{localStorage.setItem("official_forms_records_v1_"+schoolKey(),JSON.stringify(allRecords()));}
+    catch(e){alert("تعذر حفظ سجل النموذج على هذا الجهاز: "+e.message);return false;}
+    window.dispatchEvent(new Event("official-record-save-request"));
+    renderRecords();return true;
+  }
+  function collect(){
+    var f={};fieldIds.forEach(function(id){f[id]=val(id);});
+    f.trRows=rows();f.trTotal=Number(el("transportAllowanceTotal").textContent)||0;
+    return f;
+  }
+  function renderRecords(){
+    var box=el("transportAllowanceRecords");if(!box)return;
+    var list=allRecords().filter(function(r){return r.formType==="transport";}).sort(function(a,b){return String(b.savedAt||"").localeCompare(String(a.savedAt||""));});
+    if(!list.length){box.innerHTML='<div style="color:#64748b;font-size:12px">لا توجد نماذج محفوظة بعد.</div>';return;}
+    box.innerHTML=list.map(function(r){var f=r.fields||{};return '<div class="tr-record"><span><b>'+esc(r.recordNo)+'</b> — '+esc(f.trEmployee||"")+' — '+esc(f.trPeriod||"")+'</span><span><button type="button" class="tr-btn light" data-tr-open="'+esc(r.id)+'">فتح / تعديل</button> <button type="button" class="tr-btn light" data-tr-delete="'+esc(r.id)+'">حذف</button></span></div>';}).join("");
+  }
+  function loadRecord(id){
+    var rec=allRecords().find(function(r){return r.id===id&&r.formType==="transport";});if(!rec)return;
+    editingId=id;var f=rec.fields||{};
+    fieldIds.forEach(function(k){if(el(k))el(k).value=f[k]||"";});
+    el(rowBodyId).innerHTML="";(f.trRows||[]).forEach(addRow);if(!el(rowBodyId).children.length)for(var i=0;i<22;i++)addRow();
+    el("trSave").textContent="💾 تحديث النموذج المحفوظ";updateTotal();
+    el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function save(){
+    if(!val("trEmployee")){alert("أدخلي اسم الموظف قبل الحفظ.");return;}
+    var f=collect(), list=allRecords(), rec=editingId&&list.find(function(r){return r.id===editingId;});
+    if(rec){rec.fields=f;rec.date=val("trPeriod");rec.savedAt=new Date().toISOString();}
+    else{
+      var next=list.filter(function(r){return r.formType==="transport";}).length+1;
+      rec={id:"tr_"+Date.now(),recordNo:"TR-"+(val("trYear")||"2026/2027")+"-"+String(next).padStart(4,"0"),formType:"transport",formLabel:"بدل المواصلات والمهام الميدانية والدورات الرسمية",date:val("trPeriod"),fields:f,savedAt:new Date().toISOString()};
+      list.push(rec);
+    }
+    if(persistRecords()){editingId=rec.id;el("trSave").textContent="💾 تحديث النموذج المحفوظ";alert("تم حفظ النموذج بنجاح.");}
+  }
+  function clearForm(){
+    fieldIds.forEach(function(id){if(el(id))el(id).value="";});
+    el("trYear").value="2026/2027";el("trSchool").value=val("ofSchool")||"ياسر عمرو الثانوية للبنات";
+    el("trManager").value=val("ofMem1")||"حنان أبو ارميلة";
+    el("trMember1").value=val("ofMem2")||"فداء بركات يونس سدر";
+    el("trMember2").value=val("ofMem3")||"أسماء خيري شريف سلهب";
+    el("trMember3").value=val("ofMem4")||"عفاف عبد الله عواد البدوي";
+    el(rowBodyId).innerHTML="";for(var i=0;i<22;i++)addRow();
+    editingId=null;el("trSave").textContent="💾 حفظ النموذج";
+  }
+  function printForm(){
+    var f=collect(), w=window.open("","_blank");if(!w){alert("يرجى السماح بالنوافذ المنبثقة للطباعة.");return;}
+    var body='<div class="head"><h2>وزارة التربية والتعليم العالي</h2><h3>مديرية التربية والتعليم</h3><h3>'+esc(f.trSchool)+'</h3><h2>بدل المواصلات الدورية والمهام الميدانية والدورات الرسمية</h2></div>'+
+      '<div class="meta"><span>اسم الموظف: '+esc(f.trEmployee)+'</span><span>رقم الهوية: '+esc(f.trNationalId)+'</span><span>المسمى الوظيفي: '+esc(f.trJob)+'</span><span>الفترة: '+esc(f.trPeriod)+'</span><span>العام الدراسي: '+esc(f.trYear)+'</span></div>'+
+      '<table><thead><tr><th>م</th><th>التاريخ</th><th>المهمة / سبب التنقل</th><th>خط السير (من – إلى)</th><th>المسافة / كم</th><th>بدل المواصلات (شيكل)</th><th>ملاحظات</th></tr></thead><tbody>'+
+      f.trRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join("")+'</tr>';}).join("")+
+      '</tbody><tfoot><tr><th colspan="5">الإجمالي</th><th>'+Number(f.trTotal).toFixed(2)+'</th><th>شيكل</th></tr></tfoot></table>'+
+      '<p><b>ملاحظات عامة:</b> '+esc(f.trNotes)+'</p><div class="sign"><div>مديرة المدرسة<br>'+esc(f.trManager)+'<br><br>التوقيع: ................</div><div>عضو اللجنة<br>'+esc(f.trMember1)+'<br><br>التوقيع: ................</div><div>عضو اللجنة<br>'+esc(f.trMember2)+'<br><br>التوقيع: ................</div><div>العضو المختص<br>'+esc(f.trMember3)+'<br><br>التوقيع: ................</div></div>';
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بدل المواصلات</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Calibri,Tahoma,Arial,sans-serif;color:#111;font-size:11px}.head{text-align:center;line-height:1.25;margin-bottom:12px}.head h2,.head h3{margin:2px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:5px;text-align:center;overflow-wrap:anywhere}th{background:#edf2f7}.sign{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px;text-align:center;font-weight:bold}p{margin-top:12px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+body+'</body></html>');
+    w.document.close();w.onload=function(){setTimeout(function(){w.focus();w.print();},350);};
+  }
+  function showTransport(){
+    var p=el("p6");if(!p)return;
+    var fields=p.querySelector(".official-data-fields"), preview=el("officialFormPreview"), records=p.querySelector("#officialRecordsPanel");
+    if(fields)fields.style.display="none";if(preview)preview.style.display="none";if(records)records.style.display="none";
+    el(moduleId).style.display="block";
+    p.querySelectorAll(".forms-subtabs button").forEach(function(b){b.classList.toggle("active",b.id==="ofTabTransport");});
+    renderRecords();el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function hideTransport(){
+    var p=el("p6");if(!p)return;
+    var fields=p.querySelector(".official-data-fields"), preview=el("officialFormPreview"), records=p.querySelector("#officialRecordsPanel");
+    if(fields)fields.style.display="";if(preview)preview.style.display="";if(records)records.style.display="";
+    el(moduleId).style.display="none";
+  }
+  function bind(){
+    var tab=el("ofTabTransport");if(!tab)return;
+    tab.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();showTransport();},true);
+    ["ofTabMoe009","ofTabClaim","ofTabCompletion"].forEach(function(id){var b=el(id);if(b)b.addEventListener("click",hideTransport,true);});
+    el("trAddRow").addEventListener("click",function(){addRow();});
+    el("trSave").addEventListener("click",save);
+    el("trPrint").addEventListener("click",printForm);
+    el("trClear").addEventListener("click",clearForm);
+    el(rowBodyId).addEventListener("input",updateTotal);
+    el("transportAllowanceRecords").addEventListener("click",function(e){
+      var open=e.target.closest("[data-tr-open]"),del=e.target.closest("[data-tr-delete]");
+      if(open)loadRecord(open.getAttribute("data-tr-open"));
+      if(del){var id=del.getAttribute("data-tr-delete");if(confirm("هل تريدين حذف هذا النموذج؟")){window.officialFormsRecords=allRecords().filter(function(r){return r.id!==id;});persistRecords();if(editingId===id)clearForm();}}
+    });
+    for(var i=0;i<22;i++)addRow();renderRecords();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
 })();
 </script>
 </body>
