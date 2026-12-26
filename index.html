@@ -1273,10 +1273,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     { no: 21, key: "dir_20", label: "حصة المديرية من التبرعات المدرسية 20%", def: 2712.0 },
     { no: 22, key: "min_10", label: "حصة الوزارة من التبرعات المدرسية 10%", def: 1356.0 },
     { no: 23, key: "carry_5", label: "المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)", def: 0.0 },
-    { no: 24, key: "phone_bills", label: "فواتير الجوال", def: 0.0 }
-  ];
+    ];
 
-  var DEF_DED = { basic_10: 3700.0, dir_20: 2712.0, min_10: 1356.0, carry_5: 0.0, phone_bills: 0.0 };
+  var DEF_DED = { basic_10: 3700.0, dir_20: 2712.0, min_10: 1356.0, carry_5: 0.0 };
 
   var CATS = [
     "القرطاسية والمطبوعات واللوازم المكتبية",
@@ -1292,6 +1291,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     "النشاط المهني",
     "نفقات اخرى",
     "صيانة المقاصف المدرسية والمرافق الصحية",
+    "مكالمات الجوال",
     "نشاطات ترفيهية وتعليمية للصفوف التمهيدية",
     "أدوات وأجهزة تعليمية للصفوف التمهيدية",
     "نفقات التعليم المساني",
@@ -1313,6 +1313,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     "النشاط المهني": 1000.0,
     "نفقات اخرى": 1000.0,
     "صيانة المقاصف المدرسية والمرافق الصحية": 1400.0,
+    "مكالمات الجوال": 0.0,
     "نشاطات ترفيهية وتعليمية للصفوف التمهيدية": 0.0,
     "أدوات وأجهزة تعليمية للصفوف التمهيدية": 0.0,
     "نفقات التعليم المساني": 0.0,
@@ -1466,12 +1467,18 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(saved.revenues) Object.assign(revenues, saved.revenues);
     if(saved.deductions) Object.assign(deductions, saved.deductions);
     if(saved.budgets) Object.assign(budgets, saved.budgets);
-    if(Array.isArray(saved.budgetCats) && saved.budgetCats.length){
+    var legacyPhoneBills = Number(deductions.phone_bills)||0;
+    if(legacyPhoneBills > 0){
+      expenses.push({desc:"فواتير الجوال المسجلة سابقاً",invNo:"",date:dateToISO(meta.date||"")||meta.date||"",amt:legacyPhoneBills,cat:"مكالمات الجوال",legacyPhoneBillMigration:true});
+      deductions.phone_bills = 0;
+    }
+    if(saved.budgetCats && Array.isArray(saved.budgetCats) && saved.budgetCats.length){
       CATS = saved.budgetCats.filter(function(x){ return typeof x === "string" && x.trim(); });
       Object.keys(budgets).forEach(function(k){ if(CATS.indexOf(k) === -1 && !isPhoneOrDeductionBudgetCategory(k)) CATS.push(k); });
-      // فواتير الجوال تُعرض كسطر مستقل في الموازنة ودفتر C، مع الاحتفاظ بها ضمن إجمالي الخصم من الإيرادات.
-      CATS = CATS.filter(function(k){ return k !== "مكالمات الجوال"; });
     }
+    if(budgets["فواتير الجوال"] != null && budgets["مكالمات الجوال"] == null) budgets["مكالمات الجوال"] = Number(budgets["فواتير الجوال"])||0;
+    CATS = CATS.filter(function(k){ return k !== "فواتير الجوال" && k !== "مكالمات الجوال"; });
+    CATS.splice(Math.min(13,CATS.length),0,"مكالمات الجوال");
     if(Array.isArray(saved.tenders) && saved.tenders.length) tenders = saved.tenders;
     migrateLegacyCurrentCashboxVoucher();
     if(saved.activeTid) activeTid = saved.activeTid;
@@ -1485,6 +1492,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     window.officialFormsRecords = Object.keys(officialRecordMap).map(function(k){ return officialRecordMap[k]; });
     try { localStorage.setItem("official_forms_records_v1_" + String(window.currentOfficialSchoolSid || meta.sid || "default"), JSON.stringify(window.officialFormsRecords)); } catch(e) {}
     window.dispatchEvent(new Event("official-records-loaded"));
+    if(legacyPhoneBills > 0 && storeKey) saveLocal();
   }
 
   function pushCloud(payload){
@@ -1568,19 +1576,17 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       expRowsHtml += '<tr><td>' + (expenses.length + e + 1) + '</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
     }
 
-    // فواتير الجوال بند صرف مستقل، والحسميات الأخرى إجمالي مستقل؛ كلاهما يرحّل إلى دفتر C مرة واحدة.
-    var phoneBillsTotal = getPhoneBillsTotal();
+    // مكالمات الجوال بند موازنة عادي ضمن المصروفات الفعلية؛ الحسميات تظهر كمجموع فقط.
     var ledgerCDeductions = getOtherDeductionsTotal();
     var visibleBudgetCats = getVisibleBudgetCategories();
     var budRowsHtml = visibleBudgetCats.map(function(c){
       var actual = expenses.filter(function(e){ return e.cat === c; }).reduce(function(s,e){ return s + (Number(e.amt)||0); }, 0);
       var est = Number(budgets[c]||0);
-      var row = '<tr><td class="txt-r">' + esc(c) + '</td><td class="num">' + f2(est) + '</td><td class="num">' + f2(actual) + '</td></tr>';
-      if(String(c).trim() === 'اعفاءات المقاصف') row += '<tr class="deduction-budget-row"><td class="txt-r">فواتير الجوال</td><td class="num">' + f2(phoneBillsTotal) + '</td><td class="num">' + f2(phoneBillsTotal) + '</td></tr>';
-      return row;
+      return '<tr><td class="txt-r">' + esc(c) + '</td><td class="num">' + f2(est) + '</td><td class="num">' + f2(actual) + '</td></tr>';
     }).join("") +
-      '<tr class="deduction-budget-row"><td class="txt-r">إجمالي الحسميات</td><td class="num">' + f2(ledgerCDeductions) + '</td><td class="num">' + f2(ledgerCDeductions) + '</td></tr>' +
-      '<tr class="tot"><td class="txt-r">إجمالي الموازنة والمصروفات في دفتر C</td><td class="num">' + f2(visibleBudgetCats.reduce(function(sum,c){return sum+(Number(budgets[c])||0);},0)+phoneBillsTotal+ledgerCDeductions) + '</td><td class="num">' + f2(expenses.reduce(function(sum,e){return sum+(Number(e.amt)||0);},0)+phoneBillsTotal+ledgerCDeductions) + '</td></tr>';
+      '<tr class="deduction-budget-row"><td class="txt-r">المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)</td><td class="num">' + f2(Number(deductions.carry_5)||0) + '</td><td class="num">' + f2(Number(deductions.carry_5)||0) + '</td></tr>' +
+      '<tr class="deduction-budget-row"><td class="txt-r">مجموع الحسميات</td><td class="num">' + f2(ledgerCDeductions) + '</td><td class="num">' + f2(ledgerCDeductions) + '</td></tr>' +
+      '<tr class="tot"><td class="txt-r">مجموع المصروفات والحسميات</td><td class="num">' + f2(visibleBudgetCats.reduce(function(sum,c){return sum+(Number(budgets[c])||0);},0)+ledgerCDeductions) + '</td><td class="num">' + f2(expenses.reduce(function(sum,e){return sum+(Number(e.amt)||0);},0)+ledgerCDeductions) + '</td></tr>';
 
     var bankBal = t.budgetRemaining;
     var cashBoxBal = t.remAdv;
@@ -1616,9 +1622,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       '<tr><td class="txt-r">مجموع الايرادات</td><td class="num">' + f2(t.revTotal) + '</td></tr>' +
       '<tr><td class="txt-r">مجموع المصروفات من السلفة الحالية</td><td class="num">' + f2(t.expTotal) + '</td></tr>' +
       '<tr><td class="txt-r">إجمالي أذون الصرف (الصندوق والمستفيدون)</td><td class="num">' + f2(t.vouchersIssued) + '</td></tr>' +
-      '<tr><td class="txt-r">فواتير الجوال (ضمن المصروف من دفتر C)</td><td class="num">' + f2(phoneBillsTotal) + '</td></tr>' +
-      '<tr><td class="txt-r">إجمالي الحسميات (ضمن المصروف من دفتر C)</td><td class="num">' + f2(ledgerCDeductions) + '</td></tr>' +
-      '<tr><td class="txt-r">مجموع النفقات في دفتر C</td><td class="num">' + f2(t.vouchersIssued + phoneBillsTotal + ledgerCDeductions) + '</td></tr>' +
+      '<tr><td class="txt-r">مجموع الحسميات</td><td class="num">' + f2(ledgerCDeductions) + '</td></tr>' +
+      '<tr><td class="txt-r">مجموع النفقات في دفتر C</td><td class="num">' + f2(t.vouchersIssued + ledgerCDeductions) + '</td></tr>' +
       '<tr><td class="txt-r">المتبقي من الإيرادات بعد خصم جميع أذون الصرف</td><td class="num">' + f2(t.budgetRemaining) + '</td></tr>' +
       '<tr><td class="txt-r">رصيد البنك</td><td class="num">' + f2(bankBal) + '</td></tr>' +
       '<tr><td class="txt-r">رصيد الصندوق</td><td class="num">' + f2(cashBoxBal) + '</td></tr>' +
@@ -2004,20 +2009,14 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
   function isPhoneOrDeductionBudgetCategory(name){
     var n = String(name||"").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\s+/g," ").trim();
-    return n === "فواتير الجوال" || n === "مكالمات الجوال" || n === "اجمالي الحسميات" || n === "إجمالي الحسميات" || n === "الحسميات" || n === "مجموع الحسميات";
+    return n === "فواتير الجوال" || n === "اجمالي الحسميات" || n === "إجمالي الحسميات" || n === "الحسميات" || n === "مجموع الحسميات";
   }
   function getVisibleBudgetCategories(){
     return CATS.filter(function(c){ return !isPhoneOrDeductionBudgetCategory(c); });
   }
 
-  function getPhoneBillsTotal(){
-    return Number(deductions.phone_bills)||0;
-  }
   function getOtherDeductionsTotal(){
-    return DED_CATS.reduce(function(sum,d){
-      if(d.key === "phone_bills") return sum;
-      return sum + (Number(deductions[d.key])||0);
-    }, 0);
+    return DED_CATS.reduce(function(sum,d){ return sum + (Number(deductions[d.key])||0); }, 0);
   }
 
   function getTotals(){
@@ -3075,8 +3074,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     var budTb = g("budTb");
     if(budTb){
       var budgetActualTotal = 0, budgetEstimateTotal = 0;
-      // صفّا فواتير الجوال وإجمالي الحسميات يظهران مرة واحدة بعد جميع بنود الصرف الأصلية.
-      var phoneBillsTotal = getPhoneBillsTotal();
+      // يظهر بند مكالمات الجوال ضمن بنود الموازنة العادية، وتظهر الحسميات كمجموع فقط.
       var ledgerCDeductions = getOtherDeductionsTotal();
       var visibleBudgetCats = getVisibleBudgetCategories();
       budTb.innerHTML = visibleBudgetCats.map(function(c){
@@ -3084,11 +3082,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         var est = Number(budgets[c]||0);
         budgetActualTotal += actual; budgetEstimateTotal += est;
         var row = '<tr><td style="text-align:right"><b>'+esc(c)+'</b></td><td>'+f2(est)+'</td><td><b>'+f2(actual)+'</b></td></tr>';
-        if(String(c).trim() === 'اعفاءات المقاصف') row += '<tr class="deduction-budget-row"><td style="text-align:right"><b>فواتير الجوال</b></td><td style="text-align:center"><b>'+f2(phoneBillsTotal)+'</b></td><td style="text-align:center"><b>'+f2(phoneBillsTotal)+'</b></td></tr>';
         return row;
       }).join("") +
-      '<tr class="deduction-budget-row"><td style="text-align:right"><b>إجمالي الحسميات</b></td><td style="text-align:center"><b>'+f2(ledgerCDeductions)+'</b></td><td style="text-align:center"><b>'+f2(ledgerCDeductions)+'</b></td></tr>' +
-      '<tr style="font-weight:bold;background:#f1f5f9"><td>المجموع</td><td>'+f2(budgetEstimateTotal+phoneBillsTotal+ledgerCDeductions)+'</td><td>'+f2(budgetActualTotal+phoneBillsTotal+ledgerCDeductions)+'</td></tr>';
+      '<tr class="deduction-budget-row"><td style="text-align:right"><b>المحسوم من الرصيد المدور (ما يزيد عن 5% من قيمة التبرعات)</b></td><td style="text-align:center"><b>'+f2(Number(deductions.carry_5)||0)+'</b></td><td style="text-align:center"><b>'+f2(Number(deductions.carry_5)||0)+'</b></td></tr>' +
+      '<tr class="deduction-budget-row"><td style="text-align:right"><b>مجموع الحسميات</b></td><td style="text-align:center"><b>'+f2(ledgerCDeductions)+'</b></td><td style="text-align:center"><b>'+f2(ledgerCDeductions)+'</b></td></tr>' +
+      '<tr style="font-weight:bold;background:#f1f5f9"><td>مجموع المصروفات والحسميات</td><td>'+f2(budgetEstimateTotal+ledgerCDeductions)+'</td><td>'+f2(budgetActualTotal+ledgerCDeductions)+'</td></tr>';
     }
     renderBudgetEditor();
 
@@ -3101,7 +3099,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       sumTb.innerHTML =
         '<tr><td colspan="2" style="text-align:center;background:#f1f5f9"><b>العام الدراسي '+esc(meta.year||"2026/2027")+'</b></td></tr>'+
         '<tr><td style="text-align:right">مجموع الإيرادات</td><td><b>'+f2(t.revTotal)+'</b></td></tr>'+
-        '<tr><td style="text-align:right">مجموع النفقات (يشمل فواتير الجوال وإجمالي الحسميات)</td><td><b>'+f2(totalExpensesForSummary)+'</b></td></tr>'+
+        '<tr><td style="text-align:right">مجموع النفقات والحسميات</td><td><b>'+f2(totalExpensesForSummary)+'</b></td></tr>'+
         '<tr><td style="text-align:right">الرصيد (البنك + الصندوق)</td><td><b>'+f2(combinedBalance)+'</b></td></tr>'+
         '<tr><td style="text-align:right">رصيد البنك</td><td><b>'+f2(bankBal)+'</b></td></tr>'+
         '<tr><td style="text-align:right">رصيد الصندوق</td><td><b>'+f2(cashBoxBal)+'</b></td></tr>';
