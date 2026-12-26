@@ -1201,12 +1201,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   </style>
   <h3 style="margin:0 0 12px;color:#1e3a5f">نموذج المواصلات الدورية</h3>
   <div class="tr-grid">
-    <label>اسم المستفيد<input id="trEmployee" type="text" autocomplete="off"></label>
-    <label>رقم الهوية<input id="trNationalId" type="text" inputmode="numeric" dir="ltr"></label>
-    <label>رقم كتاب التكليف<input id="trBookNo" type="text"></label>
-    <label>تاريخ الكتاب<input id="trBookDate" type="text" placeholder="يوم/شهر/سنة" dir="ltr"></label>
-    <label style="grid-column:1/-1">بخصوص ماذا؟ / موضوع التكليف<input id="trPurpose" type="text"></label>
+    <label>الفترة من<input id="trPeriod" type="text"></label>
     <label>المدرسة<input id="trSchool" type="text" value="ياسر عمرو الثانوية للبنات"></label>
+    <label>تاريخ الإيصال<input id="trReceiptDate" type="text" placeholder="يوم/شهر/سنة" dir="ltr"></label>
+    <label>اسم المستلم (أنا الموقع اسمي أدناه)<input id="trEmployee" type="text" autocomplete="off"></label>
+    <label>اسم الطالبة بالإضافة إلى المستلم<input id="trStudent" type="text"></label>
+    <label>رقم الهوية<input id="trNationalId" type="text" inputmode="numeric" dir="ltr"></label>
+    <label>المبلغ المستلم (شيكل جديد)<input id="trAmount" type="number" min="0" step="0.01"></label>
+    <label>رقم كتاب التكليف الرسمي<input id="trBookNo" type="text"></label>
+    <label>موضوع التكليف / المتعلق بـ<input id="trPurpose" type="text"></label>
+    <label>تاريخ كتاب التكليف<input id="trBookDate" type="text" placeholder="يوم/شهر/سنة" dir="ltr"></label>
   </div>
   <div class="tr-scroll">
     <table id="transportAllowanceTable">
@@ -7312,7 +7316,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
 (function(){
   "use strict";
   var moduleId="transportAllowanceModule", rowBodyId="transportAllowanceRows";
-  var fieldIds=["trEmployee","trNationalId","trBookNo","trBookDate","trPurpose","trSchool"];
+  var fieldIds=["trPeriod","trSchool","trReceiptDate","trEmployee","trStudent","trNationalId","trAmount","trBookNo","trPurpose","trBookDate"];
   var editingId=null;
   function el(id){return document.getElementById(id);}
   function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -7361,7 +7365,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
     if(rec){rec.fields=f;rec.date=val("trBookDate");rec.savedAt=new Date().toISOString();}
     else{
       var next=list.filter(function(r){return r.formType==="transport";}).length+1;
-      rec={id:"tr_"+Date.now(),recordNo:"TR-"+(val("trYear")||"2026/2027")+"-"+String(next).padStart(4,"0"),formType:"transport",formLabel:"بدل المواصلات والمهام الميدانية والدورات الرسمية",date:val("trBookDate"),fields:f,savedAt:new Date().toISOString()};
+      rec={id:"tr_"+Date.now(),recordNo:"TR-"+String(next).padStart(4,"0"),formType:"transport",formLabel:"بدل المواصلات والمهام الميدانية والدورات الرسمية",date:val("trBookDate"),fields:f,savedAt:new Date().toISOString()};
       list.push(rec);
     }
     if(persistRecords()){editingId=rec.id;el("trSave").textContent="💾 تحديث النموذج المحفوظ";alert("تم حفظ النموذج بنجاح.");}
@@ -7381,14 +7385,15 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       var schoolLabel=headerClone.querySelector("#moeSchoolName");
       if(schoolLabel)schoolLabel.textContent=f.trSchool||"";
       headerHtml='<div class="moe-top-sheet-header">'+headerClone.innerHTML+'</div>';
-    }else{
-      headerHtml='<div class="moe-top-sheet-header"><div class="doc-head"><div class="doc-head-right"><b>دولة فلسطين<br>وزارة التربية والتعليم العالي<br>مديرية التربية والتعليم<br>مدرسة: '+esc(f.trSchool)+'</b></div><div class="doc-head-center">شعار دولة فلسطين</div><div class="doc-head-left">State of Palestine<br>Ministry of Education</div></div></div>';
     }
     var body='<main class="transport-page">'+headerHtml+
-      '<h2 class="transport-title">مواصلات دورية</h2>'+
-      '<section class="recipient-data"><div><b>اسم المستفيد:</b> '+esc(f.trEmployee)+'</div><div><b>رقم الهوية:</b> '+esc(f.trNationalId)+'</div>'+
-      '<div><b>رقم الكتاب:</b> '+esc(f.trBookNo)+'</div><div><b>تاريخه:</b> '+esc(f.trBookDate)+'</div>'+
-      '<div class="purpose"><b>بخصوص:</b> '+esc(f.trPurpose)+'</div></section>'+
+      '<h2 class="transport-title">إيصال دفع / لمواصلات دورية ومهام ميدانية ودورات رسمية للعاملين في المدرسة / مدير/ة، سكرتير/ة، معلم/ة، آذن/ة</h2>'+
+      '<section class="receipt-intro">'+
+      '<div class="intro-line"><b>للفترة من:</b> '+esc(f.trPeriod)+'</div>'+
+      '<div class="intro-line"><b>المدرسة:</b> '+esc(f.trSchool)+' <b class="date-label">التاريخ:</b> '+esc(f.trReceiptDate)+'</div>'+
+      '<div class="intro-line"><b>أنا الموقع اسمي أدناه:</b> '+esc(f.trEmployee)+' <b>بالإضافة إلى الطالبة:</b> '+esc(f.trStudent)+' <b>حامل هوية رقم:</b> ('+esc(f.trNationalId)+')</div>'+
+      '<div class="intro-line"><b>استلمت المبلغ المبين أدناه وقدره:</b> '+esc(f.trAmount)+' <b>شيكل جديد بدل مواصلات بناءً على كتاب التكليف الرسمي المرفق رقم:</b> '+esc(f.trBookNo)+'</div>'+
+      '<div class="intro-line"><b>والمتعلق بـ:</b> '+esc(f.trPurpose)+' <b>بتاريخ:</b> '+esc(f.trBookDate)+'</div></section>'+
       '<table class="travel-table"><colgroup><col style="width:4%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:10%"><col style="width:7%"><col style="width:8%"><col style="width:45%"></colgroup><thead><tr><th rowspan="2">الرقم</th><th rowspan="2">اليوم</th><th rowspan="2">التاريخ</th><th colspan="2">خطوط السفريات</th><th colspan="2">أجرة مقعد في سيارة ذهاباً وإياباً</th><th rowspan="2">تفصيل مهام السفريات والمرفقات</th></tr><tr><th>من</th><th>إلى</th><th>أغورة</th><th>شيكل</th></tr></thead><tbody>'+
       f.trRows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+[0,1,2,3,4,5,6].map(function(j){return '<td>'+esc(r[j]||"")+'</td>';}).join("")+'</tr>';}).join("")+
       '</tbody><tfoot><tr><th colspan="7">المجموع</th><th>'+Number(f.trTotal||0).toFixed(2)+' شيكل</th></tr></tfoot></table>'+
@@ -7405,8 +7410,8 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       '<p>7- يجب أن تتطابق تواقيع اللجنة المالية مع التواقيع على نموذج اللجنة المالية الرسمي.</p>'+
       '<p>8- يستثنى النائب/ة والسكرتير/ة من أعضاء اللجنة إلا إذا كان أحدهما عضواً مختصاً فيوقع في الخانة المخصصة (3).</p></section>'+
       '<div class="jurisdiction"><b>جهة الاختصاص: قسم الرقابة الداخلية</b> — عبد الرحمن المغالسة — ر.د/ع.م/</div></main>';
-    var css='@page{size:A4 portrait;margin:4mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;width:100%;font-family:Calibri,Tahoma,Arial,sans-serif;color:#111}body{font-size:8px;line-height:1.15}.transport-page{width:100%;height:289mm;max-height:289mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}.moe-top-sheet-header{border:1px solid #334155;background:#f8fafc;padding:3px 6px;margin:0 0 3px;border-radius:3px}.doc-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;border-bottom:1px solid #475569;padding-bottom:3px;margin-bottom:2px}.doc-head-right{font-size:8px;line-height:1.25}.doc-head-center{display:flex;align-items:center;justify-content:center}.doc-head-center .eagle-emblem{width:48px;height:42px}.doc-head-center img{max-width:100%;max-height:100%;object-fit:contain}.doc-head-left{text-align:left;direction:ltr;font-size:7px;line-height:1.2}.transport-title{text-align:center;font-size:11px;margin:3px 0;padding:3px;border:1px solid #334155;background:#e8eef5}.recipient-data{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:3px 8px;border:1px solid #64748b;padding:4px 6px;margin-bottom:4px;font-size:8.5px}.recipient-data .purpose{grid-column:1/-1}.travel-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.5px;margin:0}.travel-table th,.travel-table td{border:1px solid #444;padding:1px 2px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}.travel-table th{background:#edf2f7;font-weight:bold;height:8mm}.travel-table td{height:4.5mm}.travel-table th:nth-child(1){width:5%}.travel-table th:nth-child(2){width:7%}.travel-table th:nth-child(3){width:10%}.travel-table th:nth-child(4),.travel-table th:nth-child(5){width:10%}.travel-table th:nth-child(6),.travel-table th:nth-child(7){width:7%}.travel-table th:nth-child(8){width:44%}.travel-table tfoot th{height:6mm;background:#e2e8f0}.signatures{margin-top:4px;font-size:7.5px}.declaration{text-align:center;font-weight:bold;margin:2px 0 3px}.signature-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.signature-grid>div{border:1px solid #555;padding:3px 5px;min-height:12mm}.stamp{text-align:left;padding:2px 18px;font-weight:bold}.notes{font-size:6.8px;line-height:1.12;margin-top:2px;text-align:justify}.notes p{margin:1px 0}.jurisdiction{text-align:left;font-size:7px;font-weight:bold;margin-top:2px}@media print{.transport-page{height:289mm;max-height:289mm;overflow:hidden}}';
-    w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مواصلات دورية</title><style>'+css+'</style></head><body>'+body+'</body></html>');w.document.close();
+    var css='@page{size:A4 portrait;margin:4mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;width:100%;font-family:Calibri,Tahoma,Arial,sans-serif;color:#111}body{font-size:8px;line-height:1.12}.transport-page{width:100%;height:289mm;max-height:289mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid}.moe-top-sheet-header{border:1px solid #334155;background:#f8fafc;padding:2px 5px;margin:0 0 2px;border-radius:3px}.transport-title{text-align:center;font-size:9px;line-height:1.15;margin:2px 0;padding:3px;border:1px solid #334155;background:#e8eef5}.receipt-intro{border:1px solid #64748b;padding:3px 6px;margin-bottom:3px;font-size:8px;line-height:1.18}.intro-line{margin:2px 0}.date-label{margin-right:12px}.travel-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.5px;margin:0}.travel-table th,.travel-table td{border:1px solid #444;padding:1px 2px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}.travel-table th{background:#edf2f7;font-weight:bold;height:7mm}.travel-table td{height:4.1mm}.travel-table tfoot th{height:5mm;background:#e2e8f0}.signatures{margin-top:3px;font-size:7px}.declaration{text-align:center;font-weight:bold;margin:2px 0}.signature-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}.signature-grid>div{border:1px solid #555;padding:2px 4px;min-height:10mm}.stamp{text-align:left;padding:1px 18px;font-weight:bold}.notes{font-size:6.4px;line-height:1.08;margin-top:1px;text-align:justify}.notes p{margin:1px 0}.jurisdiction{text-align:left;font-size:6.5px;font-weight:bold;margin-top:1px}@media print{.transport-page{height:289mm;max-height:289mm;overflow:hidden}}';
+    w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إيصال دفع لمواصلات دورية</title><style>'+css+'</style></head><body>'+body+'</body></html>');w.document.close();
     var printed=false;function go(){if(printed)return;printed=true;var imgs=Array.prototype.map.call(w.document.images,function(im){return im.complete?Promise.resolve():new Promise(function(res){im.onload=im.onerror=res;setTimeout(res,3000);});});Promise.all(imgs).then(function(){setTimeout(function(){w.focus();w.print();},250);});}
     w.onload=go;setTimeout(go,700);
   }
