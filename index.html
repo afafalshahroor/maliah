@@ -5284,19 +5284,16 @@ document.addEventListener("click", function (e) {
     if (!nat) return;
     var map = loadSchools();
     var rec = map[nat];
-    if (!rec) return;
-    if (rec.school) setVal("ofSchool", rec.school);
-    if (rec.mem1) setVal("ofMem1", rec.mem1);
-    if (rec.mem2) setVal("ofMem2", rec.mem2);
-    if (rec.mem3) setVal("ofMem3", rec.mem3);
-    if (rec.mem4) setVal("ofMem4", rec.mem4);
-    /* تثبيت أسماء لجنة مدرسة ياسر عمرو الصحيحة حتى لا تبقى بيانات قديمة محفوظة محلياً */
-    if (nat === "26111148") {
-      setVal("ofMem1", "حنان أبو ارميلة");
-      setVal("ofMem2", "فداء بركات يونس سدر");
-      setVal("ofMem3", "أسماء خيري شريف سلهب");
-      setVal("ofMem4", "عفاف عبد الله عواد البدوي");
-    }
+    if (rec && rec.school) setVal("ofSchool", rec.school);
+    // أسماء اللجنة والمديرة تؤخذ دائماً من بطاقة الإعدادات الخاصة بالمدرسة الحالية.
+    var principal = val("sigPrincipalSet") || val("principalNameSet");
+    var member1 = val("sigMember1Set");
+    var member2 = val("sigMember2Set");
+    var specialist = val("sigSpecialistSet");
+    if (principal) setVal("ofMem1", principal);
+    if (member1) setVal("ofMem2", member1);
+    if (member2) setVal("ofMem3", member2);
+    if (specialist) setVal("ofMem4", specialist);
   }
 
   function wordsAmount(numStr) {
@@ -5553,6 +5550,7 @@ function highlightTabs() {
     var preview = el("officialFormPreview");
     if (!preview) return;
 
+    applySchoolByNatId();
     saveSchoolByNatId();
 
     var year = esc(val("ofYear"));
@@ -5963,19 +5961,16 @@ function highlightTabs() {
     if (!nat) return;
     var map = loadSchools();
     var rec = map[nat];
-    if (!rec) return;
-    if (rec.school) setVal("ofSchool", rec.school);
-    if (rec.mem1) setVal("ofMem1", rec.mem1);
-    if (rec.mem2) setVal("ofMem2", rec.mem2);
-    if (rec.mem3) setVal("ofMem3", rec.mem3);
-    if (rec.mem4) setVal("ofMem4", rec.mem4);
-    /* تثبيت أسماء لجنة مدرسة ياسر عمرو الصحيحة حتى لا تبقى بيانات قديمة محفوظة محلياً */
-    if (nat === "26111148") {
-      setVal("ofMem1", "حنان أبو ارميلة");
-      setVal("ofMem2", "فداء بركات يونس سدر");
-      setVal("ofMem3", "أسماء خيري شريف سلهب");
-      setVal("ofMem4", "عفاف عبد الله عواد البدوي");
-    }
+    if (rec && rec.school) setVal("ofSchool", rec.school);
+    // أسماء اللجنة والمديرة تؤخذ دائماً من بطاقة الإعدادات الخاصة بالمدرسة الحالية.
+    var principal = val("sigPrincipalSet") || val("principalNameSet");
+    var member1 = val("sigMember1Set");
+    var member2 = val("sigMember2Set");
+    var specialist = val("sigSpecialistSet");
+    if (principal) setVal("ofMem1", principal);
+    if (member1) setVal("ofMem2", member1);
+    if (member2) setVal("ofMem3", member2);
+    if (specialist) setVal("ofMem4", specialist);
   }
 
   function wordsAmount(numStr) {
@@ -6114,6 +6109,7 @@ function highlightTabs() {
     var preview = el("officialFormPreview");
     if (!preview) return;
 
+    applySchoolByNatId();
     saveSchoolByNatId();
 
     var year = esc(val("ofYear"));
@@ -7346,7 +7342,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   }
   function collect(){
     var f={};fieldIds.forEach(function(id){f[id]=val(id);});
-    f.trRows=rows();f.trTotal=Number(el("transportAllowanceTotal").textContent)||0;f.trDirector=val("ofMem1");f.trMember1=val("ofMem2");f.trMember2=val("ofMem3");f.trMember3=val("ofMem4");
+    f.trRows=rows();f.trTotal=Number(el("transportAllowanceTotal").textContent)||0;f.trDirector=val("sigPrincipalSet")||val("principalNameSet");f.trMember1=val("sigMember1Set");f.trMember2=val("sigMember2Set");f.trMember3=val("sigSpecialistSet");
     return f;
   }
   function renderRecords(){
