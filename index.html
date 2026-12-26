@@ -1712,16 +1712,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   }
   function showTransport(){
     var p=el("p6");if(!p)return;
-    var layout=p.querySelector(".official-entry-layout"), preview=el("officialFormPreview"), records=p.querySelector("#officialRecordsPanel");
-    if(layout)layout.style.display="none";if(preview)preview.style.display="none";if(records)records.style.display="none";
+    var fields=p.querySelector(".official-data-fields"), preview=el("officialFormPreview"), records=p.querySelector("#officialRecordsPanel");
+    if(fields)fields.style.display="none";if(preview)preview.style.display="none";if(records)records.style.display="none";
     el(moduleId).style.display="block";
     p.querySelectorAll(".forms-subtabs button").forEach(function(b){b.classList.toggle("active",b.id==="ofTabTransport");});
     renderRecords();el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
   }
   function hideTransport(){
     var p=el("p6");if(!p)return;
-    var layout=p.querySelector(".official-entry-layout"), preview=el("officialFormPreview"), records=p.querySelector("#officialRecordsPanel");
-    if(layout)layout.style.display="";if(preview)preview.style.display="";if(records)records.style.display="";
+    var fields=p.querySelector(".official-data-fields"), preview=el("officialFormPreview"), records=p.querySelector("#officialRecordsPanel");
+    if(fields)fields.style.display="";if(preview)preview.style.display="";if(records)records.style.display="";
     el(moduleId).style.display="none";
   }
   function bind(){
