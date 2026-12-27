@@ -2557,6 +2557,10 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     var docDate = dateToDMY(vDoc.docDate || td.date || meta.date || "");
     var acadYear = meta.year || "2026/2027";
     var prinName = (sigs && sigs.prin) || "";
+    // أعضاء اللجنة المالية الافتراضيون لمدرسة ياسر عمرو، مع أولوية الأسماء المحفوظة في إعدادات المدرسة.
+    var orderCommittee1 = (sigs && sigs.m1) || (sidStr === "26111148" ? "فداء بركات يونس سدر" : "");
+    var orderCommittee2 = (sigs && sigs.m2) || (sidStr === "26111148" ? "أسماء خيري شريف سلهب" : "");
+    var orderCommittee3 = (sigs && sigs.spec) || (sidStr === "26111148" ? "عفاف عبد الله عواد البدوي" : "");
 
     if(g("orderDocSheet")){
       var orderRowsHtml = "";
@@ -2688,9 +2692,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
             '</div>' +
             '<div style="border:1px solid #475569;padding:8px;line-height:1.8">' +
               '<div style="font-weight:bold;text-align:center;background:#dbeafe;padding:3px;margin-bottom:4px">المصادقة والتوقيع</div>' +
-              '<div>عضو لجنة مالية : ....................................</div>' +
-              '<div>عضو لجنة مالية : ....................................</div>' +
-              '<div>موظف مختص : ........................................</div>' +
+              '<div>عضو لجنة مالية : <b>' + esc(orderCommittee1) + '</b></div>' +
+              '<div>عضو لجنة مالية : <b>' + esc(orderCommittee2) + '</b></div>' +
+              '<div>عضو لجنة مالية : <b>' + esc(orderCommittee3) + '</b></div>' +
               '<div style="margin-top:4px"><b>ختم وتوقيع مدير المدرسة :</b> <b>' + esc(prinName) + '</b></div>' +
             '</div>' +
             '<div style="border:1px solid #475569;padding:8px;line-height:1.65;font-size:10.5px">' +
