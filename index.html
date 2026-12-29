@@ -1205,8 +1205,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     <label>المدرسة<input id="trSchool" type="text" value="ياسر عمرو الثانوية للبنات"></label>
     <label>تاريخ الإيصال<input id="trReceiptDate" type="text" placeholder="يوم/شهر/سنة" dir="ltr"></label>
     <label>اسم المعلمة المستلمة<input id="trEmployee" type="text" autocomplete="off"></label>
-    <label>اسم الطالبة بالإضافة إلى المستلم<input id="trStudent" type="text"></label>
-    <label>رقم الهوية<input id="trNationalId" type="text" inputmode="numeric" dir="ltr"></label>
+    <label>رقم هوية المعلمة<input id="trEmployeeId" type="text" inputmode="numeric" dir="ltr" maxlength="9"></label>
+    <label>اسم الطالبة المرافقة<input id="trStudent" type="text"></label>
     <label>المبلغ المستلم (شيكل جديد)<input id="trAmount" type="number" min="0" step="0.01"></label>
     <label>رقم كتاب التكليف الرسمي<input id="trBookNo" type="text"></label>
     <label>اسم المسابقة / موضوع المهمة<input id="trPurpose" type="text"></label>
@@ -7387,7 +7387,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
 (function(){
   "use strict";
   var moduleId="transportAllowanceModule", rowBodyId="transportAllowanceRows";
-  var fieldIds=["trPeriod","trSchool","trReceiptDate","trEmployee","trStudent","trNationalId","trAmount","trBookNo","trPurpose","trBookDate"];
+  var fieldIds=["trPeriod","trSchool","trReceiptDate","trEmployee","trEmployeeId","trStudent","trAmount","trBookNo","trPurpose","trBookDate"];
   var editingId=null;
   function el(id){return document.getElementById(id);}
   function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -7425,7 +7425,7 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
   function loadRecord(id){
     var rec=allRecords().find(function(r){return r.id===id&&r.formType==="transport";});if(!rec)return;
     editingId=id;var f=rec.fields||{};
-    fieldIds.forEach(function(k){if(el(k))el(k).value=f[k]||"";});
+    fieldIds.forEach(function(k){if(el(k))el(k).value=f[k]||(k==="trEmployeeId"?(f.trNationalId||""):"");});
     el(rowBodyId).innerHTML="";(f.trRows||[]).forEach(addRow);if(!el(rowBodyId).children.length)for(var i=0;i<10;i++)addRow();
     el("trSave").textContent="💾 تحديث النموذج المحفوظ";updateTotal();
     el(moduleId).scrollIntoView({behavior:"smooth",block:"start"});
@@ -7460,8 +7460,8 @@ window.printAdvanceSheetPaginated=printAdvanceSheetPaginated;
       '<h2 class="transport-title">إيصال دفع / لمواصلات دورية ومهام ميدانية ودورات رسمية للعاملين في المدرسة / مدير/ة، سكرتير/ة، معلم/ة، آذن/ة</h2>'+
       '<section class="receipt-intro">'+
       '<div class="intro-line"><b>الفترة:</b> '+esc(f.trPeriod)+' <b class="date-label">المدرسة:</b> '+esc(f.trSchool)+' <b class="date-label">تاريخ الإيصال:</b> '+esc(f.trReceiptDate)+'</div>'+
-      '<div class="intro-line"><b>اسم المعلمة المستلمة:</b> <strong class="receipt-value">'+esc(f.trEmployee)+'</strong></div>'+
-      '<div class="intro-line"><b>اسم الطالبة المرافقة:</b> <strong class="receipt-value">'+esc(f.trStudent)+'</strong> <b>رقم الهوية:</b> <strong class="receipt-value">'+esc(f.trNationalId)+'</strong></div>'+
+      '<div class="intro-line"><b>اسم المعلمة المستلمة:</b> <strong class="receipt-value">'+esc(f.trEmployee)+'</strong> <b>رقم هوية المعلمة:</b> <strong class="receipt-value">'+esc(f.trEmployeeId||f.trNationalId)+'</strong></div>'+
+      '<div class="intro-line"><b>اسم الطالبة المرافقة:</b> <strong class="receipt-value">'+esc(f.trStudent)+'</strong></div>'+
       '<div class="intro-line"><b>المبلغ المستلم:</b> <strong class="receipt-value">'+esc(f.trAmount)+'</strong> <b>شيكل جديد — رقم كتاب التكليف:</b> '+esc(f.trBookNo)+'</div>'+
       '<div class="intro-line"><b>اسم المسابقة / موضوع المهمة:</b> <strong class="receipt-value">'+esc(f.trPurpose)+'</strong> <b>تاريخ الكتاب:</b> <strong class="receipt-value">'+esc(f.trBookDate)+'</strong></div></section>'+
       '<table class="travel-table"><colgroup><col style="width:4%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:7%"><col style="width:8%"><col style="width:36%"></colgroup><thead><tr><th rowspan="2">الرقم</th><th rowspan="2">اليوم</th><th rowspan="2">التاريخ</th><th colspan="2">خطوط السفريات</th><th colspan="2">أجرة مقعد في سيارة ذهاباً وإياباً</th><th rowspan="2">تفصيل مهام السفريات والمرفقات</th></tr><tr><th>من</th><th>إلى</th><th>أغورة</th><th>شيكل</th></tr></thead><tbody>'+
