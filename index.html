@@ -2739,9 +2739,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       var notesTxt = vDoc.notes || (td.title || effectiveFromItem || "");
 
       var idBoxesHtml = "";
-      var sidReversed = sidStr.split("").reverse().join("");
-      for(var b=0; b<sidReversed.length; b++){
-        idBoxesHtml += '<span class="moe002-id-box">' + esc(sidReversed.charAt(b)) + '</span>';
+      var sidNormal = sidStr;
+      for(var b=0; b<sidNormal.length; b++){
+        idBoxesHtml += '<span class="moe002-id-box">' + esc(sidNormal.charAt(b)) + '</span>';
       }
       idBoxesHtml += '<span class="moe002-id-box dark"></span>';
 
@@ -2818,13 +2818,9 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
                 '</tbody>' +
               '</table>' +
             '</div>' +
-            '<div class="moe002-school-strip" style="margin:10px 0">' +
-              '<div class="moe002-school-cell">اسم المديرة</div>' +
-              '<div class="moe002-school-val">' + esc(prinName) + '</div>' +
-              '<div style="display:flex;align-items:center;gap:5px">' +
-                '<div class="moe002-school-cell">رقم هوية المديرة</div>' +
-                '<div class="moe002-school-val" style="direction:ltr;justify-content:flex-start;white-space:nowrap">' + esc(String(meta.principalId||'')) + '</div>' +
-              '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;border:1px solid #334155;padding:7px 9px;font-size:12.5px;font-weight:bold;align-items:center">' +
+              '<div style="display:flex;gap:6px;align-items:center;justify-content:flex-start"><span>اسم المديرة:</span><span>' + esc(prinName) + '</span></div>' +
+              '<div style="display:flex;gap:6px;align-items:center;justify-content:flex-start"><span>رقم هوية المديرة:</span><span dir="ltr" style="unicode-bidi:isolate;direction:ltr;display:inline-block;min-width:90px;text-align:left">' + esc(String(meta.principalId||'')) + '</span></div>' +
             '</div>' +
             '<div class="moe002-dir-hdr">استعمال مديرية التربية و التعليم</div>' +
             '<div style="font-weight:bold;font-size:12px;margin:8px 0 4px">إجراءات قسم الشؤون المالية</div>' +
