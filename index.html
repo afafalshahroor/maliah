@@ -1327,7 +1327,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     year:"2026/2027", date:"2026-11-08", checkAmt:0, carriedAmt:0,
     checkNo:"", checkDate:"", batchNo:1, nextInvNo:1, nextVoucherSerial:1
   };
-  var expenses = [], editingExpIdx = -1, closedAdvances = [], cashboxChecks = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", selItemIdx = 0, sigs = { m1:"", m2:"", spec:"", prin:"" };
+  var expenses = [], editingExpIdx = -1, closedAdvances = [], cashboxChecks = [], issuedVoucherRecords = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", selItemIdx = 0, sigs = { m1:"", m2:"", spec:"", prin:"" };
 
   function g(id){ return document.getElementById(id); }
   function esc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -1442,6 +1442,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       expenses:expenses,
       closedAdvances:closedAdvances,
       cashboxChecks:cashboxChecks,
+      issuedVoucherRecords:issuedVoucherRecords,
       revenues:revenues,
       deductions:deductions,
       budgets:budgets,
@@ -1462,6 +1463,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     if(Array.isArray(saved.closedAdvances)) closedAdvances = saved.closedAdvances;
     if(Array.isArray(saved.cashboxChecks)) cashboxChecks = saved.cashboxChecks;
     else cashboxChecks = [];
+    if(Array.isArray(saved.issuedVoucherRecords)) issuedVoucherRecords = saved.issuedVoucherRecords;
+    else {
+      issuedVoucherRecords = [];
+      (saved.tenders||[]).forEach(function(td){(td.vouchers||[]).forEach(function(v){issuedVoucherRecords.push(Object.assign({tenderTitle:td.title||""},v));});});
+    }
     migrateClosedAdvanceChecks();
     if(saved.revenues) Object.assign(revenues, saved.revenues);
     if(saved.deductions) Object.assign(deductions, saved.deductions);
@@ -2490,18 +2496,19 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
 
   function nextVoucherSerial(){
     var maxSerial=Math.max(0,(Number(meta.nextVoucherSerial)||1)-1),count=0;
-    (tenders||[]).forEach(function(td){(td.vouchers||[]).forEach(function(v){count++;var n=Number(v.serial)||0;if(n>maxSerial)maxSerial=n;});});
+    (issuedVoucherRecords||[]).forEach(function(v){count++;var n=Number(v.serial)||0;if(n>maxSerial)maxSerial=n;});
+    if(!count)(tenders||[]).forEach(function(td){(td.vouchers||[]).forEach(function(v){count++;var n=Number(v.serial)||0;if(n>maxSerial)maxSerial=n;});});
     var next=Math.max(maxSerial+1,count+1,Number(meta.nextVoucherSerial)||1);meta.nextVoucherSerial=next+1;return next;
   }
   function renderIssuedVoucherArchive(){
     var box=g("issuedVoucherArchive");if(!box)return;var records=[];
-    (tenders||[]).forEach(function(td){(td.vouchers||[]).forEach(function(v){records.push({serial:Number(v.serial)||0,no:v.no||"",date:v.date||"",vendor:v.vendor||"",amount:Number(v.amt)||0,tender:td.title||"",snapshot:v.printSnapshot||""});});});
+    (issuedVoucherRecords||[]).forEach(function(v){records.push({serial:Number(v.serial)||0,no:v.no||"",date:v.date||"",vendor:v.vendor||"",amount:Number(v.amt)||0,tender:v.tenderTitle||"",snapshot:v.printSnapshot||""});});
     records.sort(function(a,b){return (a.serial||999999)-(b.serial||999999);});
     if(!records.length){box.innerHTML='<div class="alert-info">لا توجد أذون صرف معتمدة محفوظة بعد.</div>';return;}
     box.innerHTML='<div class="box" style="padding:12px"><h4 style="margin:0 0 8px;color:#1e3a5f">🗃️ سجل أذون الصرف الصادرة — بالترتيب</h4><div style="overflow-x:auto"><table><thead><tr><th>رقم الصادر</th><th>التاريخ</th><th>المستفيد</th><th>المبلغ</th><th>المناقصة</th><th>الإجراء</th></tr></thead><tbody>'+records.map(function(v){return '<tr><td><b>'+(v.serial||esc(v.no||"—"))+'</b></td><td>'+esc(dateToDMY(v.date))+'</td><td>'+esc(v.vendor)+'</td><td>'+f2(v.amount)+'</td><td>'+esc(v.tender)+'</td><td><button type="button" class="btn s" data-print-saved-voucher="'+(v.serial||"")+'" '+(v.snapshot?'':'disabled')+'>فتح وطباعة</button></td></tr>';}).join('')+'</tbody></table></div></div>';
   }
   function printSavedVoucher(serial){
-    var found=null;(tenders||[]).some(function(td){return (td.vouchers||[]).some(function(v){if(Number(v.serial)===Number(serial)){found=v;return true;}return false;});});
+    var found=(issuedVoucherRecords||[]).find(function(v){return Number(v.serial)===Number(serial);})||null;
     if(!found||!found.printSnapshot){setMsg("⚠️ هذا الإذن قديم ولا توجد له نسخة طباعة محفوظة؛ افتحيه من المناقصة الأصلية.");return;}
     var w=window.open("","_blank");if(!w){alert("اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي المحاولة.");return;}
     var css=Array.prototype.map.call(document.querySelectorAll("style"),function(st){return st.textContent||"";}).join("\n");
@@ -3663,6 +3670,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         renderOrderAndVoucherTab();
         if(!Array.isArray(td.vouchers)) td.vouchers = [];
         td.vouchers.push({_uid:"vc_cashbox_"+checkId,kind:"cashbox",serial:Number(vDoc.voucherNo),no:vDoc.voucherNo,date:vDoc.docDate,vendor:"صندوق المدرسة",amt:requiredCheckAmt,remAfter:null,printSnapshot:g("voucherDocSheet")?g("voucherDocSheet").outerHTML:""});
+        issuedVoucherRecords.push(Object.assign({tenderTitle:td.title||""},td.vouchers[td.vouchers.length-1]));
         saveLocal(); renderAll();
         setMsg("✅ تم اعتماد إذن صرف الصندوق للشيك رقم " + (meta.checkNo||"—") + " بمبلغ " + f2(requiredCheckAmt) + " شيكل، وخُصم كاملاً من الموازنة مرة واحدة.");
         return;
@@ -3687,6 +3695,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         vendor: vName, amt: amt, remAfter: remAfter,
         printSnapshot: g("voucherDocSheet") ? g("voucherDocSheet").outerHTML : ""
       });
+      issuedVoucherRecords.push(Object.assign({tenderTitle:td.title||""},td.vouchers[td.vouchers.length-1]));
       saveLocal();
       renderAll();
       setMsg("✅ تم اعتماد إذن الصرف الخاص بالمحل (" + vName + ") وخصمه تراكمياً");
@@ -3731,6 +3740,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
           vendor: vn, amt: vAmtL, remAfter: remAfterL,
           printSnapshot: g("voucherDocSheet") ? g("voucherDocSheet").outerHTML : ""
         });
+        issuedVoucherRecords.push(Object.assign({tenderTitle:td.title||""},td.vouchers[td.vouchers.length-1]));
       });
 
       if(g("vVoucherType")) g("vVoucherType").value = "beneficiary";
