@@ -2971,6 +2971,12 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
               '<div>اسم و توقيع مدير المدرسة : <span style="background:#cbd5e1;padding:2px 14px;margin-right:8px">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div>' +
               '<div>' + esc(prinName) + ' : ........................................</div>' +
             '</div>' +
+            '<div class="moe002-school-strip" style="margin:8px 0">' +
+              '<div class="moe002-school-cell">رقم هوية المديرة</div>' +
+              '<div class="moe002-school-val" style="justify-content:flex-start;direction:ltr">' +
+                Array.from({length:9}, function(_, i){ return '<span class="moe002-id-box">' + esc(String(meta.principalId||'').charAt(i)) + '</span>'; }).join('') +
+              '</div>' +
+            '</div>' +
             '<div class="moe002-dir-hdr">لاستعمال مديرية التربية و التعليم</div>' +
             '<table class="moe002-dir-tbl">' +
               '<tr>' +
