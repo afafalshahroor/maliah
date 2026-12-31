@@ -890,6 +890,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       </div>
       <div id="orderDocSheet" class="doc-sheet order-landscape-sheet"></div>
       <div id="voucherDocSheet" class="standalone-a4-page" style="margin-top:16px"></div>
+      <div id="issuedVoucherArchive" class="np" style="margin-top:14px"></div>
     </div>
   </div>
 
@@ -1324,7 +1325,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
   var meta = {
     sid:"26111148", sn:"ياسر عمرو الثانوية للبنات", dirAr:"الخليل", email:"", principalId:"",
     year:"2026/2027", date:"2026-11-08", checkAmt:0, carriedAmt:0,
-    checkNo:"", checkDate:"", batchNo:1, nextInvNo:1
+    checkNo:"", checkDate:"", batchNo:1, nextInvNo:1, nextVoucherSerial:1
   };
   var expenses = [], editingExpIdx = -1, closedAdvances = [], cashboxChecks = [], revenues = Object.assign({}, DEF_REV), deductions = Object.assign({}, DEF_DED), budgets = Object.assign({}, DEF_BUD), tenders = [], activeTid = "", selVendor = "", selItemIdx = 0, sigs = { m1:"", m2:"", spec:"", prin:"" };
 
@@ -2487,6 +2488,26 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
     return list;
   }
 
+  function nextVoucherSerial(){
+    var maxSerial=Math.max(0,(Number(meta.nextVoucherSerial)||1)-1),count=0;
+    (tenders||[]).forEach(function(td){(td.vouchers||[]).forEach(function(v){count++;var n=Number(v.serial)||0;if(n>maxSerial)maxSerial=n;});});
+    var next=Math.max(maxSerial+1,count+1,Number(meta.nextVoucherSerial)||1);meta.nextVoucherSerial=next+1;return next;
+  }
+  function renderIssuedVoucherArchive(){
+    var box=g("issuedVoucherArchive");if(!box)return;var records=[];
+    (tenders||[]).forEach(function(td){(td.vouchers||[]).forEach(function(v){records.push({serial:Number(v.serial)||0,no:v.no||"",date:v.date||"",vendor:v.vendor||"",amount:Number(v.amt)||0,tender:td.title||"",snapshot:v.printSnapshot||""});});});
+    records.sort(function(a,b){return (a.serial||999999)-(b.serial||999999);});
+    if(!records.length){box.innerHTML='<div class="alert-info">لا توجد أذون صرف معتمدة محفوظة بعد.</div>';return;}
+    box.innerHTML='<div class="box" style="padding:12px"><h4 style="margin:0 0 8px;color:#1e3a5f">🗃️ سجل أذون الصرف الصادرة — بالترتيب</h4><div style="overflow-x:auto"><table><thead><tr><th>رقم الصادر</th><th>التاريخ</th><th>المستفيد</th><th>المبلغ</th><th>المناقصة</th><th>الإجراء</th></tr></thead><tbody>'+records.map(function(v){return '<tr><td><b>'+(v.serial||esc(v.no||"—"))+'</b></td><td>'+esc(dateToDMY(v.date))+'</td><td>'+esc(v.vendor)+'</td><td>'+f2(v.amount)+'</td><td>'+esc(v.tender)+'</td><td><button type="button" class="btn s" data-print-saved-voucher="'+(v.serial||"")+'" '+(v.snapshot?'':'disabled')+'>فتح وطباعة</button></td></tr>';}).join('')+'</tbody></table></div></div>';
+  }
+  function printSavedVoucher(serial){
+    var found=null;(tenders||[]).some(function(td){return (td.vouchers||[]).some(function(v){if(Number(v.serial)===Number(serial)){found=v;return true;}return false;});});
+    if(!found||!found.printSnapshot){setMsg("⚠️ هذا الإذن قديم ولا توجد له نسخة طباعة محفوظة؛ افتحيه من المناقصة الأصلية.");return;}
+    var w=window.open("","_blank");if(!w){alert("اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي المحاولة.");return;}
+    var css=Array.prototype.map.call(document.querySelectorAll("style"),function(st){return st.textContent||"";}).join("\\n");
+    w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إذن صرف رقم '+esc(found.serial)+'</title><style>'+css+'</style><style>@page{size:A4 portrait;margin:8mm}body{background:#fff!important;margin:0!important;padding:0!important}.standalone-a4-page{margin:0!important;min-width:0!important}</style></head><body>'+found.printSnapshot+'<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},400)};<\\/script></body></html>');w.document.close();
+  }
+
   function renderOrderAndVoucherTab(){
     var td = curTender();
     var awardedVendors = [];
@@ -2988,6 +3009,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       }
     }
 
+    renderIssuedVoucherArchive();
   }
 
   function renderBudgetEditor(){
@@ -3612,6 +3634,8 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       });
     });
 
+    if(g("issuedVoucherArchive")) g("issuedVoucherArchive").addEventListener("click",function(e){var b=e.target.closest("[data-print-saved-voucher]");if(b)printSavedVoucher(b.getAttribute("data-print-saved-voucher"));});
+
     if(g("btnIssueVoucher")) g("btnIssueVoucher").addEventListener("click", function(){
       var td = curTender();
       var isCashboxVoucher = (g("vVoucherType") && g("vVoucherType").value) === "cashbox";
@@ -3629,15 +3653,16 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         if(Math.abs(amt-requiredCheckAmt) > 0.009) return setMsg("⚠️ مبلغ إذن صرف الصندوق يجب أن يساوي قيمة الشيك المسجلة: " + f2(requiredCheckAmt) + " شيكل.");
         if(t.revenueRemaining + 0.009 < requiredCheckAmt) return setMsg("⚠️ لا يمكن إصدار إذن الصرف؛ المتبقي من الإيرادات " + f2(t.revenueRemaining) + " شيكل فقط.");
         vDoc.orderNo = (g("vOrderNo").value || vDoc.orderNo || "").trim();
-        vDoc.voucherNo = (g("vVoucherNo").value || vDoc.voucherNo || "").trim();
+        vDoc.voucherNo = String(nextVoucherSerial());
         vDoc.docDate = g("vDocDate").value || vDoc.docDate || meta.checkDate || meta.date;
         vDoc.fromAcct = (g("vFromAcct").value || "البنك").trim();
         vDoc.fromItem = (g("vFromItem").value || "تغذية صندوق المدرسة").trim();
         vDoc.customItem = true; vDoc.notes = (g("vNotes").value || "تغذية صندوق المدرسة").trim();
         vDoc.payAmt = requiredCheckAmt; vDoc.voucherType = "cashbox";
         cashboxChecks.push({checkId:checkId,batchNo:meta.batchNo||1,checkNo:meta.checkNo||"",date:meta.checkDate||meta.date||"",amount:requiredCheckAmt,voucherNo:vDoc.voucherNo,voucherDate:vDoc.docDate});
+        renderOrderAndVoucherTab();
         if(!Array.isArray(td.vouchers)) td.vouchers = [];
-        td.vouchers.push({_uid:"vc_cashbox_"+checkId,kind:"cashbox",no:vDoc.voucherNo,date:vDoc.docDate,vendor:"صندوق المدرسة",amt:requiredCheckAmt,remAfter:null});
+        td.vouchers.push({_uid:"vc_cashbox_"+checkId,kind:"cashbox",serial:Number(vDoc.voucherNo),no:vDoc.voucherNo,date:vDoc.docDate,vendor:"صندوق المدرسة",amt:requiredCheckAmt,remAfter:null,printSnapshot:g("voucherDocSheet")?g("voucherDocSheet").innerHTML:""});
         saveLocal(); renderAll();
         setMsg("✅ تم اعتماد إذن صرف الصندوق للشيك رقم " + (meta.checkNo||"—") + " بمبلغ " + f2(requiredCheckAmt) + " شيكل، وخُصم كاملاً من الموازنة مرة واحدة.");
         return;
@@ -3646,7 +3671,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       if(t.revenueRemaining + 0.009 < amt) return setMsg("⚠️ لا يمكن اعتماد إذن الصرف؛ المتبقي من الإيرادات " + f2(t.revenueRemaining) + " شيكل فقط.");
       var remAfter = t.revenueRemaining - amt;
       vDoc.orderNo = (g("vOrderNo").value || vDoc.orderNo || "").trim();
-      vDoc.voucherNo = (g("vVoucherNo").value || vDoc.voucherNo || "").trim();
+      vDoc.voucherNo = String(nextVoucherSerial());
       vDoc.docDate = g("vDocDate").value || vDoc.docDate || td.date || meta.date;
       vDoc.fromAcct = (g("vFromAcct").value || "البنك").trim();
       vDoc.fromItem = (g("vFromItem").value || td.budgetCat || "").trim();
@@ -3654,14 +3679,13 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       vDoc.notes = (g("vNotes").value || "").trim();
       vDoc.taxNo = (g("vTaxNo").value || "").trim();
       vDoc.payAmt = amt;
+      renderOrderAndVoucherTab();
       if(!Array.isArray(td.vouchers)) td.vouchers = [];
       td.vouchers.push({
         _uid: "vc_" + Date.now() + "_" + Math.floor(Math.random()*9999),
-        no: vDoc.voucherNo,
-        date: vDoc.docDate,
-        vendor: vName,
-        amt: amt,
-        remAfter: remAfter
+        serial: Number(vDoc.voucherNo), no: vDoc.voucherNo, date: vDoc.docDate,
+        vendor: vName, amt: amt, remAfter: remAfter,
+        printSnapshot: g("voucherDocSheet") ? g("voucherDocSheet").innerHTML : ""
       });
       saveLocal();
       renderAll();
@@ -3929,6 +3953,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
       if((Number(meta.checkAmt)||0) > 0 && !issuedCheck) return setMsg("⚠️ يجب اعتماد إذن صرف الشيك الحالي (MOE-001) أولاً حتى يُخصم من الموازنة، ثم إغلاق السلفة.");
       var closedRecord = {
         batchNo: meta.batchNo || 1, year: meta.year || "2026/2027", date: meta.date,
+        schoolSnapshot: { sn:meta.sn||"", dirAr:meta.dirAr||"الخليل", principal:(sigs&&sigs.prin)||"", principalId:meta.principalId||"", committee1:(sigs&&sigs.m1)||"", committee2:(sigs&&sigs.m2)||"", specialist:(sigs&&sigs.spec)||"" },
         carriedAmt: Number(meta.carriedAmt)||0, checkNo: meta.checkNo, checkDate: meta.checkDate,
         checkAmt: Number(meta.checkAmt)||0, checkId:activeCheckId,
         checkIssued:!!issuedCheck, voucherNo:issuedCheck ? issuedCheck.voucherNo : "",
@@ -4008,14 +4033,18 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
           return '<tr><td>'+(i+1)+'</td><td>'+esc(ex.desc)+'</td><td>'+esc(ex.invNo||"")+'</td><td>'+esc(dateToDMY(ex.date||""))+'</td><td>'+f2(a)+'</td><td><b>'+f2(runB)+'</b></td><td>'+esc(ex.cat||"")+'</td></tr>';
         }).join("") || '<tr><td colspan="7">لا توجد بنود صرف مسجلة في هذا الكشف.</td></tr>';
         window.printClosedAdvance = function(){
+          var frozenSchool=ca.schoolSnapshot||{};
+          var frozenDir=frozenSchool.dirAr||meta.dirAr||"الخليل";
+          var frozenSchoolName=frozenSchool.sn||meta.sn||"";
+          var frozenPrincipal=frozenSchool.principal||sigs.prin||"";
           var poolAmt=(Number(ca.carriedAmt)||0)+(Number(ca.checkAmt)||0), balance=poolAmt;
           var printRows=snap.map(function(ex,i){var amount=Number(ex.amt)||0;balance-=amount;return '<tr><td>'+(i+1)+'</td><td>'+esc(ex.desc||'')+'</td><td>'+esc(ex.invNo||'')+'</td><td>'+esc(dateToDMY(ex.date||''))+'</td><td>'+f2(amount)+'</td><td>'+f2(balance)+'</td><td>'+esc(ex.cat||'')+'</td></tr>';});
           var firstRows=printRows.slice(0,10).join('') || '<tr><td colspan="7">لا توجد بنود صرف مسجلة في هذا الكشف.</td></tr>';
           var overflowRows=printRows.slice(10).join('');
           var tableHead='<thead><tr><th>م</th><th>بيان الصرف</th><th>الرقم المتسلسل</th><th>تاريخ الفاتورة</th><th>المبلغ المصروف</th><th>الرصيد المتبقي</th><th>بند الصرف</th></tr></thead>';
           var firstTable='<table>'+tableHead+'<tbody>'+firstRows+'</tbody></table>';
-          var secondPage=overflowRows?'<div class="print-page page-two"><div class="title">استكمال كشف إغلاق نفقات السلفة — البنود من رقم 11 فما بعد</div><table>'+tableHead+'<tbody>'+overflowRows+'</tbody></table><div class="foot"><span>مديرة المدرسة: '+esc(sigs.prin||'')+'</span><span>التواقيع والخاتم الرسمي</span></div></div>':'';
-          var pagesHtml='<div class="print-page page-one'+(overflowRows?' has-next':'')+'"><div class="head"><b>دولة فلسطين</b><b>وزارة التربية والتعليم العالي</b><div>مديرية التربية والتعليم / '+esc(meta.dirAr||'الخليل')+'</div><div>مدرسة: '+esc(meta.sn||'')+'</div></div><div class="title">كشف إغلاق نفقات السلفة (صندوق المدرسة) — MOE-004</div><div class="meta"><div>رقم الكشف: <b>'+esc(ca.batchNo||'')+'</b></div><div>العام الدراسي: <b>'+esc(ca.year||'')+'</b></div><div>تاريخ الكشف: <b>'+esc(dateToDMY(ca.date||''))+'</b></div><div>رقم الشيك: <b>'+esc(ca.checkNo||'—')+'</b></div><div>تاريخ الشيك: <b>'+esc(dateToDMY(ca.checkDate||''))+'</b></div><div>مبلغ الشيك: <b>'+f2(ca.checkAmt)+' شيكل</b></div></div><div class="summary"><div>الرصيد المرحّل السابق: '+f2(ca.carriedAmt)+' شيكل</div><div>إجمالي السلفة: '+f2(poolAmt)+' شيكل</div><div>إجمالي المصروفات: '+f2(ca.expTotal)+' شيكل</div><div>الرصيد المتبقي المرحّل: '+f2(ca.remAdv)+' شيكل</div></div>'+firstTable+(overflowRows?'':'<div class="foot"><span>مديرة المدرسة: '+esc(sigs.prin||'')+'</span><span>التواقيع والخاتم الرسمي</span></div>')+'</div>'+secondPage;
+          var secondPage=overflowRows?'<div class="print-page page-two"><div class="title">استكمال كشف إغلاق نفقات السلفة — البنود من رقم 11 فما بعد</div><table>'+tableHead+'<tbody>'+overflowRows+'</tbody></table><div class="foot"><span>مديرة المدرسة: '+esc(frozenPrincipal)+'</span><span>التواقيع والخاتم الرسمي</span></div></div>':'';
+          var pagesHtml='<div class="print-page page-one'+(overflowRows?' has-next':'')+'"><div class="head"><b>دولة فلسطين</b><b>وزارة التربية والتعليم العالي</b><div>مديرية التربية والتعليم / '+esc(frozenDir)+'</div><div>مدرسة: '+esc(frozenSchoolName)+'</div></div><div class="title">كشف إغلاق نفقات السلفة (صندوق المدرسة) — MOE-004</div><div class="meta"><div>رقم الكشف: <b>'+esc(ca.batchNo||'')+'</b></div><div>العام الدراسي: <b>'+esc(ca.year||'')+'</b></div><div>تاريخ الكشف: <b>'+esc(dateToDMY(ca.date||''))+'</b></div><div>رقم الشيك: <b>'+esc(ca.checkNo||'—')+'</b></div><div>تاريخ الشيك: <b>'+esc(dateToDMY(ca.checkDate||''))+'</b></div><div>مبلغ الشيك: <b>'+f2(ca.checkAmt)+' شيكل</b></div></div><div class="summary"><div>الرصيد المرحّل السابق: '+f2(ca.carriedAmt)+' شيكل</div><div>إجمالي السلفة: '+f2(poolAmt)+' شيكل</div><div>إجمالي المصروفات: '+f2(ca.expTotal)+' شيكل</div><div>الرصيد المتبقي المرحّل: '+f2(ca.remAdv)+' شيكل</div></div>'+firstTable+(overflowRows?'':'<div class="foot"><span>مديرة المدرسة: '+esc(frozenPrincipal)+'</span><span>التواقيع والخاتم الرسمي</span></div>')+'</div>'+secondPage;
           var printHtml='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف إغلاق السلفة رقم '+esc(ca.batchNo||'')+'</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Calibri,Tahoma,Arial,sans-serif;font-size:12px;line-height:1.45}.print-page{display:block;width:100%;min-height:0;position:relative}.page-two{display:block!important;visibility:visible!important;page-break-before:always;break-before:page;min-height:1px}.head{text-align:center;border:1.5px solid #334155;padding:8px;margin-bottom:8px}.head b{display:block;font-size:14px}.title{text-align:center;font-size:16px;font-weight:bold;background:#e8eef5;border:1px solid #334155;padding:6px;margin:7px 0}.meta{display:grid;grid-template-columns:1fr 1fr;gap:5px;border:1px solid #64748b;padding:7px;margin-bottom:7px}.meta div{padding:2px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 0}.summary div{border:1px solid #64748b;padding:6px;font-weight:bold}table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:7px}th,td{border:1px solid #334155;padding:5px 3px;text-align:center;overflow-wrap:anywhere;font-size:11px}th{background:#e2e8f0;font-weight:bold}th:nth-child(2),td:nth-child(2){width:21%}th:nth-child(7),td:nth-child(7){width:20%}thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}.foot{margin-top:14px;display:flex;justify-content:space-between;font-weight:bold}.page-two .title{margin-top:0}</style></head><body>'+pagesHtml+'<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},500)};<\\/script></body></html>';
           var pw=window.open('','_blank');if(!pw){alert('اسمحي بالنوافذ المنبثقة لهذا الموقع ثم أعيدي الطباعة.');return;}pw.document.open();pw.document.write(printHtml);pw.document.close();
         };
