@@ -2552,7 +2552,7 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
         " | " + smallHint;
     }
 
-    var activeV = selVendor || "غير محدد";
+    var activeV = (g("vVoucherType") && g("vVoucherType").value === "cashbox") ? "صندوق المدرسة" : (selVendor || "غير محدد");
     var vDoc = ensureVendorDocState(td, activeV);
     var matchedVendorObj = (td.vendors || []).find(function(v){ return v.name === activeV; });
     var vItems = getVendorAwardedItems(td, activeV);
