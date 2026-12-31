@@ -2819,13 +2819,11 @@ header,.topbar,.app-header,.nav-tabs,.tabs-bar{background:var(--app-navy)!import
               '</table>' +
             '</div>' +
             '<div class="moe002-school-strip" style="margin:10px 0">' +
-              '<div class="moe002-school-cell">اسم مدير المدرسة</div>' +
+              '<div class="moe002-school-cell">اسم المديرة</div>' +
               '<div class="moe002-school-val">' + esc(prinName) + '</div>' +
-              '<div style="display:flex;align-items:center">' +
-                '<div class="moe002-school-cell">رقم الهوية</div>' +
-                '<div class="moe002-id-boxes">' +
-                  Array.from({length:9}, function(_, i){ return '<span class="moe002-id-box">' + esc(String(meta.principalId||'').charAt(i)) + '</span>'; }).join('') +
-                '</div>' +
+              '<div style="display:flex;align-items:center;gap:5px">' +
+                '<div class="moe002-school-cell">رقم هوية المديرة</div>' +
+                '<div class="moe002-school-val" style="direction:ltr;justify-content:flex-start;white-space:nowrap">' + esc(String(meta.principalId||'')) + '</div>' +
               '</div>' +
             '</div>' +
             '<div class="moe002-dir-hdr">استعمال مديرية التربية و التعليم</div>' +
